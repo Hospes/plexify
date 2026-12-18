@@ -19,7 +19,7 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # Warnings fail clippy and the test build, Clippy's lints included (Cargo's
+  # Lint warnings fail clippy and the test build, Clippy's included (Cargo's
   # build.warnings setting, which the Clippy book recommends since Cargo 1.97).
   CARGO_BUILD_WARNINGS: deny
 

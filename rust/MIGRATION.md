@@ -57,7 +57,7 @@ Exported sets:
 
 ## Known traps
 
-- **Regex character classes.** In Kotlin/Native, `\d`, `\w` and `\s` are ASCII only (`\s` is tab to carriage return, and space). `\b` is not: it treats a character as part of a word when `isLetterOrDigit()` is true or it is `_`, which is Unicode. In Rust's `regex` crate all four are Unicode by default, and Rust's Unicode `\b` is different again: its word characters also include marks and connector punctuation such as `＿` (U+FF3F). So Rust needs `(?-u:\d)`, `(?-u:\w)` and `(?-u:\s)`, and a `\b` that follows Kotlin's rule. The same goes for `\D` and `\S`. Plexify uses these classes about 100 times and sees Cyrillic and Japanese release names. The tests must include Cyrillic and Japanese names, the ideographic space (U+3000), the no-break space (U+00A0), and combining marks.
+- **Regex character classes.** In Kotlin/Native, `\d`, `\w` and `\s` are ASCII only (`\s` is tab to carriage return, and space). `\b` is not: it treats a character as part of a word when `isLetterOrDigit()` is true or it is `_`, which is Unicode. In Rust's `regex` crate all four are Unicode by default, and Rust's Unicode `\b` is different again: its word characters also include marks and connector punctuation such as `＿` (U+FF3F). So Rust needs the ASCII classes `[0-9]` (or `[[:digit:]]`), `[[:word:]]` and `[[:space:]]`, which also work inside brackets such as `[._\s]`. For `\D` and `\S` it needs `[^0-9]` and `[^[:space:]]`: `(?-u:\D)` and `(?-u:\S)` don't compile in a `regex::Regex`. Rust's `[[:space:]]` is the same set as Kotlin's `\s`. Rust also needs a `\b` that follows Kotlin's rule, including one more detail: Kotlin treats a combining mark as a word character when any earlier character in the text is a letter or digit, not only the one right before it. Plexify uses these classes about 100 times and sees Cyrillic and Japanese release names. The tests must include Cyrillic and Japanese names, the ideographic space (U+3000), the no-break space (U+00A0), and combining marks, one of them after a non-letter that follows a letter.
 - **Case-insensitive matching and Unicode classes.** 25 regexes use `IGNORE_CASE`. Kotlin/Native compares one character through `lowercaseChar()` and a run of characters through `startsWith(…, ignoreCase = true)`. Rust's `(?i)` uses Unicode simple case folding. The rules differ for some letters, such as `ſ` (long s). `\p{L}` and `\p{N}` (3 uses) depend on each engine's Unicode tables. The parser cases must include such letters.
 - **Lookarounds.** 8 of the 49 regexes use lookahead or lookbehind. Rust's `regex` crate has none, so those need `fancy-regex`, or a rewrite proven equal by the parser cases.
 - **String length.** Kotlin strings count UTF-16 units, Rust strings count UTF-8 bytes. About 80 places use `length`, `take`, `substring` and similar.
@@ -73,7 +73,7 @@ Exported sets:
 | JSON | kotlinx.serialization | `serde`, `serde_json` |
 | Regex | Kotlin `Regex` | `regex`, plus `fancy-regex` for lookarounds |
 | HTTP | Ktor + curl, coroutines | a blocking client (`ureq` is the candidate), no async runtime: files are processed one at a time |
-| HTTPS certificates | Schannel on Windows (the Windows certificate store); on Linux, `SSL_CERT_FILE`, then `CURL_CA_BUNDLE`, then the first CA bundle found in a list of distro paths | the same certificates, in the same order (check the client's support in Phase 3) |
+| HTTPS certificates | Schannel on Windows (the Windows certificate store, with Schannel's default revocation check); on Linux, `SSL_CERT_FILE`, then `CURL_CA_BUNDLE`, then the first CA bundle found in a list of distro paths | the same certificates, in the same order, and the same revocation behavior on Windows (check the client's support in Phase 3) |
 | Files | kotlinx-io + Win32 wrappers in C | `std::fs`, which makes long Windows paths work internally (to verify in Phase 5), plus a small crate or `windows-sys` for file identity |
 | Built-in TMDB key, version | `buildconfig` plugin, `git describe` in Gradle | a `build.rs` script that reads the same sources |
 
@@ -87,7 +87,7 @@ Each choice is confirmed when its phase starts, against the crate's own docs.
 - [x] Ignore `rust/target/` in the root `.gitignore`
 - [x] Pin the Rust version in `rust/rust-toolchain.toml` (1.100.1, with `rustfmt` and `clippy`)
 - [x] Commit `rust/Cargo.lock`
-- [x] Add CI jobs for Rust on Linux and Windows: `cargo fmt --check`, `cargo clippy` and `cargo test`, with warnings as errors. They run on PRs into `rust/main` and on pushes to it.
+- [x] Add CI jobs for Rust on Linux and Windows: `cargo fmt --check`, `cargo clippy` and `cargo test`, where lint warnings fail the job. They run on PRs into `rust/main` and on pushes to it.
 - [x] Add a Rust section to CLAUDE.md on `rust/main`: commands, and a pointer to this plan
 - [x] Add rulesets for `rust/main` (see [Branches and PRs](#branches-and-prs))
 
@@ -116,7 +116,7 @@ Each choice is confirmed when its phase starts, against the crate's own docs.
 
 The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachable counter, URL redaction), `TmdbProvider`, `TmdbMappers`, `MetadataService`. HTTP goes through a small trait, so tests use a fake client, like Ktor's `MockEngine` in Kotlin.
 
-- [ ] Pick the HTTP client and check its certificate support
+- [ ] Pick the HTTP client and check its certificate support, including revocation checks on Windows (Schannel checks revocation by default, and the Kotlin build fails when the revocation server can't be reached)
 - [ ] Port the code, including the certificate lookup on Linux (`SSL_CERT_FILE`, `CURL_CA_BUNDLE`, the distro paths)
 - [ ] Port the `Tmdb*Test` scenarios (timeouts, 429, 404, unreadable bodies, cancellation, redaction)
 
@@ -157,7 +157,7 @@ The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachab
 - [ ] Decide: static Linux binary (musl) or glibc as today
 - [ ] Decide: link the C runtime statically on Windows (`-C target-feature=+crt-static`). By default an MSVC build needs `vcruntime140.dll`, which a clean Windows may not have; the Kotlin exe doesn't need it. Check the exe on a clean Windows.
 - [ ] Measure the binary size with and without the size settings in `[profile.release]`, keep what helps, and compare with the last Kotlin release
-- [ ] Before the switch PR: run `rust.yml` for `main` too, and update the required checks in the `main – safety` ruleset and in `REQUIRED_CHECKS` of `scripts/check-ci-passed.sh`
+- [ ] Prepare the CI switch on `rust/main`, through a `rust/<topic>` PR (nothing goes to `main` before the switch PR): add `main` to the branches of both triggers in `rust.yml` (`branches: [rust/main, main]`), so the switch PR runs the Rust checks, and put the Rust checks in `REQUIRED_CHECKS` of `scripts/check-ci-passed.sh`. When the switch PR is opened, update the required checks of the `main – safety` ruleset in the repository settings.
 - [ ] Merge `rust/main` into `main`, and release with a "What changes for users" note (help layout, error wording). The release workflow publishes the release as usual; then replace its notes by hand or with the `release-notes` skill, since the port's many `refactor` commits say nothing to users.
 - [ ] Add a `cargo` entry to `.github/dependabot.yml`, and drop the `gradle` entry
 - [ ] Separate PR: remove the Kotlin code, Gradle and its CI, and update README and CLAUDE.md

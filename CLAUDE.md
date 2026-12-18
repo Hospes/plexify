@@ -13,7 +13,7 @@ Plexify is being rewritten in Rust, in `rust/`. **Read [rust/MIGRATION.md](rust/
 - The Rust binary must behave exactly like the Kotlin one; the Kotlin code is the reference. Only the differences the plan lists as accepted may remain. The Rust code may be structured differently.
 - The Kotlin code is frozen: don't change it, on `main` or here, except for the test-only export of shared test data to `testdata/` the plan describes. A Kotlin bug found during the port is ported as it is and listed in the plan. Until the switch, nothing merges into `main` (Dependabot included) and no release is made from it.
 - `main` stays Kotlin-only. Each step gets a `rust/<topic>` branch from `rust/main` and a PR into `rust/main`; `rust/main` merges into `main` only at the switch. Tick the step's checklist items in the plan in the same PR.
-- Commands, run in `rust/` (from the repository root, `rust/rust-toolchain.toml` doesn't apply and another Rust version may build): `cargo build`, `cargo test`, `cargo test <name part>`, `cargo clippy --all-targets`, `cargo fmt`. CI ([.github/workflows/rust.yml](.github/workflows/rust.yml)) runs `cargo fmt --check`, clippy with warnings as errors, and `cargo test` on Linux and Windows. `rust/rust-toolchain.toml` pins the Rust version.
+- Commands, run in `rust/` (from the repository root, `rust/rust-toolchain.toml` doesn't apply and another Rust version may build): `cargo build`, `cargo test`, `cargo test <name part>`, `cargo clippy --all-targets`, `cargo fmt`. CI ([.github/workflows/rust.yml](.github/workflows/rust.yml)) runs `cargo fmt --check`, clippy, and `cargo test`, where lint warnings fail the job, on Linux and Windows. `rust/rust-toolchain.toml` pins the Rust version.
 
 ## Commands
 
