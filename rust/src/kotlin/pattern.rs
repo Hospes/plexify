@@ -1,47 +1,75 @@
 //! Kotlin/Native's `Regex`, on top of `fancy-regex`.
 //!
 //! [`KotlinRegex::new`] takes a pattern written for Kotlin and translates it, so it matches what the Kotlin/Native
-//! engine (`kotlin.text.regex`, at Kotlin 2.4.20) matches. Where the two engines differ:
+//! engine (`kotlin.text.regex`, at Kotlin 2.4.20) matches, on Kotlin's own Unicode data ([`unicode`]). Where the two
+//! engines differ:
 //!
 //! - `\d`, `\w` and `\s` are ASCII in Kotlin (`\s` is tab to carriage return, and space); Rust's are Unicode.
-//! - `\b` treats a character as part of a word when it is a letter or decimal digit (Unicode, in the Basic
-//!   Multilingual Plane) or `_`, and a non-spacing mark when any earlier character of the text is a letter or digit.
+//! - `\b` treats a character as part of a word when it is a letter or decimal digit (in the Basic Multilingual Plane)
+//!   or `_`, and a non-spacing mark when any earlier character of the text is a letter or digit.
+//! - `\p{L}` and `\p{N}` judge a character outside the BMP by its low 16 bits: U+1D11E counts as a letter because
+//!   U+D11E is one.
 //! - `.` doesn't match `\n`, `\r`, U+0085, U+2028 or U+2029; Rust's only leaves out `\n`.
 //! - `$` also matches before a line terminator (or `\r\n`) that ends the text.
-//! - `IGNORE_CASE` compares a single letter by `lowercaseChar()`, a run of letters by `Char.equals(ignoreCase)`, and
-//!   a character class by both `uppercaseChar()` and `lowercaseChar()`. Rust's `(?i)` uses case folding instead,
-//!   which differs for `ſ`, `ı`, `İ`, the Kelvin sign and U+0345. So the translation never uses `(?i)`: it spells out
-//!   which characters each pattern letter matches.
+//! - `IGNORE_CASE` has three rules, none of them Rust's case folding: a single literal matches a character with the
+//!   same `lowercaseChar()`; a run of literals compares each character with `Char.equals(ignoreCase = true)`; a
+//!   character class (single literals separated by `|` included) takes a character when its `uppercaseChar()` or its
+//!   `lowercaseChar()` is in the class. So the translation never uses `(?i)`: it spells out which characters match.
 //!
-//! Only the syntax Plexify's patterns use is supported; anything else is rejected when the pattern is built.
+//! The translation supports the syntax Plexify's patterns use: literals, escapes of punctuation, `\d \D \s \S \w \b`,
+//! `\p{L}`, `\p{N}`, classes with ranges, `[^…]`, groups (capturing, `(?:`, lookaround), greedy and lazy quantifiers,
+//! `|`, `^` and `$`. It rejects anything else, and one case it can't reproduce: under `IGNORE_CASE`, a pattern that
+//! starts with a single literal whose two rules disagree (Kotlin's search then compares by `Char.equals`, but a
+//! whole-text match by `lowercaseChar()`).
 
+use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write;
+use std::sync::{LazyLock, Mutex};
 
-use fancy_regex::{Captures, Regex};
+use fancy_regex::{Captures, Regex, RegexBuilder};
+
+use super::unicode;
 
 /// The characters Kotlin's `\s` matches.
-const SPACE: &str = r"\t\n\x0B\x0C\r ";
-/// A word character for Kotlin's `\b`, other than a non-spacing mark: a letter, a decimal digit or `_`, in the BMP.
-const WORD: &str = r"[[\p{L}\p{Nd}_]&&[\x{0}-\x{FFFF}]]";
-/// A letter or decimal digit in the BMP: what makes a later non-spacing mark a word character.
-const LETTER_OR_DIGIT: &str = r"[[\p{L}\p{Nd}]&&[\x{0}-\x{FFFF}]]";
-/// A non-spacing mark in the BMP.
-const MARK: &str = r"[\p{Mn}&&[\x{0}-\x{FFFF}]]";
+const SPACE: [(u32, u32); 2] = [(0x09, 0x0D), (0x20, 0x20)];
+const DIGIT: [(u32, u32); 1] = [(0x30, 0x39)];
+const WORD: [(u32, u32); 4] = [(0x30, 0x39), (0x41, 0x5A), (0x5F, 0x5F), (0x61, 0x7A)];
 /// The line terminators of Kotlin's `.` and `$`.
-const LINE_TERMINATOR: &str = r"[\n\r\x{85}\x{2028}\x{2029}]";
+const LINE_TERMINATOR: &str = r"\n\r\x{85}\x{2028}\x{2029}";
 
-fn word_before() -> String {
-    format!(r"(?<={WORD})|(?<={MARK})(?<={LETTER_OR_DIGIT}[\s\S]*)")
+fn is_letter_category(category: &str) -> bool {
+    matches!(category, "Lu" | "Ll" | "Lt" | "Lm" | "Lo")
 }
 
-fn word_after() -> String {
-    format!(r"(?={WORD})|(?={MARK})(?<={LETTER_OR_DIGIT}[\s\S]*)")
+fn is_number_category(category: &str) -> bool {
+    matches!(category, "Nd" | "Nl" | "No")
 }
 
-fn word_boundary() -> String {
-    let (before, after) = (word_before(), word_after());
+/// A word character for Kotlin's `\b`, other than a non-spacing mark: a BMP letter or decimal digit, or `_`.
+static BOUNDARY_WORD: LazyLock<String> = LazyLock::new(|| {
+    class_string(
+        &unicode::bmp_ranges(|c, cat| c == '_' || is_letter_category(cat) || cat == "Nd"),
+        false,
+    )
+});
+/// A BMP letter or decimal digit: what makes a later non-spacing mark a word character.
+static BOUNDARY_LETTER_OR_DIGIT: LazyLock<String> = LazyLock::new(|| {
+    class_string(
+        &unicode::bmp_ranges(|_, cat| is_letter_category(cat) || cat == "Nd"),
+        false,
+    )
+});
+/// A BMP non-spacing mark.
+static BOUNDARY_MARK: LazyLock<String> =
+    LazyLock::new(|| class_string(&unicode::bmp_ranges(|_, cat| cat == "Mn"), false));
+
+static WORD_BOUNDARY: LazyLock<String> = LazyLock::new(|| {
+    let (word, letter_or_digit, mark) =
+        (&*BOUNDARY_WORD, &*BOUNDARY_LETTER_OR_DIGIT, &*BOUNDARY_MARK);
+    let before = format!(r"(?<={word})|(?<={mark})(?<={letter_or_digit}[\s\S]*)");
+    let after = format!(r"(?={word})|(?={mark})(?<={letter_or_digit}[\s\S]*)");
     format!(r"(?:(?:{before})(?!{after})|(?!{before})(?:{after}))")
-}
+});
 
 /// A match: its range in bytes of the text, and its groups.
 #[derive(Debug, Clone)]
@@ -89,6 +117,9 @@ pub struct KotlinRegex {
     whole: Regex,
 }
 
+/// Room for the large classes `\p{L}` and `\p{N}` become (every plane holds a copy of the BMP's).
+const SIZE_LIMIT: usize = 64 << 20;
+
 impl KotlinRegex {
     /// Translates a Kotlin pattern. Panics on syntax the translation doesn't support: Plexify's patterns are
     /// constants, so a failure is a programming error, caught by the first test that uses the pattern.
@@ -96,9 +127,10 @@ impl KotlinRegex {
         let translated = translate(pattern, ignore_case)
             .unwrap_or_else(|error| panic!("pattern {pattern:?}: {error}"));
         let compile = |source: &str| {
-            Regex::new(source).unwrap_or_else(|error| {
-                panic!("pattern {pattern:?}, translated to {source:?}: {error}")
-            })
+            RegexBuilder::new(source)
+                .delegate_size_limit(SIZE_LIMIT)
+                .build()
+                .unwrap_or_else(|error| panic!("pattern {pattern:?}, translated: {error}"))
         };
         KotlinRegex {
             regex: compile(&translated),
@@ -120,7 +152,9 @@ impl KotlinRegex {
         captures.map(|captures| KotlinMatch::from_captures(text, &captures))
     }
 
-    /// `findAll(text)`.
+    /// `findAll(text)`. After an empty match the search goes on after the next character; Kotlin goes on after the
+    /// next UTF-16 unit, which differs only before a character outside the BMP (none of Plexify's patterns can match
+    /// empty).
     pub fn find_all<'t>(&self, text: &'t str) -> Vec<KotlinMatch<'t>> {
         let mut matches = Vec::new();
         let mut position = 0;
@@ -131,7 +165,6 @@ impl KotlinRegex {
             position = if found.end() > found.start() {
                 found.end()
             } else {
-                // An empty match: go on after the next character, as Kotlin does.
                 text[found.end()..]
                     .chars()
                     .next()
@@ -170,12 +203,40 @@ impl KotlinRegex {
     }
 }
 
+/// How Kotlin compiles a literal: in a run of literals (`SequenceSet`), alone (`CharSet`), or as a member of a class
+/// built from single literals separated by `|` (`processAlternations`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum LiteralKind {
+    Run,
+    Single,
+    Alternation,
+}
+
+/// What a class holds besides single characters and ranges.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum Predefined {
+    Space,
+    Digit,
+    Word,
+    Letter,
+    Number,
+}
+
+/// A character class: `[…]`, a predefined class (`\s`, `\D`, `\p{L}`…) or a single literal under `IGNORE_CASE`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
+struct ClassSpec {
+    negated: bool,
+    ranges: Vec<(u32, u32)>,
+    predefined: Vec<Predefined>,
+}
+
 /// A piece of a Kotlin pattern.
 #[derive(Debug, Clone, PartialEq)]
 enum Token {
     /// A character that stands for itself, escaped or not.
     Literal(char),
-    /// Anything else, already translated, and whether Kotlin's lexer counts it as special.
+    Class(ClassSpec),
+    /// Anything else, already translated.
     Other(String),
     /// `(`, `(?:`, `(?=`, `(?!`, `(?<=` or `(?<!`.
     Open(String),
@@ -184,105 +245,326 @@ enum Token {
     Dollar,
 }
 
-impl Token {
-    /// Whether Kotlin's `processSequence` keeps a literal before this token in its run of literals.
-    fn continues_sequence(next: Option<&Token>) -> bool {
-        matches!(
-            next,
-            None | Some(
-                Token::Literal(_) | Token::Close | Token::Open(_) | Token::Bar | Token::Dollar
-            )
-        )
-    }
-}
-
 fn translate(pattern: &str, ignore_case: bool) -> Result<String, String> {
-    let tokens = tokenize(pattern, ignore_case)?;
-    let in_sequence = sequence_members(&tokens);
+    let tokens = tokenize(pattern)?;
+    let kinds = literal_kinds(&tokens);
+    if ignore_case
+        && let (Some(Token::Literal(c)), Some(LiteralKind::Single)) = (tokens.first(), kinds[0])
+        && run_variants(*c) != single_variants(*c)
+    {
+        return Err(format!(
+            "under IGNORE_CASE, Kotlin's search and match rules disagree for a leading {c:?}"
+        ));
+    }
     let mut out = String::new();
-    for (index, token) in tokens.iter().enumerate() {
+    for (token, kind) in tokens.iter().zip(&kinds) {
         match token {
-            Token::Literal(c) => out.push_str(&literal(*c, ignore_case, in_sequence[index])),
+            Token::Literal(c) => out.push_str(&literal(
+                *c,
+                ignore_case,
+                kind.expect("a literal has a kind"),
+            )),
+            Token::Class(spec) => out.push_str(&compile_class(spec, ignore_case)),
             Token::Other(text) | Token::Open(text) => out.push_str(text),
             Token::Close => out.push(')'),
             Token::Bar => out.push('|'),
             Token::Dollar => {
-                write!(out, r"(?=(?:\r\n|{LINE_TERMINATOR})?\z)").expect("writing to a String")
+                write!(out, r"(?=(?:\r\n|[{LINE_TERMINATOR}])?\z)").expect("writing to a String")
             }
         }
     }
     Ok(out)
 }
 
-/// Which literals Kotlin compiles into a `SequenceSet` (a run of literals, compared with `Char.equals(ignoreCase)`)
-/// rather than a `CharSet` (one literal, compared by `lowercaseChar()`), per `Pattern.processSubExpression` and
-/// `processSequence`: a run starts at a literal followed by another literal, and takes each literal whose next token
-/// is a literal, the end of the pattern, a parenthesis, `|` or `$`.
-fn sequence_members(tokens: &[Token]) -> Vec<bool> {
-    let mut members = vec![false; tokens.len()];
-    let mut index = 0;
-    while index < tokens.len() {
-        let starts_run = matches!(tokens[index], Token::Literal(_))
-            && matches!(tokens.get(index + 1), Some(Token::Literal(_)));
-        if !starts_run {
-            index += 1;
-            continue;
-        }
-        while index < tokens.len()
-            && matches!(tokens[index], Token::Literal(_))
-            && Token::continues_sequence(tokens.get(index + 1))
-        {
-            members[index] = true;
-            index += 1;
-        }
-        // The literal that stopped the run (one followed by a quantifier or a class) is a CharSet on its own.
-        index += 1;
-    }
-    members
+/// Whether Kotlin's lexer counts a token as a literal ("letter" in its sources).
+fn is_literal(token: Option<&Token>) -> bool {
+    matches!(token, Some(Token::Literal(_)))
 }
 
-/// The characters a pattern letter matches under `IGNORE_CASE`: by `lowercaseChar()` alone, or in a run of literals
-/// by `Char.equals(ignoreCase)`, which also takes the characters whose `uppercaseChar()` is the letter's.
-fn letter_variants(letter: char, in_sequence: bool) -> Vec<char> {
-    let lower = letter.to_ascii_lowercase();
-    let mut variants = vec![lower, letter.to_ascii_uppercase()];
-    match lower {
-        'i' => {
-            variants.push('\u{0130}'); // İ: lowercaseChar() is i
-            if in_sequence {
-                variants.push('\u{0131}'); // ı: uppercaseChar() is I
+/// How Kotlin compiles each literal, per `Pattern.processExpression`, `processAlternations`, `processSubExpression`
+/// and `processSequence`:
+/// - At the start of an alternative, a literal followed by `|` starts a class of single literals: it takes each
+///   literal followed by `|`, `)` or the end of the pattern.
+/// - Otherwise a literal followed by another literal starts a run, which takes each literal whose next token is a
+///   literal, the end of the pattern, a parenthesis, `|` or `$`.
+/// - Any other literal stands alone.
+fn literal_kinds(tokens: &[Token]) -> Vec<Option<LiteralKind>> {
+    let mut kinds: Vec<Option<LiteralKind>> = tokens
+        .iter()
+        .map(|token| matches!(token, Token::Literal(_)).then_some(LiteralKind::Single))
+        .collect();
+    let mut index = 0;
+    while index < tokens.len() {
+        let alternative_start =
+            index == 0 || matches!(tokens[index - 1], Token::Open(_) | Token::Bar);
+        if alternative_start
+            && is_literal(tokens.get(index))
+            && tokens.get(index + 1) == Some(&Token::Bar)
+        {
+            while is_literal(tokens.get(index))
+                && matches!(
+                    tokens.get(index + 1),
+                    None | Some(Token::Bar | Token::Close)
+                )
+            {
+                kinds[index] = Some(LiteralKind::Alternation);
+                index += 1;
+                if tokens.get(index) == Some(&Token::Bar) {
+                    index += 1;
+                }
             }
+            continue;
         }
-        'k' => variants.push('\u{212A}'), // the Kelvin sign: lowercaseChar() is k
-        's' if in_sequence => variants.push('\u{017F}'), // ſ: uppercaseChar() is S
-        _ => {}
+        if is_literal(tokens.get(index)) && is_literal(tokens.get(index + 1)) {
+            while is_literal(tokens.get(index))
+                && matches!(
+                    tokens.get(index + 1),
+                    None | Some(
+                        Token::Literal(_)
+                            | Token::Close
+                            | Token::Open(_)
+                            | Token::Bar
+                            | Token::Dollar
+                    )
+                )
+            {
+                kinds[index] = Some(LiteralKind::Run);
+                index += 1;
+            }
+            // The literal that stopped the run (one followed by a quantifier or a class) stands alone.
+        }
+        index += 1;
+    }
+    kinds
+}
+
+fn bmp(code: u16) -> Option<char> {
+    char::from_u32(u32::from(code))
+}
+
+fn code(c: char) -> Option<u16> {
+    u16::try_from(u32::from(c)).ok()
+}
+
+/// The chars a literal alone matches under `IGNORE_CASE`: the same `lowercaseChar()` (`CharSet`).
+fn single_variants(c: char) -> BTreeSet<char> {
+    let Some(code) = code(c) else {
+        return BTreeSet::from([c]);
+    };
+    let tables = unicode::case_tables();
+    let lower = tables.lower[usize::from(code)];
+    tables
+        .by_lower
+        .get(&lower)
+        .into_iter()
+        .flatten()
+        .filter_map(|&variant| bmp(variant))
+        .collect()
+}
+
+/// The chars a literal in a run matches under `IGNORE_CASE`: `Char.equals(ignoreCase = true)`, which is equality, the
+/// same `uppercaseChar()`, or the same `uppercaseChar().lowercaseChar()` (`SequenceSet`).
+fn run_variants(c: char) -> BTreeSet<char> {
+    let Some(code) = code(c) else {
+        return BTreeSet::from([c]);
+    };
+    let tables = unicode::case_tables();
+    let upper = tables.upper[usize::from(code)];
+    let lower_of_upper = tables.lower[usize::from(upper)];
+    let mut variants = BTreeSet::from([c]);
+    for group in [
+        tables.by_upper.get(&upper),
+        tables.by_lower_of_upper.get(&lower_of_upper),
+    ]
+    .into_iter()
+    .flatten()
+    {
+        variants.extend(group.iter().filter_map(|&variant| bmp(variant)));
     }
     variants
 }
 
-fn literal(c: char, ignore_case: bool, in_sequence: bool) -> String {
-    if ignore_case && c.is_ascii_alphabetic() {
-        let mut class = String::from("[");
-        for variant in letter_variants(c, in_sequence) {
-            push_escaped(&mut class, variant);
-        }
-        class.push(']');
-        return class;
+fn literal(c: char, ignore_case: bool, kind: LiteralKind) -> String {
+    if !ignore_case {
+        return escaped(c);
     }
+    let variants = match kind {
+        LiteralKind::Run => run_variants(c),
+        LiteralKind::Single => single_variants(c),
+        LiteralKind::Alternation => {
+            return compile_class(
+                &ClassSpec {
+                    ranges: vec![(u32::from(c), u32::from(c))],
+                    ..ClassSpec::default()
+                },
+                true,
+            );
+        }
+    };
+    if variants.len() == 1 {
+        return escaped(c);
+    }
+    let ranges: Vec<(u32, u32)> = variants
+        .into_iter()
+        .map(|variant| (u32::from(variant), u32::from(variant)))
+        .collect();
+    class_string(&ranges, false)
+}
+
+fn escaped(c: char) -> String {
     let mut out = String::new();
-    push_escaped(&mut out, c);
+    push_escaped(&mut out, u32::from(c));
     out
 }
 
-fn push_escaped(out: &mut String, c: char) {
-    if c.is_ascii_alphanumeric() {
-        out.push(c);
-    } else {
-        write!(out, r"\x{{{:X}}}", c as u32).expect("writing to a String");
+fn push_escaped(out: &mut String, code: u32) {
+    match char::from_u32(code) {
+        Some(c) if c.is_ascii_alphanumeric() => out.push(c),
+        _ => write!(out, r"\x{{{code:X}}}").expect("writing to a String"),
     }
 }
 
-fn tokenize(pattern: &str, ignore_case: bool) -> Result<Vec<Token>, String> {
+/// A Rust class of the given code point ranges (which may be unsorted and overlap); surrogates are left out.
+fn class_string(ranges: &[(u32, u32)], negated: bool) -> String {
+    let merged = merge(
+        ranges
+            .iter()
+            .flat_map(|&(first, last)| without_surrogates(first, last))
+            .collect(),
+    );
+    if merged.is_empty() {
+        return if negated {
+            r"[\x{0}-\x{10FFFF}]".to_string()
+        } else {
+            r"[^\x{0}-\x{10FFFF}]".to_string()
+        };
+    }
+    let mut out = String::from(if negated { "[^" } else { "[" });
+    for (first, last) in merged {
+        push_escaped(&mut out, first);
+        if last != first {
+            out.push('-');
+            push_escaped(&mut out, last);
+        }
+    }
+    out.push(']');
+    out
+}
+
+fn without_surrogates(first: u32, last: u32) -> Vec<(u32, u32)> {
+    let mut parts = Vec::new();
+    if first < 0xD800 {
+        parts.push((first, last.min(0xD7FF)));
+    }
+    if last > 0xDFFF {
+        parts.push((first.max(0xE000), last));
+    }
+    parts.retain(|&(a, b)| a <= b);
+    parts
+}
+
+fn merge(mut ranges: Vec<(u32, u32)>) -> Vec<(u32, u32)> {
+    ranges.sort_unstable();
+    let mut merged: Vec<(u32, u32)> = Vec::new();
+    for (first, last) in ranges {
+        match merged.last_mut() {
+            Some((_, end)) if first <= end.saturating_add(1) => *end = (*end).max(last),
+            _ => merged.push((first, last)),
+        }
+    }
+    merged
+}
+
+/// A class as Kotlin compiles it. Kotlin's `CharClass` holds the BMP part: the listed chars (under `IGNORE_CASE`, an
+/// ASCII letter in both cases and any char above U+0080 as `uppercaseChar().lowercaseChar()`) and the predefined
+/// classes. It takes a char when the class holds it, or under `IGNORE_CASE` when it holds its `uppercaseChar()` or
+/// its `lowercaseChar()`. A char outside the BMP is two UTF-16 chars: a negated class takes both, a class of
+/// categories takes it when the category of its low 16 bits is in the class (`SupplementaryRangeSet`), and any other
+/// class doesn't take it.
+fn compile_class(spec: &ClassSpec, ignore_case: bool) -> String {
+    let key = (spec.clone(), ignore_case);
+    if let Some(compiled) = CLASS_CACHE
+        .lock()
+        .expect("the cache is never poisoned")
+        .get(&key)
+    {
+        return compiled.clone();
+    }
+    let compiled = compile_class_uncached(spec, ignore_case);
+    CLASS_CACHE
+        .lock()
+        .expect("the cache is never poisoned")
+        .insert(key, compiled.clone());
+    compiled
+}
+
+/// Compiled classes: `\s`, `\d` and the like recur in many patterns, and each takes a scan of the BMP.
+static CLASS_CACHE: LazyLock<Mutex<HashMap<(ClassSpec, bool), String>>> =
+    LazyLock::new(Mutex::default);
+
+fn compile_class_uncached(spec: &ClassSpec, ignore_case: bool) -> String {
+    let tables = unicode::case_tables();
+    let mut held = vec![false; 0x10000];
+    for &(first, last) in &spec.ranges {
+        for code in first as usize..=(last as usize).min(0xFFFF) {
+            match u8::try_from(code) {
+                Ok(ascii) if ignore_case && ascii.is_ascii_alphabetic() => {
+                    held[usize::from(ascii.to_ascii_lowercase())] = true;
+                    held[usize::from(ascii.to_ascii_uppercase())] = true;
+                }
+                _ if ignore_case && code > 0x80 => {
+                    held[usize::from(tables.lower[usize::from(tables.upper[code])])] = true
+                }
+                _ => held[code] = true,
+            }
+        }
+    }
+    let mut category_ranges = Vec::new();
+    for predefined in &spec.predefined {
+        let ranges = match predefined {
+            Predefined::Space => SPACE.to_vec(),
+            Predefined::Digit => DIGIT.to_vec(),
+            Predefined::Word => WORD.to_vec(),
+            Predefined::Letter => unicode::bmp_ranges(|_, category| is_letter_category(category)),
+            Predefined::Number => unicode::bmp_ranges(|_, category| is_number_category(category)),
+        };
+        if matches!(predefined, Predefined::Letter | Predefined::Number) {
+            category_ranges.extend(ranges.iter().copied());
+        }
+        for (first, last) in ranges {
+            for code in first..=last {
+                held[code as usize] = true;
+            }
+        }
+    }
+    let accepts = |code: usize| {
+        let contains = |code: usize| held[code] != spec.negated;
+        if ignore_case {
+            contains(usize::from(tables.upper[code])) || contains(usize::from(tables.lower[code]))
+        } else {
+            contains(code)
+        }
+    };
+    let mut ranges: Vec<(u32, u32)> = Vec::new();
+    for code in 0..0x10000u32 {
+        if accepts(code as usize) {
+            ranges.push((code, code));
+        }
+    }
+    if spec.negated {
+        ranges.push((0x10000, 0x10FFFF));
+    }
+    for plane in 1..=16u32 {
+        ranges.extend(
+            category_ranges
+                .iter()
+                .map(|&(first, last)| (first + (plane << 16), last + (plane << 16))),
+        );
+    }
+    class_string(&ranges, false)
+}
+
+fn tokenize(pattern: &str) -> Result<Vec<Token>, String> {
     let chars: Vec<char> = pattern.chars().collect();
     let mut tokens = Vec::new();
     let mut i = 0;
@@ -290,13 +572,13 @@ fn tokenize(pattern: &str, ignore_case: bool) -> Result<Vec<Token>, String> {
         let c = chars[i];
         match c {
             '\\' => {
-                let (token, used) = escape(&chars, i, ignore_case)?;
+                let (token, used) = escape(&chars, i)?;
                 tokens.push(token);
                 i += used;
             }
             '[' => {
-                let (class, used) = class(&chars, i, ignore_case)?;
-                tokens.push(Token::Other(class));
+                let (class, used) = class(&chars, i)?;
+                tokens.push(Token::Class(class));
                 i += used;
             }
             '(' => {
@@ -335,10 +617,7 @@ fn tokenize(pattern: &str, ignore_case: bool) -> Result<Vec<Token>, String> {
                 i += 1;
             }
             '.' => {
-                tokens.push(Token::Other(format!(
-                    "[^{}]",
-                    &LINE_TERMINATOR[1..LINE_TERMINATOR.len() - 1]
-                )));
+                tokens.push(Token::Other(format!("[^{LINE_TERMINATOR}]")));
                 i += 1;
             }
             '*' | '+' | '?' => {
@@ -389,26 +668,29 @@ fn bounded_quantifier(chars: &[char], start: usize) -> Option<usize> {
     valid.then_some(close + 1)
 }
 
+fn predefined_class(predefined: Predefined, negated: bool) -> Token {
+    Token::Class(ClassSpec {
+        negated,
+        ranges: Vec::new(),
+        predefined: vec![predefined],
+    })
+}
+
 /// The token an escape at [start] stands for, and how many characters it takes.
-fn escape(chars: &[char], start: usize, ignore_case: bool) -> Result<(Token, usize), String> {
+fn escape(chars: &[char], start: usize) -> Result<(Token, usize), String> {
     let next = *chars
         .get(start + 1)
         .ok_or("pattern ends with a backslash")?;
     let token = match next {
-        'd' => Token::Other("[0-9]".to_string()),
-        'D' => Token::Other("[^0-9]".to_string()),
-        's' => Token::Other(format!("[{SPACE}]")),
-        'S' => Token::Other(format!("[^{SPACE}]")),
-        'w' => Token::Other(format!("[{}]", word_class(ignore_case))),
-        'b' => Token::Other(word_boundary()),
+        'd' => predefined_class(Predefined::Digit, false),
+        'D' => predefined_class(Predefined::Digit, true),
+        's' => predefined_class(Predefined::Space, false),
+        'S' => predefined_class(Predefined::Space, true),
+        'w' => predefined_class(Predefined::Word, false),
+        'b' => Token::Other(WORD_BOUNDARY.clone()),
         'p' => {
             let (property, used) = property(chars, start)?;
-            let class = if ignore_case {
-                property_ignoring_case(&property)
-            } else {
-                format!(r"\p{{{property}}}")
-            };
-            return Ok((Token::Other(class), used));
+            return Ok((predefined_class(property, false), used));
         }
         c if c.is_ascii_alphanumeric() => {
             return Err(format!(r"unsupported escape \{c} at {start}"));
@@ -418,26 +700,8 @@ fn escape(chars: &[char], start: usize, ignore_case: bool) -> Result<(Token, usi
     Ok((token, 2))
 }
 
-/// The members of Kotlin's `\w`, with the characters `IGNORE_CASE` adds through `uppercaseChar()`/`lowercaseChar()`.
-fn word_class(ignore_case: bool) -> String {
-    if ignore_case {
-        r"a-zA-Z0-9_\x{131}\x{17F}\x{130}\x{212A}".to_string()
-    } else {
-        "a-zA-Z0-9_".to_string()
-    }
-}
-
-/// `\p{L}` or `\p{N}` under `IGNORE_CASE`: Kotlin also takes a character whose `uppercaseChar()` is in the class. For
-/// letters that adds U+0345 (a combining mark whose uppercase is Ι); for numbers nothing.
-fn property_ignoring_case(property: &str) -> String {
-    match property {
-        "L" => r"[\p{L}\x{345}]".to_string(),
-        other => format!(r"\p{{{other}}}"),
-    }
-}
-
-/// The name of a `\p{...}` at [start] (one of `L`, `N`), and how many characters it takes.
-fn property(chars: &[char], start: usize) -> Result<(String, usize), String> {
+/// The `\p{...}` at [start] (`L` or `N`), and how many characters it takes.
+fn property(chars: &[char], start: usize) -> Result<(Predefined, usize), String> {
     if chars.get(start + 2) != Some(&'{') {
         return Err(format!(r"unsupported \p at {start}"));
     }
@@ -446,60 +710,47 @@ fn property(chars: &[char], start: usize) -> Result<(String, usize), String> {
         .position(|&c| c == '}')
         .ok_or("unclosed \\p{")?;
     let name: String = chars[start + 3..start + close].iter().collect();
-    if !matches!(name.as_str(), "L" | "N") {
-        return Err(format!(r"unsupported property \p{{{name}}}"));
-    }
-    Ok((name, close + 1))
+    let property = match name.as_str() {
+        "L" => Predefined::Letter,
+        "N" => Predefined::Number,
+        _ => return Err(format!(r"unsupported property \p{{{name}}}")),
+    };
+    Ok((property, close + 1))
 }
 
-/// A character class at [start], translated, and how many characters it takes.
-fn class(chars: &[char], start: usize, ignore_case: bool) -> Result<(String, usize), String> {
+/// A character class at [start], and how many characters it takes.
+fn class(chars: &[char], start: usize) -> Result<(ClassSpec, usize), String> {
+    let mut spec = ClassSpec::default();
     let mut i = start + 1;
-    let negated = chars.get(i) == Some(&'^');
-    if negated {
+    if chars.get(i) == Some(&'^') {
+        spec.negated = true;
         i += 1;
     }
-    // Members: single characters and ranges, and already translated pieces (\s, \d, \w, \p{..}).
-    let mut ranges: Vec<(char, char)> = Vec::new();
-    let mut pieces: Vec<String> = Vec::new();
-    let mut letters_or_properties = false;
     while i < chars.len() && chars[i] != ']' {
         let (member, used) = match chars[i] {
             '\\' => {
                 let next = *chars.get(i + 1).ok_or("class ends with a backslash")?;
-                match next {
-                    'd' => {
-                        pieces.push("0-9".to_string());
-                        i += 2;
-                        continue;
-                    }
-                    's' => {
-                        pieces.push(SPACE.to_string());
-                        i += 2;
-                        continue;
-                    }
-                    'w' => {
-                        letters_or_properties = true;
-                        pieces.push(word_class(ignore_case));
-                        i += 2;
-                        continue;
-                    }
+                let predefined = match next {
+                    'd' => Some(Predefined::Digit),
+                    's' => Some(Predefined::Space),
+                    'w' => Some(Predefined::Word),
                     'p' => {
                         let (property, used) = property(chars, i)?;
-                        letters_or_properties = true;
-                        pieces.push(if ignore_case && property == "L" {
-                            r"\p{L}\x{345}".to_string()
-                        } else {
-                            format!(r"\p{{{property}}}")
-                        });
+                        spec.predefined.push(property);
                         i += used;
                         continue;
                     }
                     c if c.is_ascii_alphanumeric() => {
                         return Err(format!(r"unsupported escape \{c} in a class at {i}"));
                     }
-                    c => (c, 2),
+                    _ => None,
+                };
+                if let Some(predefined) = predefined {
+                    spec.predefined.push(predefined);
+                    i += 2;
+                    continue;
                 }
+                (next, 2)
             }
             '[' => return Err(format!("nested class at {i}")),
             c => (c, 1),
@@ -508,64 +759,33 @@ fn class(chars: &[char], start: usize, ignore_case: bool) -> Result<(String, usi
         // A range: "a-z", unless the hyphen closes the class.
         if chars.get(i) == Some(&'-') && chars.get(i + 1).is_some_and(|&c| c != ']') {
             let (end, used) = match chars[i + 1] {
-                '\\' => (*chars.get(i + 2).ok_or("class ends with a backslash")?, 3),
+                '\\' => {
+                    let escaped = *chars.get(i + 2).ok_or("class ends with a backslash")?;
+                    if escaped.is_ascii_alphanumeric() {
+                        return Err(format!("unsupported escape in a range at {i}"));
+                    }
+                    (escaped, 3)
+                }
                 c => (c, 2),
             };
-            if end.is_ascii_alphanumeric() && chars[i + 1] == '\\' {
-                return Err(format!("unsupported escape in a range at {i}"));
-            }
-            ranges.push((member, end));
+            spec.ranges.push((u32::from(member), u32::from(end)));
             i += used;
         } else {
-            ranges.push((member, member));
+            spec.ranges.push((u32::from(member), u32::from(member)));
         }
     }
     if i >= chars.len() {
         return Err(format!("unclosed class at {start}"));
     }
-    let has_letters = ranges
-        .iter()
-        .any(|&(from, to)| (from..=to).any(|c| c.is_ascii_alphabetic()));
-    if negated && ignore_case && (has_letters || letters_or_properties) {
-        return Err(format!(
-            "negated class with letters under IGNORE_CASE at {start}"
-        ));
+    if spec.negated
+        && spec
+            .predefined
+            .iter()
+            .any(|p| matches!(p, Predefined::Letter | Predefined::Number))
+    {
+        return Err(format!("negated class of categories at {start}"));
     }
-    if ignore_case {
-        // Kotlin takes a character when its uppercaseChar() or lowercaseChar() is in the class.
-        let mut extra = Vec::new();
-        for &(from, to) in &ranges {
-            for c in (from..=to).filter(char::is_ascii_alphabetic) {
-                let other = if c.is_ascii_lowercase() {
-                    c.to_ascii_uppercase()
-                } else {
-                    c.to_ascii_lowercase()
-                };
-                extra.push((other, other));
-                match c {
-                    'I' => extra.push(('\u{0131}', '\u{0131}')),
-                    'S' => extra.push(('\u{017F}', '\u{017F}')),
-                    'i' => extra.push(('\u{0130}', '\u{0130}')),
-                    'k' => extra.push(('\u{212A}', '\u{212A}')),
-                    _ => {}
-                }
-            }
-        }
-        ranges.extend(extra);
-    }
-    let mut out = String::from(if negated { "[^" } else { "[" });
-    for (from, to) in ranges {
-        push_escaped(&mut out, from);
-        if to != from {
-            out.push('-');
-            push_escaped(&mut out, to);
-        }
-    }
-    for piece in pieces {
-        out.push_str(&piece);
-    }
-    out.push(']');
-    Ok((out, i + 1 - start))
+    Ok((spec, i + 1 - start))
 }
 
 #[cfg(test)]
@@ -593,6 +813,10 @@ mod tests {
         assert_eq!(
             found(r"\S+", false, "\u{3000}"),
             Some("\u{3000}".to_string())
+        );
+        assert_eq!(
+            found(r"[^\[\]]+", false, "\u{1D538}a]"),
+            Some("\u{1D538}a".to_string())
         );
     }
 
@@ -630,6 +854,40 @@ mod tests {
             None,
             "an Arabic-Indic digit is a word character"
         );
+        assert_eq!(
+            found(r"\b1080p", false, "\u{0C3C}1080p"),
+            Some("1080p".to_string()),
+            "U+0C3C is no mark in Unicode 13"
+        );
+    }
+
+    #[test]
+    fn categories_follow_kotlin() {
+        assert_eq!(
+            found(r"\p{L}", false, "\u{2C2F}"),
+            None,
+            "U+2C2F is a letter only since Unicode 14"
+        );
+        assert_eq!(
+            found(r"\p{L}", false, "\u{1D11E}"),
+            Some("\u{1D11E}".to_string()),
+            "U+D11E is a letter"
+        );
+        assert_eq!(
+            found(r"\p{L}", false, "\u{2000B}"),
+            None,
+            "U+000B is a control"
+        );
+        assert_eq!(
+            found(r"[\p{L}\p{N}]", false, "\u{1D11E}"),
+            Some("\u{1D11E}".to_string())
+        );
+        assert_eq!(
+            found(r"[\p{L}]", true, "\u{0345}"),
+            Some("\u{0345}".to_string()),
+            "its uppercase is a letter"
+        );
+        assert_eq!(found(r"[\p{L}]", false, "\u{0345}"), None);
     }
 
     #[test]
@@ -657,6 +915,11 @@ mod tests {
             found("dovi", true, "DoV\u{0131}"),
             Some("DoV\u{0131}".to_string())
         );
+        assert_eq!(
+            found("жж", true, "ЖЖ"),
+            Some("ЖЖ".to_string()),
+            "non-ASCII letters too"
+        );
         // A single literal: lowercaseChar()
         assert_eq!(found(r"(?:Season|S)(\d)", true, "\u{017F}2"), None);
         assert_eq!(
@@ -664,42 +927,69 @@ mod tests {
             Some("s2".to_string())
         );
         assert_eq!(
-            found(r"I(\d)", true, "\u{0130}2"),
-            Some("\u{0130}2".to_string())
+            found(r"\sI(\d)", true, " \u{0130}2"),
+            Some(" \u{0130}2".to_string())
         );
-        assert_eq!(found(r"I(\d)", true, "\u{0131}2"), None);
-        // A character class: uppercaseChar() or lowercaseChar()
-        assert_eq!(
-            found(r"[A-Za-z]", true, "\u{0131}"),
-            Some("\u{0131}".to_string())
-        );
-        assert_eq!(
-            found(r"[A-Za-z]", true, "\u{0130}"),
-            Some("\u{0130}".to_string())
-        );
+        assert_eq!(found(r"\sI(\d)", true, " \u{0131}2"), None);
+        assert_eq!(found(r"\sж", true, " Ж"), Some(" Ж".to_string()));
+        // A class: uppercaseChar() or lowercaseChar(), for both cases of a letter
+        for (class, text) in [
+            ("[a-z]", "\u{0131}"),
+            ("[a-z]", "\u{017F}"),
+            ("[A-Z]", "\u{0130}"),
+            ("[A-Z]", "\u{212A}"),
+        ] {
+            assert_eq!(
+                found(class, true, text),
+                Some(text.to_string()),
+                "{class} on {text}"
+            );
+        }
         assert_eq!(found(r"\w", true, "\u{212A}"), Some("\u{212A}".to_string()));
+        // Single literals separated by | are a class
         assert_eq!(
-            found(r"[\p{L}]", true, "\u{0345}"),
-            Some("\u{0345}".to_string())
+            found(r"(?:I|x)1", true, "\u{0131}1"),
+            Some("\u{0131}1".to_string())
         );
-        assert_eq!(found(r"[\p{L}]", false, "\u{0345}"), None);
+        assert_eq!(
+            found(r"(?:Season|I)1", true, "\u{0131}1"),
+            None,
+            "an I that ends the alternatives stands alone"
+        );
     }
 
     #[test]
-    fn literal_runs_are_split_like_kotlin() {
-        let tokens = tokenize(r"Season\s+(\d)|S(\d)|ab", false).unwrap();
-        let members = sequence_members(&tokens);
+    fn literal_kinds_follow_kotlin() {
+        let tokens = tokenize(r"Season\s+(\d)|S(\d)|ab|(?:V|X)").unwrap();
         let letters: String = tokens
             .iter()
-            .zip(&members)
-            .map(|(token, &member)| match token {
-                Token::Literal(c) if member => c.to_ascii_uppercase(),
-                Token::Literal(c) => *c,
+            .zip(literal_kinds(&tokens))
+            .map(|(token, kind)| match (token, kind) {
+                (Token::Literal(c), Some(LiteralKind::Run)) => c.to_ascii_uppercase(),
+                (Token::Literal(_), Some(LiteralKind::Alternation)) => '*',
+                (Token::Literal(c), _) => *c,
                 _ => '_',
             })
             .collect();
-        // "Seaso" is a run, the "n" before \s+ stands alone, the lone S before a group too, and "ab" is a run.
-        assert_eq!(letters, "SEASOn______S____AB");
+        // "Seaso" is a run, the "n" before \s+ stands alone, the lone S before a group too, "ab" is a run, and the
+        // single literals separated by | are a class.
+        assert_eq!(letters, "SEASOn______S____AB__*_*_");
+    }
+
+    #[test]
+    fn unsupported_syntax_is_rejected() {
+        assert!(translate(r"\B", false).is_err());
+        assert!(translate(r"(?i)a", false).is_err());
+        assert!(translate(r"\p{Lu}", false).is_err());
+        assert!(translate(r"[^\p{L}]", false).is_err());
+        assert!(
+            translate(r"s\d", true).is_err(),
+            "a leading single literal whose two rules disagree"
+        );
+        assert!(
+            translate(r"a\d", true).is_ok(),
+            "a leading single literal whose rules agree"
+        );
     }
 
     #[test]
@@ -721,21 +1011,10 @@ mod tests {
             KotlinRegex::new(r"\s+", false).replace("a  b\tc", " "),
             "a b c"
         );
+        let all = KotlinRegex::new(r"\d+", false).find_all("a1b22");
         assert_eq!(
-            KotlinRegex::new(r"\d+", false)
-                .find_all("a1b22")
-                .iter()
-                .map(KotlinMatch::as_str)
-                .collect::<Vec<_>>(),
+            all.iter().map(KotlinMatch::as_str).collect::<Vec<_>>(),
             ["1", "22"]
         );
-    }
-
-    #[test]
-    fn unsupported_syntax_is_rejected() {
-        assert!(translate(r"\B", false).is_err());
-        assert!(translate(r"(?i)a", false).is_err());
-        assert!(translate(r"[^a]", true).is_err());
-        assert!(translate(r"\p{Lu}", false).is_err());
     }
 }

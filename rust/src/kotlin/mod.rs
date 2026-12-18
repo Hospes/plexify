@@ -3,3 +3,4 @@
 
 pub mod pattern;
 pub mod text;
+pub mod unicode;
