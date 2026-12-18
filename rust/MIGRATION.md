@@ -79,8 +79,8 @@ Exported sets:
 | CLI | Clikt | `clap` (derive) |
 | JSON | kotlinx.serialization | `serde_json`, keeping the keys' order and the numbers' text, read field by field with kotlinx's lenient rules (`src/data/json.rs`) |
 | Regex | Kotlin `Regex` | `regex`, plus `fancy-regex` for lookarounds |
-| HTTP | Ktor + curl, coroutines | a blocking client (`ureq` is the candidate), no async runtime: files are processed one at a time |
-| HTTPS certificates | Schannel on Windows (the Windows certificate store, with Schannel's default revocation check); on Linux, `SSL_CERT_FILE`, then `CURL_CA_BUNDLE`, then the first CA bundle found in a list of distro paths | the same certificates, in the same order, and the same revocation behavior on Windows (check the client's support in Phase 3) |
+| HTTP | Ktor + curl, coroutines | blocking, no async runtime (files are processed one at a time): libcurl with Schannel on Windows (the `curl` crate, built in statically), `ureq` with `rustls` and `ring` on Linux |
+| HTTPS certificates | Schannel on Windows (the Windows certificate store, with Schannel's default revocation check); on Linux, `SSL_CERT_FILE`, then `CURL_CA_BUNDLE`, then the first CA bundle found in a list of distro paths | the same: Schannel through libcurl on Windows; on Linux, rustls trusting only the bundle Kotlin picks, with no revocation check, as curl with OpenSSL does by default |
 | Files | kotlinx-io + Win32 wrappers in C | `std::fs`, which makes long Windows paths work internally (to verify in Phase 5), plus a small crate or `windows-sys` for file identity |
 | Built-in TMDB key, version | `buildconfig` plugin, `git describe` in Gradle | a `build.rs` script that reads the same sources |
 
@@ -123,10 +123,10 @@ Each choice is confirmed when its phase starts, against the crate's own docs.
 
 The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachable counter, URL redaction), `TmdbProvider`, `TmdbMappers`, `MetadataService`. HTTP goes through a small trait, so tests use a fake client, like Ktor's `MockEngine` in Kotlin.
 
-- [ ] Pick the HTTP client and check its certificate support, including revocation checks on Windows (Schannel checks revocation by default, and the Kotlin binary's HTTPS request fails when the revocation server can't be reached)
+- [x] Pick the HTTP client and check its certificate support, including revocation checks on Windows (Schannel checks revocation by default, and the Kotlin binary's HTTPS request fails when the revocation server can't be reached). No pure-Rust TLS stack checks revocation as Schannel does (the whole chain, failing when the server can't be reached), so Windows uses libcurl with Schannel, as Kotlin does. Linux uses ureq with rustls: Kotlin's curl there checks no revocation and trusts one CA file, which rustls can do too, in a smaller binary than libcurl with a static OpenSSL. Test binaries that make one HTTPS request measured 0.6 MB (curl and Schannel on Windows), 2.1 MB (ureq and rustls with ring on Linux) and 6.5 MB (curl and OpenSSL on Linux).
 - [x] Export the client's behavior (`testdata/tmdb/`, written by `TmdbExportTest`): 500 scenarios of calls to `TmdbProvider` and `MetadataService` against a fake TMDB that answers from a fixed seed, with every request, retry wait, result, error and log line. The answers cover the cases of the `Tmdb*Test` classes: bodies with missing, null, empty and numeric values, 401, 404, 429 with and without Retry-After, 500, timeouts, connection errors, bodies that aren't JSON or lack required fields, outages that trip the unreachable counter, and the alias lookups with and without a cache. Cancellation has no Rust counterpart: the client blocks, and Ctrl+C ends the process.
 - [x] Port the code behind a `Transport` trait (`rust/src/data/`, `rust/src/domain/metadata_service.rs`, `rust/src/logging.rs`), with a reader that applies kotlinx's lenient JSON rules (`rust/src/data/json.rs`)
-- [ ] The real transport, including the certificate lookup on Linux (`SSL_CERT_FILE`, `CURL_CA_BUNDLE`, the distro paths) and the proxy variables curl reads
+- [x] The real transport (`rust/src/data/tmdb/net/`), including the certificate lookup on Linux (`SSL_CERT_FILE`, `CURL_CA_BUNDLE`, the distro paths) and the proxy variables curl reads (on Linux, the proxy curl's `proxy_detect_proxy` and `no_proxy` rules pick). Both send Ktor's headers and follow redirects. `tests/tmdb_live.rs` checks them against the real TMDB (ignored by default; it needs `TMDB_API_ACCESS_TOKEN`). Run its binary directly to try `SSL_CERT_FILE`: cargo replaces a value that names no file.
 
 **Gate:** every exported scenario passes: the same requests, retry waits, results, errors and log lines. The requests for the corpus (`RequestBudgetTest`) need the processor, so they move to Phase 4's gate.
 
@@ -182,6 +182,7 @@ The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachab
 | 2026-12-18 | Accepted differences: the `--help` layout and the wording of network errors. |
 | 2026-12-18 | HTTPS uses the same certificates as today. |
 | 2026-12-18 | PRs into `rust/main` must also pass the Kotlin checks. |
+| 2026-12-18 | HTTPS: libcurl with Schannel on Windows, ureq with rustls on Linux. |
 
 ## Kotlin bugs found
 
