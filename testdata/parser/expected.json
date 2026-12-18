@@ -6734,6 +6734,28 @@
  },
  {
   "input": {
+   "name": "Inception (2010) [tmdbid-27205] - [1080p] [BluRay] [YTS].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "YTS",
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "27205",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
    "name": "Матрица1999.mkv",
    "parent": null,
    "grandparent": null
@@ -7935,6 +7957,191 @@
    "bareShowYear": false,
    "numberedSeason": null,
    "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Ⱟ.2010.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "Ⱟ 2010",
+   "year": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Ꟁhow.S01E01.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "Ꟁhow",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2010.఼1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "𝄞 2 [01].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "𝄞 2",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "𝄞",
+    "season": 2
+   },
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "𠀋 2 [01].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "𠀋 2",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show [05].mkv",
+   "parent": "Season 1𝄞",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": null,
+   "episode": 5,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "ΑΣ́Β.2010.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "ασ́β",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "ΑΣ́.2010.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "ας́",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Σ.2010.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "σ",
+   "year": "2010",
+   "resolution": null,
    "quality": null,
    "hdr": null,
    "releaseGroup": null,

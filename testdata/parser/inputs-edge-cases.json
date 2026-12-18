@@ -360,6 +360,60 @@
   "why": "a letter outside the BMP right before a tag"
  },
  {
+  "name": "\u2c2f.2010.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "U+2C2F is a letter since Unicode 14; Kotlin's tables are Unicode 13"
+ },
+ {
+  "name": "\ua7c0how.S01E01.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "U+A7C0 (Unicode 14) has a lowercase in Rust's tables, none in Kotlin's"
+ },
+ {
+  "name": "Movie.2010.\u0c3c1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "U+0C3C is a non-spacing mark since Unicode 14: \\b"
+ },
+ {
+  "name": "\ud834\udd1e 2 [01].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "Kotlin's \\p{L} reads U+1D11E as U+D11E (a Hangul syllable)"
+ },
+ {
+  "name": "\ud840\udc0b 2 [01].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "Kotlin's \\p{L} reads U+2000B as U+000B (a control)"
+ },
+ {
+  "name": "Show [05].mkv",
+  "parent": "Season 1\ud834\udd1e",
+  "grandparent": null,
+  "why": "[\\p{L}\\p{N}] in the folder's season marker, on a character outside the BMP"
+ },
+ {
+  "name": "\u0391\u03a3\u0301\u0392.2010.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a sigma before a case-ignorable mark and a letter is no final sigma"
+ },
+ {
+  "name": "\u0391\u03a3\u0301.2010.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a sigma before a case-ignorable mark at the end of a word is final"
+ },
+ {
+  "name": "\u03a3.2010.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a sigma alone is no final sigma"
+ },
+ {
   "name": "\u00b2 2010.mkv",
   "parent": null,
   "grandparent": null,
