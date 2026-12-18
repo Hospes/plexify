@@ -50,8 +50,8 @@ Rust tests check against the same data as the Kotlin tests:
 Exported sets:
 
 - parser cases (movie, episode, path IDs, release groups)
-- naming cases (`PathFormatterTest`)
-- ranking and scoring cases (`MatchRankerTest`, `MatchScoringTest`, `TitleSimilarityTest`, `EpisodeGroupMapperTest`)
+- naming cases (the strategies and `PathFormatter`)
+- ranking and scoring cases (`MatchRanker`, title similarity, year scores, score formatting, `EpisodeGroupMapper`)
 - the corpus: the recorded TMDB of `CorpusTmdb.kt` as request → response pairs, and the expected `CorpusTest` blocks
 - the transcripts of `TranscriptTest` (concise and verbose)
 - a long list of real filenames for differential runs (the corpus names; a listing of a real library isn't available, see Phase 1)
@@ -67,7 +67,7 @@ Exported sets:
 - **Lookarounds.** 8 of the 49 regexes use lookahead or lookbehind. Rust's `regex` crate has none, so those need `fancy-regex`, or a rewrite proven equal by the parser cases.
 - **String length.** Kotlin strings count UTF-16 units, Rust strings count UTF-8 bytes. About 80 places use `length`, `take`, `substring` and similar.
 - **Printed text.** The transcripts print Kotlin's own formats, for example `Movie(title=Inception, year=2010, imdbId=null, tmdbId=27205)`. Rust must print exactly that, with a hand-written `Display`, not `Debug`.
-- **Numbers.** Scores print as `25.00`. Rounding of halves must match Kotlin's.
+- **Numbers.** Scores print as `25.00`. Rounding of halves must match Kotlin's (`roundToInt` is `floor(x + 0.5)`, and the fraction is taken with `mod`). `String.toIntOrNull()` reads digits of any script (`٢٠١٠` is 2010), and lengths, edit distances and padding count UTF-16 units.
 - **Sorting.** `FileNameOrder` (case-insensitive, numbers by value) decides which file wins a target. Rust must sort exactly the same, including ties.
 
 ## Technical choices (proposed)
@@ -112,10 +112,10 @@ Each choice is confirmed when its phase starts, against the crate's own docs.
 
 `NamingStrategy`, `PathFormatter`, `TitleSimilarity`, `MatchScoring`, `MatchRanker`, `EpisodeGroupMapper`.
 
-- [ ] Export the naming, ranking and scoring cases
-- [ ] Port the code
+- [x] Export the naming, ranking and scoring cases (`testdata/matching/`, `testdata/naming/`, `testdata/episode-groups/`). These functions take structured inputs (search results, records, episode groups), so the export tests generate them: from a fixed random seed, the titles of the parser export, and edge cases from the Kotlin tests (custom templates, long and odd titles, arcs, season titles, years that aren't numbers).
+- [x] Port the code (`rust/src/domain/matching/`, `naming/`, `episode_group.rs`)
 
-**Gate:** every exported case passes, with the same scores to the last printed digit.
+**Gate:** every exported case passes, with the same scores to the last printed digit. Scores are compared as the bits of the double, so they are equal, not only equal when printed.
 
 ### Phase 3: TMDB client
 
