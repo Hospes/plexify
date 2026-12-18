@@ -1,0 +1,13 @@
+[package]
+name = "plexify"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+
+[profile.release]
+opt-level = "z"     # optimize for size
+lto = true          # link-time optimization across all crates
+codegen-units = 1   # slower build, smaller and faster binary
+strip = true        # remove symbols
+panic = "abort"     # no unwinding code: a panic ends the program
