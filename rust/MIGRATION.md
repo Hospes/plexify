@@ -28,7 +28,7 @@ Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `ming
 | The `--help` layout | Clikt and clap lay out help differently. The option names, defaults and the TMDB attribution must still match. |
 | The wording of network errors (connection, TLS, DNS) | Kotlin prints curl's reason. Rust's HTTP client has its own messages. The kind of failure and how the file is counted must still match. |
 | The error text for a TMDB body that isn't valid JSON, or has a value of the wrong type | Kotlin prints kotlinx's message, with the offset and the input. The kind of failure must still match, and a missing required field gives kotlinx's exact message. |
-| Non-standard JSON from TMDB (unquoted keys or values) | Kotlin's lenient parser reads it; Rust's fails, as for a body that isn't JSON. TMDB sends standard JSON. |
+| Non-standard JSON from TMDB (unquoted keys or values, numbers with a leading zero) | Kotlin's lenient parser reads it; Rust's fails, as for a body that isn't JSON. TMDB sends standard JSON. |
 | A TMDB body in a charset other than UTF-8 | Kotlin decodes it in the charset of its `Content-Type`; Rust reads it as UTF-8. TMDB sends UTF-8. |
 | HTTP below the TMDB client: redirects, proxies from the environment, compression, request headers, how a `Content-Type` is parsed, a `Content-Length` that doesn't fit, a body cut off mid-transfer | Rust uses its HTTP clients' own behavior (curl on Windows, ureq on Linux) instead of copying Ktor's. What TMDB is asked, the retries, timeouts and unreachable counter, the results and errors, and how JSON is read must still match. |
 | On Linux, the connect timeout of a TMDB request | curl's covers the name lookup and the connection together; ureq gives each the full timeout, so a stalled lookup followed by a stalled connection can wait up to twice as long. |
@@ -167,7 +167,7 @@ The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachab
 
 ### Phase 7: switch
 
-- [ ] Release workflow builds the Rust binaries (Linux x64, Linux arm64 on a native arm64 runner, Windows x64), with the version from `git describe`
+- [ ] Release workflow builds the Rust binaries (Linux x64, Linux arm64 on a native arm64 runner, Windows x64), with the version from `git describe`. The TMDB requests' `User-Agent` (`plexify/<version>`) takes it too: until then it says `0.1.0`, from `Cargo.toml`.
 - [ ] Decide: static Linux binary (musl) or glibc as today
 - [ ] Decide: link the C runtime statically on Windows (`-C target-feature=+crt-static`). By default an MSVC build needs `vcruntime140.dll`, which a clean Windows may not have; the Kotlin exe doesn't need it. Check the exe on a clean Windows.
 - [ ] Measure the binary size with and without the size settings in `[profile.release]`, keep what helps, and compare with the last Kotlin release

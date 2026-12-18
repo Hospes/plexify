@@ -57,12 +57,12 @@ impl Transport for FakeTransport {
     }
 }
 
-/// The request as the export records it: Ktor's encoded path, the parameters sorted by name.
+/// The request as the export records it: the encoded path, the parameters sorted by name.
 fn request_json(request: &HttpRequest) -> Value {
     let mut parameters = request.query.clone();
     parameters.sort_by(|a, b| a.0.cmp(&b.0));
     json!({
-        "path": format!("/3/{}", request.path),
+        "path": format!("/3/{}", request.encoded_path()),
         "parameters": parameters.iter().map(|(name, value)| json!([name, value])).collect::<Vec<_>>(),
         "authorization": request.bearer.as_ref().map(|token| format!("Bearer {token}")),
         "requestTimeoutMillis": request.request_timeout.as_millis() as u64,
@@ -271,8 +271,20 @@ fn run_scenario(scenario: &Value) -> Result<(), String> {
                 call["result"]
             ));
         }
-        let log_json = json!(*lines.borrow());
-        if log_json != call["log"] {
+        let log_json = json!(
+            lines
+                .borrow()
+                .iter()
+                .map(|line| without_kotlinx_line(line))
+                .collect::<Vec<_>>()
+        );
+        let expected_log: Vec<String> = call["log"]
+            .as_array()
+            .expect("a log")
+            .iter()
+            .map(|line| without_kotlinx_line(line.as_str().expect("a line")))
+            .collect();
+        if log_json != json!(expected_log) {
             return Err(format!(
                 "call {index} {name}: log\n  rust:   {log_json}\n  kotlin: {}",
                 call["log"]
@@ -400,6 +412,16 @@ fn without_kotlinx_wording(result: &Value) -> Value {
             Value::Object(fields)
         }
         other => other.clone(),
+    }
+}
+
+/// A log line with the wording of a kotlinx JSON error left out, as [without_kotlinx_wording] does for results.
+fn without_kotlinx_line(line: &str) -> String {
+    match line.split_once("Illegal input: ") {
+        Some((start, rest)) if !rest.contains("required for type with serial name") => {
+            format!("{start}Illegal input: (kotlinx wording)")
+        }
+        _ => line.to_string(),
     }
 }
 

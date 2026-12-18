@@ -18,7 +18,7 @@ use crate::kotlin::text;
 /// The base every request path is relative to.
 pub const BASE_URL: &str = "https://api.themoviedb.org/3/";
 
-/// Tries a request gets after HTTP 429 (Ktor's `retryIf(maxRetries = 3)`); a timeout's share the count.
+/// Retries a request gets after HTTP 429 (Kotlin's `retryIf(maxRetries = 3)`); retries after a timeout share the count.
 const MAX_RETRIES: u32 = 3;
 
 /// One GET request, as the transport sends it.
@@ -26,7 +26,8 @@ const MAX_RETRIES: u32 = 3;
 pub struct HttpRequest {
     /// [`BASE_URL`]; tests point it at a local server.
     pub base_url: String,
-    /// Relative to the base: "search/multi", "tv/1396/season/2".
+    /// Relative to the base: "search/multi", "tv/1396/season/2". Its pieces are TMDB and IMDb IDs (digits, hex, or
+    /// "tt" and digits), so encoding it is only a safeguard.
     pub path: String,
     /// The query parameters, in the order they were added; `api_key` last when the key authenticates.
     pub query: Vec<(String, String)>,
@@ -38,9 +39,14 @@ pub struct HttpRequest {
 }
 
 impl HttpRequest {
+    /// The path as sent: percent-encoded, keeping the characters RFC 3986 allows in a path.
+    pub fn encoded_path(&self) -> String {
+        encode(&self.path, b"/:@!$&'()*+,;=")
+    }
+
     /// The full URL, the path and the query percent-encoded.
     pub fn url(&self) -> String {
-        let mut url = format!("{}{}", self.base_url, encode(&self.path, b"/"));
+        let mut url = format!("{}{}", self.base_url, self.encoded_path());
         for (index, (name, value)) in self.query.iter().enumerate() {
             url.push(if index == 0 { '?' } else { '&' });
             url.push_str(&encode(name, b""));
@@ -352,7 +358,8 @@ fn no_answer(error: TransportError, action: &dyn Fn() -> String) -> MetadataErro
             format!("TMDB request timed out {}", action()),
         ),
         TransportError::Failed(message) => {
-            // Ktor's curl engine says "Connection failed for request: <request, URL included>. Reason: <curl error>".
+            // Kotlin's curl engine says "Connection failed for request: <request, URL included>. Reason: <curl error>".
+            // Rust's transports don't, but the export's fake connection errors do.
             let reason = message
                 .split_once("Reason: ")
                 .map_or(message.as_str(), |(_, reason)| reason);
