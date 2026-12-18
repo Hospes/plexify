@@ -1,6 +1,6 @@
 //! The real transport of this platform against a local HTTP server: what it sends, and what it makes of a redirect, a
 //! body cut short, a server that stalls and a closed port. The clients read proxies from the environment, so the tests
-//! are skipped where one would take the local requests ([no_proxy_in_the_way]).
+//! are skipped where a proxy variable is set ([no_proxy_in_the_way]).
 
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -52,20 +52,22 @@ fn read_request(stream: &mut TcpStream) -> String {
     String::from_utf8_lossy(&request).into_owned()
 }
 
-/// Whether the environment leaves local requests alone: a proxy variable without a `NO_PROXY` for 127.0.0.1 would
-/// send them to the proxy.
+/// Whether the environment leaves local requests alone. The clients read the proxy variables each its own way (ureq
+/// takes any of them for every URL), so a set one skips the tests.
 fn no_proxy_in_the_way() -> bool {
-    let set = |name: &str| std::env::var_os(name).is_some_and(|value| !value.is_empty());
-    let proxied = ["http_proxy", "HTTP_PROXY", "all_proxy", "ALL_PROXY"]
+    let names = [
+        "http_proxy",
+        "HTTP_PROXY",
+        "https_proxy",
+        "HTTPS_PROXY",
+        "all_proxy",
+        "ALL_PROXY",
+    ];
+    let set = names
         .into_iter()
-        .any(set);
-    let excluded = ["no_proxy", "NO_PROXY"].into_iter().any(|name| {
-        std::env::var(name).is_ok_and(|value| {
-            value == "*" || value.split(',').any(|host| host.trim() == "127.0.0.1")
-        })
-    });
-    if proxied && !excluded {
-        eprintln!("skipped: a proxy variable is set without NO_PROXY for 127.0.0.1");
+        .find(|name| std::env::var_os(name).is_some_and(|value| !value.is_empty()));
+    if let Some(name) = set {
+        eprintln!("skipped: {name} is set, and the client may send local requests to that proxy");
         return false;
     }
     true
