@@ -62,8 +62,12 @@ impl Placeholders {
         self.get(key).is_some()
     }
 
+    /// Sets [key] to [value]; `None` removes it, as Kotlin's `put(key, null)` and the final `filterValues` do.
     fn set(&mut self, key: &str, value: Option<String>) {
-        let Some(value) = value else { return };
+        let Some(value) = value else {
+            self.0.retain(|(name, _)| name != key);
+            return;
+        };
         match self.0.iter_mut().find(|(name, _)| name == key) {
             Some(entry) => entry.1 = value,
             None => self.0.push((key.to_string(), value)),

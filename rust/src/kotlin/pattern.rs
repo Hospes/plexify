@@ -204,6 +204,10 @@ impl KotlinRegex {
             result.push_str(&text[last..found.start()]);
             result.push_str(&transform(&found));
             last = found.end();
+            // Kotlin stops once a match reaches the end, before an empty match there.
+            if last >= text.len() {
+                break;
+            }
         }
         result.push_str(&text[last..]);
         result
@@ -211,15 +215,7 @@ impl KotlinRegex {
 
     /// `text.replace(regex, replacement)`, with [replacement] taken literally.
     pub fn replace(&self, text: &str, replacement: &str) -> String {
-        let mut result = String::with_capacity(text.len());
-        let mut last = 0;
-        for found in self.find_all(text) {
-            result.push_str(&text[last..found.start()]);
-            result.push_str(replacement);
-            last = found.end();
-        }
-        result.push_str(&text[last..]);
-        result
+        self.replace_with(text, |_| replacement.to_string())
     }
 }
 
