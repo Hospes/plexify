@@ -1,0 +1,5 @@
+//! Kotlin/Native's rules for text and regular expressions, where Rust's differ. The port uses these wherever the
+//! Kotlin code relies on them, so both versions read names the same way (rust/MIGRATION.md, "Known traps").
+
+pub mod pattern;
+pub mod text;
