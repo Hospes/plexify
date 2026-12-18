@@ -1,6 +1,6 @@
 # Rust setup for the Plexify rewrite
 
-This guide installs Rust and explains the Rust project in `rust/`. The project sits next to the Kotlin one. Gradle reads only `src/`, so the Kotlin build does not see it. The migration plan is in [MIGRATION.md](MIGRATION.md).
+This guide installs Rust and explains the Rust project in `rust/`. The project sits next to the Kotlin one. The Kotlin sources are under `src/`, so the Kotlin build ignores `rust/`. The migration plan is in [MIGRATION.md](MIGRATION.md).
 
 ## 1. Install Rust
 
@@ -37,10 +37,10 @@ Rust also needs a linker, which a C compiler provides:
 - macOS: `xcode-select --install`
 - Ubuntu (and WSL Ubuntu): `sudo apt install build-essential`
 
-Rust installs into `~/.cargo/bin`. A login shell finds it. A script started without one (for example `wsl … -- bash script.sh`) needs it on `PATH` itself:
+Rust installs into `~/.cargo/bin`, and the installer adds that folder to `PATH` in your shell's startup files. A script that doesn't read them (for example `wsl … -- bash script.sh`) must load Rust's environment itself:
 
 ```bash
-export PATH="$HOME/.cargo/bin:$PATH"
+. "$HOME/.cargo/env"
 ```
 
 ### Check the install
@@ -76,12 +76,14 @@ Cargo builds into `rust/target/`, which git ignores.
 
 ```toml
 [toolchain]
-channel = "1.100"
+channel = "1.100.1"
 components = ["rustfmt", "clippy"]
 profile = "minimal"
 ```
 
-Every machine and CI job uses the same compiler. When you run `cargo` inside `rust/`, this file makes 1.100 the active toolchain. If it is not installed yet, rustup installs it (the `RUSTUP_AUTO_INSTALL` setting, on by default). To upgrade Rust, change `channel` in one commit.
+Every machine and CI job uses the same compiler. When you run `cargo` inside `rust/`, this file makes 1.100.1 the active toolchain. If it is not installed yet, rustup installs it (the `RUSTUP_AUTO_INSTALL` setting, on by default). To upgrade Rust, change `channel` in one commit.
+
+rustup looks for this file in the current folder and the folders above it. So run `cargo` in `rust/`: from the repository root, the pinned version does not apply.
 
 ### Small release binaries
 
@@ -96,11 +98,16 @@ strip = true        # remove symbols
 panic = "abort"     # no unwinding code: a panic ends the program
 ```
 
-By default the release profile has none of these (`opt-level = 3`, `lto = false`, `strip = "none"`). They only make the binary smaller. Phase 7 measures the size with and without them before they are kept.
+By default the release profile has none of these (`opt-level = 3`, `lto = false`, `strip = "none"`, `panic = "unwind"`). They aim at a small binary, but they also change other things:
+
+- `opt-level = "z"` also turns off loop vectorization.
+- `panic = "abort"` ends the program at once on a panic, without cleanup.
+
+Phase 7 measures the size with and without them, and keeps only what helps.
 
 ## 3. Build, run, test
 
-Run these in `rust/`, or add `--manifest-path rust/Cargo.toml` from the repository root.
+Run these in `rust/`, so that the pinned Rust version applies.
 
 | Task | Command | Kotlin equivalent |
 |---|---|---|
@@ -120,7 +127,7 @@ Binaries:
 
 ## 4. IDE
 
-**RustRover** (JetBrains) is free for non-commercial use. Install it from JetBrains Toolbox and open the `rust/` folder, or the repository root.
+**RustRover** (JetBrains) is free for non-commercial use. Install it from JetBrains Toolbox and open the `rust/` folder.
 
 ## 5. Keep Rust up to date
 
@@ -136,7 +143,7 @@ To remove Rust completely:
 rustup self uninstall
 ```
 
-`rustup doc` opens the offline Rust documentation in your browser.
+`rustup doc` opens the offline Rust documentation in your browser. Run it outside `rust/`: the pinned toolchain has no documentation (its `minimal` profile leaves it out).
 
 ## Sources
 

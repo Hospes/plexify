@@ -8,12 +8,15 @@ The setup of the Rust tools is in [SETUP.md](SETUP.md).
 
 A Rust binary that behaves exactly like the Kotlin one: the same parse results, the same TMDB requests, the same library paths, the same printed output. Then it replaces the Kotlin binary in releases.
 
-Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `mingwX64` is Tier 3), no JVM or Gradle, and no Win32 workaround code. Kotlin/Native was never a speed problem: Plexify waits for TMDB, not for the CPU.
+Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `mingwX64` is Tier 3), no JVM or Gradle at build time, and no Win32 workaround code. Kotlin/Native was never a speed problem: Plexify waits for TMDB, not for the CPU.
 
 ## Rules
 
 1. **Identical behavior is the only rule.** The Rust code may be structured differently from the Kotlin code. Copying a Kotlin file closely is fine where it makes a port easier to check, but it is not required.
-2. **Kotlin is the reference, and it is frozen.** No features and no fixes go to `main` during the migration. When Kotlin and Rust disagree, Kotlin is right.
+2. **Kotlin is the reference, and it is frozen.** When Kotlin and Rust disagree, Kotlin is right. During the migration:
+   - No features and no fixes go to `main`.
+   - No Dependabot PRs are merged into `main`: a Kotlin or Ktor bump would change the reference itself, its regex engine included.
+   - No releases are made from `main`.
 3. **Bugs are ported as they are.** A Kotlin bug found during the port is copied into Rust and written down under [Kotlin bugs found](#kotlin-bugs-found). It is fixed after the switch. A port that also changes behavior can't be checked against Kotlin.
 4. **Every step passes its parity gate before it merges.** The gates are listed with each phase.
 5. **The differences we accept are listed below.** Anything not on that list must match exactly.
@@ -30,8 +33,10 @@ Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `ming
 - `main` stays Kotlin-only until the switch.
 - `rust/main` is the integration branch. It starts at the `main` commit the migration began from.
 - Each step, feature or fix gets its own branch from `rust/main`, named `rust/<topic>` (for example `rust/phase-1-parser`), and a PR into `rust/main`. The PR is merged with rebase, like on `main`.
+- Rulesets protect `rust/main` like `main`: changes land only through a PR, and the branch can't be deleted or force-pushed. The PR must pass `Rust (Linux)` and `Rust (Windows)`, and also the Kotlin checks `Build & test (Linux)` and `Build & test (Windows)`, because the test exports on `rust/main` are Kotlin tests.
 - At the switch, one PR merges `rust/main` into `main`.
-- Commits follow the Conventional Commits rules in CLAUDE.md. Porting existing behavior is `refactor` (no behavior change). Tests are `test`, CI is `ci`, and dependencies and project setup are `build`. The release notes of the first Rust release are written by hand (see Phase 7).
+- Commits follow the Conventional Commits rules in CLAUDE.md. Porting existing behavior is `refactor` (no behavior change). Tests are `test`, CI is `ci`, and dependencies and project setup are `build`.
+- Dependabot reads only `main`, so it doesn't update `rust/main`: the Actions in `rust.yml` and the Cargo dependencies are updated by hand until the switch.
 
 ## Shared test data
 
@@ -52,7 +57,8 @@ Exported sets:
 
 ## Known traps
 
-- **Regex character classes.** In Kotlin, `\d`, `\w` and `\b` match ASCII only. In Rust's `regex` crate they match all of Unicode by default. Plexify uses them about 60 times and sees Cyrillic and Japanese release names. Rust must use ASCII mode for them (`(?-u:\w)`, or `[0-9]` for `\d`), and the tests must include non-Latin names.
+- **Regex character classes.** In Kotlin/Native, `\d`, `\w` and `\s` are ASCII only (`\s` is tab to carriage return, and space). `\b` is not: it treats a character as part of a word when `isLetterOrDigit()` is true or it is `_`, which is Unicode. In Rust's `regex` crate all four are Unicode by default, and Rust's Unicode `\b` is different again: its word characters also include marks and connector punctuation such as `＿` (U+FF3F). So Rust needs `(?-u:\d)`, `(?-u:\w)` and `(?-u:\s)`, and a `\b` that follows Kotlin's rule. The same goes for `\D` and `\S`. Plexify uses these classes about 100 times and sees Cyrillic and Japanese release names. The tests must include Cyrillic and Japanese names, the ideographic space (U+3000), the no-break space (U+00A0), and combining marks.
+- **Case-insensitive matching and Unicode classes.** 25 regexes use `IGNORE_CASE`. Kotlin/Native compares one character through `lowercaseChar()` and a run of characters through `startsWith(…, ignoreCase = true)`. Rust's `(?i)` uses Unicode simple case folding. The rules differ for some letters, such as `ſ` (long s). `\p{L}` and `\p{N}` (3 uses) depend on each engine's Unicode tables. The parser cases must include such letters.
 - **Lookarounds.** 8 of the 49 regexes use lookahead or lookbehind. Rust's `regex` crate has none, so those need `fancy-regex`, or a rewrite proven equal by the parser cases.
 - **String length.** Kotlin strings count UTF-16 units, Rust strings count UTF-8 bytes. About 80 places use `length`, `take`, `substring` and similar.
 - **Printed text.** The transcripts print Kotlin's own formats, for example `Movie(title=Inception, year=2010, imdbId=null, tmdbId=27205)`. Rust must print exactly that, with a hand-written `Display`, not `Debug`.
@@ -67,8 +73,8 @@ Exported sets:
 | JSON | kotlinx.serialization | `serde`, `serde_json` |
 | Regex | Kotlin `Regex` | `regex`, plus `fancy-regex` for lookarounds |
 | HTTP | Ktor + curl, coroutines | a blocking client (`ureq` is the candidate), no async runtime: files are processed one at a time |
-| HTTPS certificates | Schannel on Windows, the distro's CA bundle on Linux | the system's certificate store, as today (check the client's support in Phase 3) |
-| Files | kotlinx-io + Win32 wrappers in C | `std::fs` (handles Windows long paths for absolute paths), plus a small crate or `windows-sys` for file identity |
+| HTTPS certificates | Schannel on Windows (the Windows certificate store); on Linux, `SSL_CERT_FILE`, then `CURL_CA_BUNDLE`, then the first CA bundle found in a list of distro paths | the same certificates, in the same order (check the client's support in Phase 3) |
+| Files | kotlinx-io + Win32 wrappers in C | `std::fs`, which makes long Windows paths work internally (to verify in Phase 5), plus a small crate or `windows-sys` for file identity |
 | Built-in TMDB key, version | `buildconfig` plugin, `git describe` in Gradle | a `build.rs` script that reads the same sources |
 
 Each choice is confirmed when its phase starts, against the crate's own docs.
@@ -79,11 +85,11 @@ Each choice is confirmed when its phase starts, against the crate's own docs.
 
 - [x] Create the Cargo project in `rust/` (`cargo init rust --name plexify`, because the folder already holds this plan)
 - [x] Ignore `rust/target/` in the root `.gitignore`
-- [x] Pin the Rust version in `rust/rust-toolchain.toml` (1.100, with `rustfmt` and `clippy`)
+- [x] Pin the Rust version in `rust/rust-toolchain.toml` (1.100.1, with `rustfmt` and `clippy`)
 - [x] Commit `rust/Cargo.lock`
-- [x] Add CI jobs for Rust on Linux and Windows: `cargo fmt --check`, `cargo clippy` (warnings fail the job), `cargo test`. They run on PRs into `rust/main` and on pushes to it.
+- [x] Add CI jobs for Rust on Linux and Windows: `cargo fmt --check`, `cargo clippy` and `cargo test`, with warnings as errors. They run on PRs into `rust/main` and on pushes to it.
 - [x] Add a Rust section to CLAUDE.md on `rust/main`: commands, and a pointer to this plan
-- [ ] Repository settings (maintainer): add `rust/main` to a ruleset that requires a PR and the checks `Rust (Linux)` and `Rust (Windows)`
+- [x] Add rulesets for `rust/main` (see [Branches and PRs](#branches-and-prs))
 
 **Gate:** the empty project builds, and CI passes on both systems.
 
@@ -108,10 +114,10 @@ Each choice is confirmed when its phase starts, against the crate's own docs.
 
 ### Phase 3: TMDB client
 
-The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachable counter, URL redaction), `TmdbProvider`, `TmdbMappers`, `MetadataService`. HTTP goes through a small trait, so tests use a fake server, as `MockEngine` does in Kotlin.
+The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachable counter, URL redaction), `TmdbProvider`, `TmdbMappers`, `MetadataService`. HTTP goes through a small trait, so tests use a fake client, like Ktor's `MockEngine` in Kotlin.
 
-- [ ] Pick the HTTP client and check its certificate-store support
-- [ ] Port the code
+- [ ] Pick the HTTP client and check its certificate support
+- [ ] Port the code, including the certificate lookup on Linux (`SSL_CERT_FILE`, `CURL_CA_BUNDLE`, the distro paths)
 - [ ] Port the `Tmdb*Test` scenarios (timeouts, 429, 404, unreadable bodies, cancellation, redaction)
 
 **Gate:** the ported scenarios pass, and the requests match Kotlin's for the corpus (`RequestBudgetTest`).
@@ -149,8 +155,11 @@ The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachab
 
 - [ ] Release workflow builds the Rust binaries (Linux x64, Linux arm64 on a native arm64 runner, Windows x64), with the version from `git describe`
 - [ ] Decide: static Linux binary (musl) or glibc as today
-- [ ] Compare the binary sizes with the last Kotlin release
-- [ ] Merge `rust/main` into `main`, and release with a "What changes for users" note (help layout, error wording). Write the release notes by hand: the port's many `refactor` commits say nothing to users.
+- [ ] Decide: link the C runtime statically on Windows (`-C target-feature=+crt-static`). By default an MSVC build needs `vcruntime140.dll`, which a clean Windows may not have; the Kotlin exe doesn't need it. Check the exe on a clean Windows.
+- [ ] Measure the binary size with and without the size settings in `[profile.release]`, keep what helps, and compare with the last Kotlin release
+- [ ] Before the switch PR: run `rust.yml` for `main` too, and update the required checks in the `main – safety` ruleset and in `REQUIRED_CHECKS` of `scripts/check-ci-passed.sh`
+- [ ] Merge `rust/main` into `main`, and release with a "What changes for users" note (help layout, error wording). The release workflow publishes the release as usual; then replace its notes by hand or with the `release-notes` skill, since the port's many `refactor` commits say nothing to users.
+- [ ] Add a `cargo` entry to `.github/dependabot.yml`, and drop the `gradle` entry
 - [ ] Separate PR: remove the Kotlin code, Gradle and its CI, and update README and CLAUDE.md
 
 ## Decisions
@@ -160,9 +169,10 @@ The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachab
 | 2026-12-18 | Rewrite in Rust, in this repository, under `rust/`. |
 | 2026-12-18 | Identical behavior is the only rule; the structure may differ. |
 | 2026-12-18 | `rust/main` is the integration branch; step PRs go into it; it merges into `main` at the switch. |
-| 2026-12-18 | Kotlin is fully frozen during the migration. |
-| 2026-12-18 | Accepted differences: `--help` layout and network error wording (proposed). |
-| 2026-12-18 | HTTPS uses the system's certificate store, as today (proposed). |
+| 2026-12-18 | Kotlin is fully frozen during the migration: no fixes, no Dependabot merges and no releases on `main`. |
+| 2026-12-18 | Accepted differences: the `--help` layout and the wording of network errors. |
+| 2026-12-18 | HTTPS uses the same certificates as today. |
+| 2026-12-18 | PRs into `rust/main` must also pass the Kotlin checks. |
 
 ## Kotlin bugs found
 
