@@ -27,6 +27,10 @@ Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `ming
 |---|---|
 | The `--help` layout | Clikt and clap lay out help differently. The option names, defaults and the TMDB attribution must still match. |
 | The wording of network errors (connection, TLS, DNS) | Kotlin prints curl's reason. Rust's HTTP client has its own messages. The kind of failure and how the file is counted must still match. |
+| The error text for a TMDB body that isn't valid JSON, or has a value of the wrong type | Kotlin prints kotlinx's message, with the offset and the input. The kind of failure must still match, and a missing required field gives kotlinx's exact message. |
+| Non-standard JSON from TMDB (unquoted keys or values) | Kotlin's lenient parser reads it; Rust's fails, as for a body that isn't JSON. TMDB sends standard JSON. |
+| A TMDB body in a charset other than UTF-8 | Kotlin decodes it in the charset of its `Content-Type`; Rust reads it as UTF-8. TMDB sends UTF-8. |
+| On Linux, the connect timeout of a TMDB request | curl's covers the name lookup and the connection together; ureq gives each the full timeout, so a stalled lookup followed by a stalled connection can wait up to twice as long. |
 
 ## Branches and PRs
 
@@ -183,6 +187,7 @@ The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachab
 | 2026-12-18 | HTTPS uses the same certificates as today. |
 | 2026-12-18 | PRs into `rust/main` must also pass the Kotlin checks. |
 | 2026-12-18 | HTTPS: libcurl with Schannel on Windows, ureq with rustls on Linux. |
+| 2026-12-18 | Accepted differences added: TMDB's JSON error text, non-standard JSON, non-UTF-8 bodies, and the Linux connect timeout. |
 
 ## Kotlin bugs found
 
