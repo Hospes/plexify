@@ -27,9 +27,11 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonUnquotedLiteral
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlin.random.Random
 import kotlin.test.Test
 
@@ -53,7 +55,9 @@ class TmdbExportTest {
 
     @Test
     fun `the exported TMDB behavior matches Kotlin`() {
-        val scenarios = buildJsonArray { repeat(500) { add(runBlocking { scenario() }) } }
+        val scenarios = buildJsonArray { repeat(500) { add(runBlocking { scenario() }) }
+            // TMDB redirecting a request to itself forever: Ktor gives up after 20 sends
+            repeat(3) { add(runBlocking { scenario(forcedMode = "redirectLoop") }) } }
         val export = buildJsonObject { put("scenarios", scenarios) }
         checkExport(Path("testdata/tmdb/expected.json"), ExportInputs.json.encodeToString(JsonObject.serializer(), export) + "\n", "TMDB")
     }
@@ -62,7 +66,7 @@ class TmdbExportTest {
 
     private class Exchange(val request: JsonObject, val response: JsonObject)
 
-    private suspend fun scenario(): JsonObject {
+    private suspend fun scenario(forcedMode: String? = null): JsonObject {
         val credentials = when (random.nextInt(5)) {
             0 -> TmdbCredentials("user-key", null, TmdbCredentials.Source.USER)
             1 -> TmdbCredentials(null, "user-token", TmdbCredentials.Source.USER)
@@ -72,9 +76,15 @@ class TmdbExportTest {
         }
         val unreachableAfter = listOf(3, 3, 2).random(random)
         val strategy = if (random.nextBoolean()) NamingStrategy.Plex else NamingStrategy.Jellyfin
-        // Mostly answers, an outage (no answers), or a rate limit (429s)
-        val mode = listOf("answers", "answers", "answers", "outage", "rateLimit").random(random)
-        val failureRate = if (mode == "answers") listOf(0, 1, 3, 6).random(random) else listOf(10, 14, 18).random(random)
+        // Mostly answers, an outage (no answers), a rate limit (429s), or the quirks of HTTP (redirects, odd content
+        // types and lengths, bodies kotlinx reads by its own rules)
+        val mode = forcedMode ?: listOf("answers", "answers", "answers", "outage", "rateLimit", "quirks", "quirks").random(random)
+        val failureRate = when (mode) {
+            "answers" -> listOf(0, 1, 3, 6).random(random)
+            "quirks" -> listOf(5, 8, 12).random(random)
+            "redirectLoop" -> 20
+            else -> listOf(10, 14, 18).random(random)
+        }
         val exchanges = mutableListOf<Exchange>()
         val waits = mutableListOf<Long>()
         val timeouts = TmdbTimeouts(unreachableAfter = unreachableAfter, retryDelay = { waits += it })
@@ -173,6 +183,9 @@ class TmdbExportTest {
     private fun MockRequestHandleScope.answer(request: HttpRequestData, mode: String, failureRate: Int, exchanges: MutableList<Exchange>): HttpResponseData {
         val path = request.url.encodedPath
         val requestJson = buildJsonObject {
+            put("scheme", request.url.protocol.name)
+            put("host", request.url.host)
+            put("port", request.url.port)
             put("path", path)
             put("parameters", buildJsonArray {
                 request.url.parameters.entries().sortedBy { it.key }.forEach { (name, values) ->
@@ -189,37 +202,83 @@ class TmdbExportTest {
                 random.nextInt(6) == 0 -> "notFound"
             roll >= failureRate -> "ok"
             mode == "outage" -> listOf("timeout", "timeout", "connectionError", "connectionErrorPlain", "serverError").random(random)
-            mode == "rateLimit" -> listOf("rateLimited", "rateLimited", "rateLimitedRetryAfter", "timeout").random(random)
-            else -> listOf("notFound", "unauthorized", "rateLimited", "rateLimitedRetryAfter", "serverError", "timeout", "connectionError",
-                "connectionErrorPlain", "notJson", "brokenJson", "jsonSubtype").random(random)
+            mode == "rateLimit" -> listOf("rateLimited", "rateLimited", "rateLimited", "timeout").random(random)
+            mode == "redirectLoop" -> "loop"
+            mode == "quirks" -> listOf("redirect", "redirect", "brokenJson", "brokenJson", "brokenJson", "oddContentType", "oddContentType", "lengthMismatch", "rateLimited").random(random)
+            else -> listOf("notFound", "unauthorized", "rateLimited", "serverError", "timeout", "connectionError", "connectionErrorPlain",
+                "notJson", "brokenJson", "brokenJson", "oddContentType", "redirect", "redirect", "lengthMismatch").random(random)
         }
-        val body = if (outcome == "ok" || outcome == "jsonSubtype") body(path) else null
-        val responseJson = buildJsonObject {
+        val failure = when (outcome) {
+            "timeout" -> ConnectTimeoutException("connect timed out")
+            "connectionError" -> IOException("Connection failed for request: GET https://api.themoviedb.org$path. Reason: Could not resolve host")
+            "connectionErrorPlain" -> IOException("Network is unreachable")
+            else -> null
+        }
+        if (failure != null) {
+            exchanges += Exchange(requestJson, buildJsonObject { put("outcome", outcome); put("failure", failure.message) })
+            throw failure
+        }
+        val json = "Content-Type" to ContentType.Application.Json.toString()
+        val reply: Triple<Int, List<Pair<String, String>>, String> = when (outcome) {
+            "ok" -> Triple(200, listOf(json), body(path))
+            "notFound" -> Triple(404, listOf(json), TMDB_NOT_FOUND)
+            "unauthorized" -> Triple(401, emptyList(), "")
+            "rateLimited" -> Triple(429, listOfNotNull(RETRY_AFTER.random(random)?.let { "Retry-After" to it }), "")
+            "serverError" -> Triple(500, emptyList(), "")
+            "notJson" -> Triple(200, listOf("Content-Type" to "text/html"), "<html>busy</html>")
+            "brokenJson" -> Triple(200, listOf(json), broken(body(path)))
+            "oddContentType" -> Triple(200, listOf("Content-Type" to CONTENT_TYPES.random(random)), body(path))
+            "loop" -> Triple(302, listOf("Location" to path), "")
+            "redirect" -> Triple(
+                listOf(301, 302, 303, 307, 308, 300, 304).random(random),
+                listOfNotNull(redirectLocation(path)?.let { "Location" to it }),
+                "",
+            )
+            else -> body(path).let { body ->
+                val size = body.encodeToByteArray().size
+                Triple(200, listOf(json, "Content-Length" to listOf("${size + random.nextInt(1, 9)}", "$size", "${size - 3}", "-1", "x").random(random)), body)
+            }
+        }
+        val (status, headers, body) = reply
+        exchanges += Exchange(requestJson, buildJsonObject {
             put("outcome", outcome)
-            put("body", when (outcome) {
-                "ok", "jsonSubtype" -> body
-                "notFound" -> TMDB_NOT_FOUND
-                "brokenJson" -> """{"results":[{"media_type":"movie","id":1}],"id":1,"name":"x","season_number":1,"titles":[{}]}"""
-                "notJson" -> "<html>busy</html>"
-                else -> ""
-            })
+            put("status", status)
+            put("headers", JsonArray(headers.map { (name, value) -> buildJsonArray { add(JsonPrimitive(name)); add(JsonPrimitive(value)) } }))
+            put("body", body)
+        })
+        return respond(body, HttpStatusCode.fromValue(status), headersOf(*headers.map { (name, value) -> name to listOf(value) }.toTypedArray()))
+    }
+
+    // Where a redirect points: the same host or another, absolute or relative, or nowhere.
+    private fun redirectLocation(path: String): String? = listOf(
+        null, "$path?page=2", "https://api.themoviedb.org$path", "https://api.themoviedb.org:443$path?moved=1", "https://API.TheMovieDB.org$path",
+        "https://other.example.org$path", "https://api.themoviedb.org:8443$path", "http://api.themoviedb.org$path", "moved", "//api.themoviedb.org$path",
+        "/3/a%20b?q=a+b&q=c%26d",
+    ).random(random)
+
+    // [body] with one of its objects missing a key, or one of its numbers written another way (an exponent, quoted, a
+    // plus sign), which kotlinx reads or rejects by its own rules.
+    @OptIn(ExperimentalSerializationApi::class)
+    private fun broken(body: String): String {
+        fun JsonElement.mutate(): JsonElement = when (this) {
+            is JsonObject -> if (isNotEmpty() && random.nextInt(3) == 0) {
+                JsonObject(this - keys.random(random))
+            } else if (isNotEmpty()) {
+                val key = keys.random(random)
+                JsonObject(this + (key to getValue(key).mutate()))
+            } else this
+            is JsonArray -> if (isNotEmpty()) random.nextInt(size).let { index -> JsonArray(mapIndexed { i, item -> if (i == index) item.mutate() else item }) } else this
+            is JsonPrimitive -> if (!isString && content.toLongOrNull() != null) {
+                when (random.nextInt(4)) {
+                    0 -> JsonUnquotedLiteral("${content}e0")
+                    1 -> JsonPrimitive(content)
+                    2 -> JsonPrimitive("+$content")
+                    else -> JsonUnquotedLiteral("${content}0e-1")
+                }
+            } else this
+            else -> this
         }
-        exchanges += Exchange(requestJson, responseJson)
-        val json = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
-        return when (outcome) {
-            "ok" -> respond(body!!, HttpStatusCode.OK, json)
-            "jsonSubtype" -> respond(body!!, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/vnd.tmdb+json; charset=utf-8"))
-            "notFound" -> respond(TMDB_NOT_FOUND, HttpStatusCode.NotFound, json)
-            "unauthorized" -> respond("", HttpStatusCode.Unauthorized)
-            "rateLimited" -> respond("", HttpStatusCode.TooManyRequests)
-            "rateLimitedRetryAfter" -> respond("", HttpStatusCode.TooManyRequests, headersOf(HttpHeaders.RetryAfter, "3"))
-            "serverError" -> respond("", HttpStatusCode.InternalServerError)
-            "timeout" -> throw ConnectTimeoutException("connect timed out")
-            "connectionError" -> throw IOException("Connection failed for request: GET https://api.themoviedb.org/3$path. Reason: Could not resolve host")
-            "connectionErrorPlain" -> throw IOException("Network is unreachable")
-            "notJson" -> respond("<html>busy</html>", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/html"))
-            else -> respond("""{"results":[{"media_type":"movie","id":1}],"id":1,"name":"x","season_number":1,"titles":[{}]}""", HttpStatusCode.OK, json)
-        }
+        return ExportInputs.json.parseToJsonElement(body).mutate().toString()
     }
 
     // A body for the endpoint [path] names, TMDB-like, with the variations TMDB sends: missing and empty dates, null
@@ -257,10 +316,18 @@ class TmdbExportTest {
         1, 2 -> tvItem(withType)
         else -> movieItem(withType)
     }
-    private fun movieItem(withType: Boolean) =
-        """{${if (withType) "\"media_type\":\"movie\"," else ""}"id":${id()},"title":${str(titles.random(random))},"original_title":${str(titles.random(random))}${if (random.nextBoolean()) ",\"release_date\":${date()}" else ""},"popularity":1.5}"""
-    private fun tvItem(withType: Boolean) =
-        """{${if (withType) "\"media_type\":\"tv\"," else ""}"id":${id()},"name":${str(titles.random(random))},"original_name":${str(titles.random(random))}${if (random.nextBoolean()) ",\"first_air_date\":${date()}" else ""}}"""
+    private fun movieItem(withType: Boolean) = item(if (withType) "movie" else null, listOfNotNull(
+        "\"id\":${id()}", "\"title\":${str(titles.random(random))}", "\"original_title\":${str(titles.random(random))}",
+        if (random.nextBoolean()) "\"release_date\":${date()}" else null, "\"popularity\":1.5"))
+    private fun tvItem(withType: Boolean) = item(if (withType) "tv" else null, listOfNotNull(
+        "\"id\":${id()}", "\"name\":${str(titles.random(random))}", "\"original_name\":${str(titles.random(random))}",
+        if (random.nextBoolean()) "\"first_air_date\":${date()}" else null))
+    // TMDB writes media_type among the other keys, not always first, which sends kotlinx down another decoding path.
+    private fun item(mediaType: String?, fields: List<String>): String {
+        val all = fields.toMutableList()
+        if (mediaType != null) all.add(random.nextInt(all.size + 1), "\"media_type\":\"$mediaType\"")
+        return all.joinToString(",", "{", "}")
+    }
     // Sometimes lists one of the record's [own] titles, tagged with a season or not.
     private fun altTitles(own: List<String> = listOf(callTitle)): String = if (random.nextInt(6) == 0) "null" else "[${List(random.nextInt(0, 5)) {
         val type = listOf(null, "", "Season 2", "Season 5 Romaji", "S3", "season 02", "Specials", "Shortened title").random(random)
@@ -363,6 +430,12 @@ class TmdbExportTest {
     }
 
     private companion object {
+        val RETRY_AFTER = listOf(null, null, "3", "0", " 2", "-1", "abc", "99999999999999999", "\u0663", "10")
+        val CONTENT_TYPES = listOf(
+            "application/vnd.tmdb+json; charset=utf-8", "text/x+json", "application/vnd.x+JSON", "APPLICATION/JSON", "application/json, text/html",
+            "text/html, application/json", "application/json;", "foo", "/json", "application/ json", "appli cation/json", "  ", "*",
+            "application/json; charset=\"utf,8\", text/html", "application/json/x", "application/jsonp",
+        )
         const val TMDB_NOT_FOUND = """{"success":false,"status_code":34,"status_message":"The resource you requested could not be found."}"""
     }
 }
