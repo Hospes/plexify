@@ -52,6 +52,7 @@ Exported sets:
 - parser cases (movie, episode, path IDs, release groups)
 - naming cases (the strategies and `PathFormatter`)
 - ranking and scoring cases (`MatchRanker`, title similarity, year scores, score formatting, `EpisodeGroupMapper`)
+- the TMDB client's behavior against a fake TMDB (requests, retry waits, results, errors, log lines)
 - the corpus: the recorded TMDB of `CorpusTmdb.kt` as request → response pairs, and the expected `CorpusTest` blocks
 - the transcripts of `TranscriptTest` (concise and verbose)
 - a long list of real filenames for differential runs (the corpus names; a listing of a real library isn't available, see Phase 1)
@@ -76,7 +77,7 @@ Exported sets:
 | Need | Kotlin today | Rust (proposed) |
 |---|---|---|
 | CLI | Clikt | `clap` (derive) |
-| JSON | kotlinx.serialization | `serde`, `serde_json` |
+| JSON | kotlinx.serialization | `serde_json`, keeping the keys' order and the numbers' text, read field by field with kotlinx's lenient rules (`src/data/json.rs`) |
 | Regex | Kotlin `Regex` | `regex`, plus `fancy-regex` for lookarounds |
 | HTTP | Ktor + curl, coroutines | a blocking client (`ureq` is the candidate), no async runtime: files are processed one at a time |
 | HTTPS certificates | Schannel on Windows (the Windows certificate store, with Schannel's default revocation check); on Linux, `SSL_CERT_FILE`, then `CURL_CA_BUNDLE`, then the first CA bundle found in a list of distro paths | the same certificates, in the same order, and the same revocation behavior on Windows (check the client's support in Phase 3) |
@@ -123,10 +124,11 @@ Each choice is confirmed when its phase starts, against the crate's own docs.
 The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachable counter, URL redaction), `TmdbProvider`, `TmdbMappers`, `MetadataService`. HTTP goes through a small trait, so tests use a fake client, like Ktor's `MockEngine` in Kotlin.
 
 - [ ] Pick the HTTP client and check its certificate support, including revocation checks on Windows (Schannel checks revocation by default, and the Kotlin binary's HTTPS request fails when the revocation server can't be reached)
-- [ ] Port the code, including the certificate lookup on Linux (`SSL_CERT_FILE`, `CURL_CA_BUNDLE`, the distro paths)
-- [ ] Port the `Tmdb*Test` scenarios (timeouts, 429, 404, unreadable bodies, cancellation, redaction)
+- [x] Export the client's behavior (`testdata/tmdb/`, written by `TmdbExportTest`): 500 scenarios of calls to `TmdbProvider` and `MetadataService` against a fake TMDB that answers from a fixed seed, with every request, retry wait, result, error and log line. The answers cover the cases of the `Tmdb*Test` classes: bodies with missing, null, empty and numeric values, 401, 404, 429 with and without Retry-After, 500, timeouts, connection errors, bodies that aren't JSON or lack required fields, outages that trip the unreachable counter, and the alias lookups with and without a cache. Cancellation has no Rust counterpart: the client blocks, and Ctrl+C ends the process.
+- [x] Port the code behind a `Transport` trait (`rust/src/data/`, `rust/src/domain/metadata_service.rs`, `rust/src/logging.rs`), with a reader that applies kotlinx's lenient JSON rules (`rust/src/data/json.rs`)
+- [ ] The real transport, including the certificate lookup on Linux (`SSL_CERT_FILE`, `CURL_CA_BUNDLE`, the distro paths) and the proxy variables curl reads
 
-**Gate:** the ported scenarios pass, and the requests match Kotlin's for the corpus (`RequestBudgetTest`).
+**Gate:** every exported scenario passes: the same requests, retry waits, results, errors and log lines. The requests for the corpus (`RequestBudgetTest`) need the processor, so they move to Phase 4's gate.
 
 ### Phase 4: pipeline
 
@@ -135,6 +137,7 @@ The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachab
 - [ ] Export the corpus (recorded TMDB and expected blocks) and the transcripts
 - [ ] Port the code
 - [ ] Port the processor scenarios (`IdLookupTest`, `EpisodeFallbackTest`, `MetadataRepositoryCacheTest` and the other `core` tests)
+- [ ] The requests for the corpus match Kotlin's (`RequestBudgetTest`), moved here from Phase 3
 
 **Gate:** the corpus blocks and all transcripts match character for character.
 
