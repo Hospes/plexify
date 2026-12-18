@@ -1,19 +1,19 @@
 //! ureq with rustls on Linux. Kotlin's curl there uses OpenSSL with one CA file, the bundle Plexify picks, and no
-//! revocation check (curl's default); this transport trusts the same file and checks no revocation either.
+//! revocation check (curl's default); this transport trusts the same file and checks no revocation either. ureq reads
+//! the proxy variables itself.
 //!
 //! curl's connect timeout covers the name lookup, the connection and the TLS handshake in one budget; ureq times the
 //! lookup apart, so each gets the connect timeout.
 
-use std::io::Read;
 use std::sync::{Arc, OnceLock};
 
 use rustls_pki_types::CertificateDer;
 use rustls_pki_types::pem::PemObject;
-use ureq::config::Config;
+use ureq::config::{Config, RedirectAuthHeaders};
 use ureq::tls::{Certificate, RootCerts, TlsConfig, TlsProvider};
 use ureq::{Agent, Proxy};
 
-use super::{ACCEPT, OTHER_HEADERS, USER_AGENT, ca_bundle, proxy_for};
+use super::{MAX_REDIRECTS, USER_AGENT, ca_bundle};
 use crate::data::tmdb::http::{HttpRequest, HttpResponse, Transport, TransportError};
 
 pub struct UreqTransport {
@@ -58,25 +58,14 @@ fn agent() -> Result<Agent, String> {
         .build();
     let config = Config::builder()
         .http_status_as_error(false)
-        .proxy(None)
+        .proxy(Proxy::try_from_env())
         .tls_config(tls)
-        // TmdbHttp follows redirects, as Ktor does.
-        .max_redirects(0)
-        .max_redirects_will_error(false)
+        .max_redirects(MAX_REDIRECTS)
+        .redirect_auth_headers(RedirectAuthHeaders::SameHost)
         .user_agent(USER_AGENT)
-        .accept(ACCEPT)
+        .accept("application/json")
         .build();
     Ok(config.new_agent())
-}
-
-/// The proxy Kotlin's curl picks for [host]. Its URL may hold a password, so the error doesn't print it.
-fn proxy(host: &str) -> Result<Option<Proxy>, TransportError> {
-    proxy_for(host, env)
-        .map(|proxy| {
-            Proxy::new(&proxy)
-                .map_err(|_| TransportError::Failed("Couldn't resolve proxy name".to_string()))
-        })
-        .transpose()
 }
 
 impl Transport for UreqTransport {
@@ -89,14 +78,10 @@ impl Transport for UreqTransport {
         let mut call = agent
             .get(&request.url())
             .config()
-            .proxy(proxy(&request.target.host)?)
             .timeout_resolve(Some(request.connect_timeout))
             .timeout_connect(Some(request.connect_timeout))
             .timeout_global(Some(request.request_timeout))
             .build();
-        for (name, value) in OTHER_HEADERS {
-            call = call.header(name, value);
-        }
         if let Some(token) = &request.bearer {
             call = call.header("Authorization", format!("Bearer {token}"));
         }
@@ -112,33 +97,18 @@ impl Transport for UreqTransport {
             })
             .collect();
         let status = response.status().as_u16();
-        let mut body = Vec::new();
-        let mut reader = response.body_mut().with_config().limit(u64::MAX).reader();
-        let mut chunk = [0u8; 16 * 1024];
-        loop {
-            match reader.read(&mut chunk) {
-                Ok(0) => break,
-                Ok(read) => body.extend_from_slice(&chunk[..read]),
-                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
-                Err(error) if is_timeout(&error) => return Err(TransportError::Timeout),
-                // Once a status has arrived, Ktor's curl engine takes the transfer as answered, with the body it got.
-                Err(_) => break,
-            }
-        }
+        let body = response
+            .body_mut()
+            .with_config()
+            .limit(u64::MAX)
+            .read_to_vec()
+            .map_err(no_answer)?;
         Ok(HttpResponse {
             status,
             headers,
             body,
         })
     }
-}
-
-fn is_timeout(error: &std::io::Error) -> bool {
-    error.kind() == std::io::ErrorKind::TimedOut
-        || error
-            .get_ref()
-            .and_then(|inner| inner.downcast_ref::<ureq::Error>())
-            .is_some_and(|inner| matches!(inner, ureq::Error::Timeout(_)))
 }
 
 fn no_answer(error: ureq::Error) -> TransportError {

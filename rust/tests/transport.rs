@@ -1,6 +1,5 @@
-//! The real transport of this platform against a local HTTP server that misbehaves as a broken connection would.
-//! Ktor's curl engine takes a transfer as answered once its status arrived, with the part of the body that came, so the
-//! transport must hand that part over.
+//! The real transport of this platform against a local HTTP server: what it sends, and what it makes of a redirect, a
+//! body cut short and a closed port.
 
 use std::io::{Read, Write};
 use std::net::TcpListener;
@@ -8,75 +7,91 @@ use std::thread;
 use std::time::Duration;
 
 use plexify::data::tmdb::net::system_transport;
-use plexify::data::tmdb::url::Target;
 use plexify::data::tmdb::{HttpRequest, TransportError};
 
-/// Serves one connection with [reply], then closes it.
-fn serve_once(reply: &'static str) -> u16 {
+/// Serves one connection per reply, in order, and returns what each request said.
+fn serve(replies: Vec<String>) -> (u16, thread::JoinHandle<Vec<String>>) {
     let listener = TcpListener::bind("127.0.0.1:0").expect("a local port");
     let port = listener.local_addr().expect("an address").port();
-    thread::spawn(move || {
-        let (mut stream, _) = listener.accept().expect("a connection");
-        let mut request = [0u8; 4096];
-        let _ = stream.read(&mut request);
-        stream
-            .write_all(reply.as_bytes())
-            .expect("the reply is sent");
+    let server = thread::spawn(move || {
+        let mut requests = Vec::new();
+        for reply in replies {
+            let (mut stream, _) = listener.accept().expect("a connection");
+            let mut request = vec![0u8; 8192];
+            let read = stream.read(&mut request).unwrap_or(0);
+            requests.push(String::from_utf8_lossy(&request[..read]).into_owned());
+            stream
+                .write_all(reply.as_bytes())
+                .expect("the reply is sent");
+        }
+        requests
     });
-    port
+    (port, server)
 }
 
 fn request(port: u16) -> HttpRequest {
     HttpRequest {
-        target: Target {
-            scheme: "http".to_string(),
-            user_info: None,
-            host: "127.0.0.1".to_string(),
-            port: Some(port),
-            path: "/3/search/multi".to_string(),
-            query: vec![("query".to_string(), "x".to_string())],
-        },
+        base_url: format!("http://127.0.0.1:{port}/3/"),
+        path: "search/multi".to_string(),
+        query: vec![("query".to_string(), "x y".to_string())],
         bearer: Some("token".to_string()),
         connect_timeout: Duration::from_secs(5),
         request_timeout: Duration::from_secs(5),
     }
 }
 
-#[test]
-fn a_chunked_body_cut_short_is_handed_over_as_far_as_it_came() {
-    let port = serve_once(
-        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\nc\r\n{\"results\":[\r\n",
-    );
-    let response = system_transport()
-        .get(&request(port))
-        .expect("the status arrived");
-    assert_eq!(response.status, 200);
-    assert_eq!(response.header("content-type"), Some("application/json"));
-    assert_eq!(response.body, b"{\"results\":[");
-}
+const OK: &str = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}";
 
 #[test]
-fn a_body_shorter_than_its_length_is_handed_over_with_the_length() {
-    let port = serve_once(
-        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{\"results\":[",
-    );
-    let response = system_transport()
-        .get(&request(port))
-        .expect("the status arrived");
-    assert_eq!(response.header("Content-Length"), Some("100"));
-    assert_eq!(response.body, b"{\"results\":[");
-}
-
-#[test]
-fn a_redirect_is_handed_over_not_followed() {
-    let port = serve_once(
-        "HTTP/1.1 301 Moved Permanently\r\nLocation: /3/moved\r\nContent-Length: 0\r\n\r\n",
-    );
+fn a_request_carries_the_token_and_gets_the_body() {
+    let (port, server) = serve(vec![OK.to_string()]);
     let response = system_transport().get(&request(port)).expect("an answer");
     assert_eq!(
-        (response.status, response.header("location")),
-        (301, Some("/3/moved"))
+        (response.status, response.body.as_slice()),
+        (200, b"{}".as_slice())
     );
+    assert_eq!(response.header("content-type"), Some("application/json"));
+    let sent = &server.join().expect("the server ends")[0];
+    assert!(
+        sent.starts_with("GET /3/search/multi?query=x%20y HTTP/1.1\r\n"),
+        "{sent}"
+    );
+    assert!(
+        sent.to_ascii_lowercase()
+            .contains("authorization: bearer token\r\n"),
+        "{sent}"
+    );
+}
+
+#[test]
+fn a_redirect_on_the_same_host_is_followed_with_the_token() {
+    let moved = "HTTP/1.1 301 Moved Permanently\r\nLocation: /3/moved\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+    let (port, server) = serve(vec![moved.to_string(), OK.to_string()]);
+    let response = system_transport().get(&request(port)).expect("an answer");
+    assert_eq!(response.status, 200);
+    let sent = server.join().expect("the server ends");
+    assert!(
+        sent[1].starts_with("GET /3/moved HTTP/1.1\r\n"),
+        "{}",
+        sent[1]
+    );
+    assert!(
+        sent[1]
+            .to_ascii_lowercase()
+            .contains("authorization: bearer token\r\n"),
+        "{}",
+        sent[1]
+    );
+}
+
+#[test]
+fn a_body_cut_short_is_a_connection_error() {
+    let cut = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n{\"results\":[";
+    let (port, _server) = serve(vec![cut.to_string()]);
+    match system_transport().get(&request(port)) {
+        Err(TransportError::Failed(_)) => {}
+        other => panic!("a connection error, not {other:?}"),
+    }
 }
 
 #[test]
