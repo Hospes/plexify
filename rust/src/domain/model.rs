@@ -158,8 +158,8 @@ impl ParsedMediaInfo {
                 ParsedMediaInfo::Episode(Episode {
                     show_title: title.map_or(episode.show_title, str::to_string),
                     season: season.or(episode.season),
-                    episode: episode.episode + offset,
-                    last_episode: episode.last_episode.map(|last| last + offset),
+                    episode: episode.episode.wrapping_add(offset),
+                    last_episode: episode.last_episode.map(|last| last.wrapping_add(offset)),
                     year: year.map(str::to_string).or(episode.year),
                     media_id: episode.media_id.filter(|_| keep_id),
                     ..episode

@@ -22,13 +22,18 @@ pub static TRAILING_YEAR: LazyLock<KotlinRegex> =
     LazyLock::new(|| regex(r"\((19\d{2}|20\d{2})\)$"));
 
 /// The latest year a release can carry: next year's films already circulate as festival copies and screeners. A
-/// later one is a title word, as in "Blade.Runner.2049.1080p".
+/// later one is a title word, as in "Blade.Runner.2049.1080p". Read once per run, as Kotlin reads it once when
+/// `ReleaseTags` loads, so a run that crosses New Year keeps one rule.
 pub fn latest_release_year() -> i32 {
+    *LATEST_RELEASE_YEAR
+}
+
+static LATEST_RELEASE_YEAR: LazyLock<i32> = LazyLock::new(|| {
     let seconds = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_secs());
     utc_year(seconds) + 1
-}
+});
 
 /// The UTC year of a Unix time (Howard Hinnant's `civil_from_days`).
 fn utc_year(unix_seconds: u64) -> i32 {

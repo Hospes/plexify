@@ -5,7 +5,6 @@ edition = "2024"
 
 [dependencies]
 fancy-regex = "0.21.0"
-regex = "1.13.2"
 
 [profile.release]
 opt-level = "z"     # optimize for size
