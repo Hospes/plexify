@@ -183,26 +183,25 @@ pub fn digit_value(c: char) -> Option<u32> {
 
 /// `String.toIntOrNull()`: an optional sign, then decimal digits of any script (Nd), within `Int`'s range.
 pub fn to_int_or_null(s: &str) -> Option<i32> {
-    let mut chars = s.chars().peekable();
-    let negative = match chars.peek() {
-        Some('-') => true,
-        Some('+') => false,
-        Some(_) => {
-            return digits_value(chars, false);
-        }
-        None => return None,
-    };
-    chars.next();
-    digits_value(chars, negative)
+    signed_value(s, i128::from(i32::MIN), i128::from(i32::MAX)).map(|value| value as i32)
 }
 
-fn digits_value(chars: impl Iterator<Item = char>, negative: bool) -> Option<i32> {
-    let mut value: i64 = 0;
+/// `String.toLongOrNull()`: as [to_int_or_null], within `Long`'s range.
+pub fn to_long_or_null(s: &str) -> Option<i64> {
+    signed_value(s, i128::from(i64::MIN), i128::from(i64::MAX)).map(|value| value as i64)
+}
+
+fn signed_value(s: &str, min: i128, max: i128) -> Option<i128> {
+    let (negative, digits) = match s.chars().next()? {
+        '-' => (true, &s[1..]),
+        '+' => (false, &s[1..]),
+        _ => (false, s),
+    };
+    let mut value: i128 = 0;
     let mut any = false;
-    for c in chars {
-        let digit = digit_value(c)?;
-        value = value * 10 + i64::from(digit);
-        if value > i64::from(i32::MAX) + 1 {
+    for c in digits.chars() {
+        value = value * 10 + i128::from(digit_value(c)?);
+        if value > max + 1 {
             return None;
         }
         any = true;
@@ -211,7 +210,7 @@ fn digits_value(chars: impl Iterator<Item = char>, negative: bool) -> Option<i32
         return None;
     }
     let value = if negative { -value } else { value };
-    i32::try_from(value).ok()
+    (min..=max).contains(&value).then_some(value)
 }
 
 #[cfg(test)]
@@ -304,6 +303,10 @@ mod tests {
             "a digit outside the BMP is two Chars"
         );
         assert_eq!(to_int_or_null("+"), None);
+        assert_eq!(to_long_or_null("-9223372036854775808"), Some(i64::MIN));
+        assert_eq!(to_long_or_null("9223372036854775808"), None);
+        assert_eq!(to_long_or_null("\u{0663}"), Some(3));
+        assert_eq!(to_long_or_null("3s"), None);
         assert_eq!(to_int_or_null(""), None);
         assert_eq!(to_int_or_null(" 1"), None);
         assert_eq!(pad_start("7", 2, '0'), "07");
