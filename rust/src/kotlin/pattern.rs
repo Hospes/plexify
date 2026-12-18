@@ -22,8 +22,8 @@
 //! `\p{L}`, `\p{N}`, classes with ranges, `[^…]`, groups (capturing, `(?:`, lookaround), greedy and lazy quantifiers,
 //! `|`, `^` and `$`. It rejects anything else, class members outside the BMP, and the cases it can't reproduce: under
 //! `IGNORE_CASE`, a single literal whose two rules disagree where Kotlin searches for it by `Char.equals` instead of
-//! testing it by `lowercaseChar()`: first in the pattern, right after a greedy `.*` or `.+`, or first in a
-//! lookbehind.
+//! testing it by `lowercaseChar()`: first in the pattern, right after a greedy `.*` or `.+`, or first in an
+//! alternative of a lookbehind.
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write;
@@ -289,14 +289,39 @@ fn translate(pattern: &str, ignore_case: bool) -> Result<String, String> {
 
 /// Whether Kotlin finds the node at [index] with its `find`/`findBack`, which for a single literal compares by
 /// `Char.equals(ignoreCase)` (`indexOf`/`lastIndexOf`) instead of its own `lowercaseChar()` rule: when it starts the
-/// pattern, follows a greedy `.*` or `.+` (`DotQuantifierSet`), or starts a lookbehind (`LookBehindSetBase`).
+/// pattern, follows a greedy `.*` or `.+` (`DotQuantifierSet`), or starts an alternative of a lookbehind
+/// (`LookBehindSetBase`).
 fn searched_by_equals(tokens: &[Token], index: usize) -> bool {
     let greedy_dot = index >= 2
         && tokens[index - 2] == Token::Dot
         && matches!(&tokens[index - 1], Token::Other(quantifier) if quantifier == "*" || quantifier == "+");
     let lookbehind_start = index >= 1
-        && matches!(&tokens[index - 1], Token::Open(opener) if opener.starts_with("(?<"));
+        && match &tokens[index - 1] {
+            Token::Open(opener) => is_lookbehind(opener),
+            // A later alternative of a lookbehind: Kotlin searches each alternative backwards.
+            Token::Bar => innermost_group(tokens, index - 1).is_some_and(is_lookbehind),
+            _ => false,
+        };
     index == 0 || greedy_dot || lookbehind_start
+}
+
+fn is_lookbehind(opener: &str) -> bool {
+    opener.starts_with("(?<")
+}
+
+/// The opener of the innermost group that holds the token at [index], if any.
+fn innermost_group(tokens: &[Token], index: usize) -> Option<&str> {
+    let mut open: Vec<&str> = Vec::new();
+    for token in &tokens[..index] {
+        match token {
+            Token::Open(opener) => open.push(opener),
+            Token::Close => {
+                open.pop();
+            }
+            _ => {}
+        }
+    }
+    open.last().copied()
 }
 
 /// Whether Kotlin's lexer counts a token as a literal ("letter" in its sources).
@@ -1021,6 +1046,18 @@ mod tests {
         assert!(
             translate(r"(?<=s\d{1,2})x", true).is_err(),
             "first in a lookbehind"
+        );
+        assert!(
+            translate(r"(?<=ab|s\d{1,2})x", true).is_err(),
+            "first in a later alternative of a lookbehind"
+        );
+        assert!(
+            translate(r"(?<!ab|s\d{1,2})x", true).is_err(),
+            "first in a later alternative of a negative lookbehind"
+        );
+        assert!(
+            translate(r"(?:ab|s\d)x", true).is_ok(),
+            "a later alternative of any other group tests the literal by its own rule"
         );
         assert!(
             translate(r"^.*?s\d", true).is_ok(),
