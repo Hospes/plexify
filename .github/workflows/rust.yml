@@ -19,9 +19,9 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # Warnings fail the build, Clippy's included. Set for the whole job, so clippy,
-  # test and build share one compilation.
-  RUSTFLAGS: -Dwarnings
+  # Warnings fail clippy and the test build, Clippy's lints included (Cargo's
+  # build.warnings setting, which the Clippy book recommends since Cargo 1.97).
+  CARGO_BUILD_WARNINGS: deny
 
 jobs:
   # Job names may become required status checks in a ruleset for rust/main:
