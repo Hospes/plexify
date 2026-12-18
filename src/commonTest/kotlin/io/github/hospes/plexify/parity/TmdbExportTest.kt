@@ -236,21 +236,26 @@ class TmdbExportTest {
     // plus sign), which kotlinx reads or rejects by its own rules.
     @OptIn(ExperimentalSerializationApi::class)
     private fun broken(body: String): String {
+        // Mostly goes down into the nested objects and lists, so that a key goes missing at any depth.
         fun JsonElement.mutate(): JsonElement = when (this) {
-            is JsonObject -> if (isNotEmpty() && random.nextInt(3) == 0) {
-                JsonObject(this - keys.random(random))
-            } else if (isNotEmpty()) {
-                val key = keys.random(random)
-                JsonObject(this + (key to getValue(key).mutate()))
-            } else this
+            is JsonObject -> {
+                val nested = keys.filter { key -> getValue(key).let { it is JsonObject || (it is JsonArray && it.isNotEmpty()) } }
+                when {
+                    isEmpty() -> this
+                    nested.isNotEmpty() && random.nextInt(3) != 0 -> nested.random(random).let { key -> JsonObject(this + (key to getValue(key).mutate())) }
+                    random.nextInt(2) == 0 -> JsonObject(this - keys.random(random))
+                    else -> keys.random(random).let { key -> JsonObject(this + (key to getValue(key).mutate())) }
+                }
+            }
             is JsonArray -> if (isNotEmpty()) random.nextInt(size).let { index -> JsonArray(mapIndexed { i, item -> if (i == index) item.mutate() else item }) } else this
             is JsonPrimitive -> if (!isString && content.toLongOrNull() != null) {
                 when (random.nextInt(4)) {
-                    0 -> JsonUnquotedLiteral("${content}e0")
+                    // With the exponent's sign: Rust's parser writes one into the text of a number read as a string
+                    0 -> JsonUnquotedLiteral("${content}e+0")
                     1 -> JsonPrimitive(content)
                     2 -> JsonPrimitive("+$content")
                     // Standard JSON has no leading zero (kotlinx reads one; Rust doesn't, an accepted difference)
-                    else -> JsonUnquotedLiteral(if (content.trimStart('-') == "0") "${content}e0" else "${content}0e-1")
+                    else -> JsonUnquotedLiteral(if (content.trimStart('-') == "0") "${content}e+0" else "${content}0e-1")
                 }
             } else this
             else -> this
