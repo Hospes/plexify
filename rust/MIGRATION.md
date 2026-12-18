@@ -42,7 +42,7 @@ Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `ming
 
 Rust tests check against the same data as the Kotlin tests:
 
-- **Source of truth:** the existing Kotlin tests. On `rust/main`, small Kotlin tests export their cases to `testdata/` at the repository root (JSON or plain text). Each export test fails when the committed file differs from what Kotlin produces now. This adds test code on `rust/main` only: the Kotlin app code stays unchanged.
+- **Source of truth:** the Kotlin code. On `rust/main`, small Kotlin tests export what it gives for a set of inputs to `testdata/` at the repository root (JSON or plain text). Where a function reads names, the inputs are the names the existing Kotlin tests use, plus real names and edge cases (Phase 1). Where it takes structured inputs (search results, records, templates), the export tests generate them from a fixed seed, real titles and edge cases, and add explicit cases for the branches random inputs rarely reach (Phase 2). Each export test fails when the committed file differs from what Kotlin produces now. This adds test code on `rust/main` only: the Kotlin app code stays unchanged.
 - **Rust tests** read `testdata/` and must pass every case.
 - Kotlin is frozen, so each export is written once, before its phase starts.
 - Gradle doesn't see a change in `testdata/`: after editing an input file, run the export test with `--rerun`. Each folder of `testdata/` has a README that says how.
@@ -67,6 +67,7 @@ Exported sets:
 - **Lookarounds.** 8 of the 49 regexes use lookahead or lookbehind. Rust's `regex` crate has none, so those need `fancy-regex`, or a rewrite proven equal by the parser cases.
 - **String length.** Kotlin strings count UTF-16 units, Rust strings count UTF-8 bytes. About 80 places use `length`, `take`, `substring` and similar.
 - **Printed text.** The transcripts print Kotlin's own formats, for example `Movie(title=Inception, year=2010, imdbId=null, tmdbId=27205)`. Rust must print exactly that, with a hand-written `Display`, not `Debug`.
+- **Comparing doubles.** `maxBy`, `maxByOrNull` and `sortedBy` compare through `Double.compareTo`, where NaN is above every number and -0.0 is below 0.0; `maxOf` and `maxOfOrNull` give NaN when any value is NaN. Rust's `<` and `f64::max` don't: `rust/src/kotlin/double.rs` holds Kotlin's rules.
 - **Numbers.** Scores print as `25.00`. Rounding of halves must match Kotlin's (`roundToInt` is `floor(x + 0.5)`, and the fraction is taken with `mod`). `String.toIntOrNull()` reads digits of any script (`٢٠١٠` is 2010), and lengths, edit distances and padding count UTF-16 units.
 - **Sorting.** `FileNameOrder` (case-insensitive, numbers by value) decides which file wins a target. Rust must sort exactly the same, including ties.
 
@@ -112,7 +113,7 @@ Each choice is confirmed when its phase starts, against the crate's own docs.
 
 `NamingStrategy`, `PathFormatter`, `TitleSimilarity`, `MatchScoring`, `MatchRanker`, `EpisodeGroupMapper`.
 
-- [x] Export the naming, ranking and scoring cases (`testdata/matching/`, `testdata/naming/`, `testdata/episode-groups/`). These functions take structured inputs (search results, records, episode groups), so the export tests generate them: from a fixed random seed, the titles of the parser export, and edge cases from the Kotlin tests (custom templates, long and odd titles, arcs, season titles, years that aren't numbers).
+- [x] Export the naming, ranking and scoring cases (`testdata/matching/`, `testdata/naming/`, `testdata/episode-groups/`). These functions take structured inputs (search results, records, episode groups), so the export tests generate them: from a fixed random seed, the titles of the parser export, and edge cases: custom templates that reach the formatter's other branches, long and odd titles, arcs, season titles, years that aren't numbers, NaN and infinite confidences, years at `Int`'s limits, weak matches under the confidence minimum, titles cut exactly at a space, and episode groups that disagree.
 - [x] Port the code (`rust/src/domain/matching/`, `naming/`, `episode_group.rs`)
 
 **Gate:** every exported case passes, with the same scores to the last printed digit. Scores are compared as the bits of the double, so they are equal, not only equal when printed.
