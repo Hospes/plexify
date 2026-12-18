@@ -1,0 +1,60 @@
+name: Rust
+
+# The Rust rewrite (rust/MIGRATION.md) lives on rust/main until the switch, so this
+# workflow runs only for that branch and the PRs into it.
+on:
+  push:
+    branches: [rust/main]
+  pull_request:
+    branches: [rust/main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request makes its previous run pointless. Runs on rust/main
+# always finish, so every merged commit gets a result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # Warnings fail the build, Clippy's included. Set for the whole job, so clippy,
+  # test and build share one compilation.
+  RUSTFLAGS: -Dwarnings
+
+jobs:
+  # Job names may become required status checks in a ruleset for rust/main:
+  # renaming one means updating the ruleset too.
+  build:
+    name: Rust (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-latest
+          - name: Windows
+            os: windows-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      # The runner image has rustup. With no arguments it installs the toolchain
+      # rust/rust-toolchain.toml pins, with its components.
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+
+      - name: Check formatting
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --all-targets --locked
+
+      - name: Run tests
+        run: cargo test --locked
