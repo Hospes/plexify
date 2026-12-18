@@ -192,6 +192,23 @@ impl KotlinRegex {
             .expect("no backtrack limit is reached")
     }
 
+    /// `text.replace(regex) { transform(it) }`: each match replaced by what [transform] makes of it.
+    pub fn replace_with(
+        &self,
+        text: &str,
+        mut transform: impl FnMut(&KotlinMatch<'_>) -> String,
+    ) -> String {
+        let mut result = String::with_capacity(text.len());
+        let mut last = 0;
+        for found in self.find_all(text) {
+            result.push_str(&text[last..found.start()]);
+            result.push_str(&transform(&found));
+            last = found.end();
+        }
+        result.push_str(&text[last..]);
+        result
+    }
+
     /// `text.replace(regex, replacement)`, with [replacement] taken literally.
     pub fn replace(&self, text: &str, replacement: &str) -> String {
         let mut result = String::with_capacity(text.len());
@@ -740,12 +757,28 @@ fn escape(chars: &[char], start: usize) -> Result<(Token, usize), String> {
             let (property, used) = property(chars, start)?;
             return Ok((predefined_class(property, false), used));
         }
+        'u' => {
+            let (c, used) = unicode_escape(chars, start)?;
+            return Ok((Token::Literal(c), used));
+        }
         c if c.is_ascii_alphanumeric() => {
             return Err(format!(r"unsupported escape \{c} at {start}"));
         }
         c => Token::Literal(c),
     };
     Ok((token, 2))
+}
+
+/// The char a `\uXXXX` escape at [start] stands for, and how many characters it takes.
+fn unicode_escape(chars: &[char], start: usize) -> Result<(char, usize), String> {
+    let hex: String = chars
+        .get(start + 2..start + 6)
+        .ok_or("a short \\u escape")?
+        .iter()
+        .collect();
+    let code = u32::from_str_radix(&hex, 16).map_err(|_| format!(r"bad \u escape at {start}"))?;
+    let c = char::from_u32(code).ok_or_else(|| format!(r"\u escape of a surrogate at {start}"))?;
+    Ok((c, 6))
 }
 
 /// The `\p{...}` at [start] (`L` or `N`), and how many characters it takes.
@@ -764,6 +797,36 @@ fn property(chars: &[char], start: usize) -> Result<(Predefined, usize), String>
         _ => return Err(format!(r"unsupported property \p{{{name}}}")),
     };
     Ok((property, close + 1))
+}
+
+/// Adds [member] to [spec], as a range when a hyphen and an end follow it at [i] ("a-z", unless the hyphen closes the
+/// class), and moves [i] past them.
+fn push_member(
+    spec: &mut ClassSpec,
+    member: char,
+    chars: &[char],
+    i: &mut usize,
+) -> Result<(), String> {
+    if chars.get(*i) == Some(&'-') && chars.get(*i + 1).is_some_and(|&c| c != ']') {
+        let (end, used) = match chars[*i + 1] {
+            '\\' if chars.get(*i + 2) == Some(&'u') => {
+                unicode_escape(chars, *i + 1).map(|(c, used)| (c, used + 1))?
+            }
+            '\\' => {
+                let escaped = *chars.get(*i + 2).ok_or("class ends with a backslash")?;
+                if escaped.is_ascii_alphanumeric() {
+                    return Err(format!("unsupported escape in a range at {i}"));
+                }
+                (escaped, 3)
+            }
+            c => (c, 2),
+        };
+        spec.ranges.push((u32::from(member), u32::from(end)));
+        *i += used;
+    } else {
+        spec.ranges.push((u32::from(member), u32::from(member)));
+    }
+    Ok(())
 }
 
 /// A character class at [start], and how many characters it takes.
@@ -788,6 +851,12 @@ fn class(chars: &[char], start: usize) -> Result<(ClassSpec, usize), String> {
                         i += used;
                         continue;
                     }
+                    'u' => {
+                        let (c, used) = unicode_escape(chars, i)?;
+                        i += used;
+                        push_member(&mut spec, c, chars, &mut i)?;
+                        continue;
+                    }
                     c if c.is_ascii_alphanumeric() => {
                         return Err(format!(r"unsupported escape \{c} in a class at {i}"));
                     }
@@ -804,23 +873,7 @@ fn class(chars: &[char], start: usize) -> Result<(ClassSpec, usize), String> {
             c => (c, 1),
         };
         i += used;
-        // A range: "a-z", unless the hyphen closes the class.
-        if chars.get(i) == Some(&'-') && chars.get(i + 1).is_some_and(|&c| c != ']') {
-            let (end, used) = match chars[i + 1] {
-                '\\' => {
-                    let escaped = *chars.get(i + 2).ok_or("class ends with a backslash")?;
-                    if escaped.is_ascii_alphanumeric() {
-                        return Err(format!("unsupported escape in a range at {i}"));
-                    }
-                    (escaped, 3)
-                }
-                c => (c, 2),
-            };
-            spec.ranges.push((u32::from(member), u32::from(end)));
-            i += used;
-        } else {
-            spec.ranges.push((u32::from(member), u32::from(member)));
-        }
+        push_member(&mut spec, member, chars, &mut i)?;
     }
     if i >= chars.len() {
         return Err(format!("unclosed class at {start}"));

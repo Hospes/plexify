@@ -144,6 +144,76 @@ pub fn substring_after_last(s: &str, delimiter: char) -> &str {
         .map_or(s, |index| &s[index + delimiter.len_utf8()..])
 }
 
+/// The length of [s] in UTF-16 units, as Kotlin's `String.length` counts it.
+pub fn utf16_len(s: &str) -> usize {
+    s.chars().map(char::len_utf16).sum()
+}
+
+/// `String.padStart(length, padChar)`: [s] with [pad] in front until it is [length] UTF-16 units long.
+pub fn pad_start(s: &str, length: usize, pad: char) -> String {
+    let missing = length.saturating_sub(utf16_len(s));
+    std::iter::repeat_n(pad, missing).chain(s.chars()).collect()
+}
+
+/// `String.endsWith(suffix, ignoreCase = true)`, compared character by character with `Char.equals(ignoreCase)`.
+pub fn ends_with_ignore_case(s: &str, suffix: &str) -> bool {
+    let (mut s_chars, mut suffix_chars) = (s.chars().rev(), suffix.chars().rev());
+    loop {
+        match (suffix_chars.next(), s_chars.next()) {
+            (None, _) => return true,
+            (Some(a), Some(b)) if char_equals_ignore_case(a, b) => {}
+            _ => return false,
+        }
+    }
+}
+
+/// The value of a decimal digit (general category Nd), as `Char.digitToIntOrNull()` reads it: its place in its run of
+/// ten digits. `None` for anything else, a char outside the BMP included (two `Char`s in Kotlin).
+pub fn digit_value(c: char) -> Option<u32> {
+    if !is_digit(c) {
+        return None;
+    }
+    let code = u32::from(c);
+    let mut start = code;
+    while start > 0 && char::from_u32(start - 1).is_some_and(is_digit) {
+        start -= 1;
+    }
+    Some((code - start) % 10)
+}
+
+/// `String.toIntOrNull()`: an optional sign, then decimal digits of any script (Nd), within `Int`'s range.
+pub fn to_int_or_null(s: &str) -> Option<i32> {
+    let mut chars = s.chars().peekable();
+    let negative = match chars.peek() {
+        Some('-') => true,
+        Some('+') => false,
+        Some(_) => {
+            return digits_value(chars, false);
+        }
+        None => return None,
+    };
+    chars.next();
+    digits_value(chars, negative)
+}
+
+fn digits_value(chars: impl Iterator<Item = char>, negative: bool) -> Option<i32> {
+    let mut value: i64 = 0;
+    let mut any = false;
+    for c in chars {
+        let digit = digit_value(c)?;
+        value = value * 10 + i64::from(digit);
+        if value > i64::from(i32::MAX) + 1 {
+            return None;
+        }
+        any = true;
+    }
+    if !any {
+        return None;
+    }
+    let value = if negative { -value } else { value };
+    i32::try_from(value).ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -210,6 +280,36 @@ mod tests {
         );
         assert_eq!(capitalize("\u{017F}pecial"), "Special");
         assert_eq!(capitalize("cut"), "Cut");
+    }
+
+    #[test]
+    fn numbers_follow_kotlin() {
+        assert_eq!(to_int_or_null("2010"), Some(2010));
+        assert_eq!(to_int_or_null("+2010"), Some(2010));
+        assert_eq!(to_int_or_null("-2147483648"), Some(i32::MIN));
+        assert_eq!(to_int_or_null("2147483648"), None);
+        assert_eq!(
+            to_int_or_null("\u{0662}\u{0660}\u{0661}\u{0660}"),
+            Some(2010),
+            "Arabic-Indic digits"
+        );
+        assert_eq!(
+            to_int_or_null("\u{FF12}\u{FF10}"),
+            Some(20),
+            "fullwidth digits"
+        );
+        assert_eq!(
+            to_int_or_null("\u{1D7CE}"),
+            None,
+            "a digit outside the BMP is two Chars"
+        );
+        assert_eq!(to_int_or_null("+"), None);
+        assert_eq!(to_int_or_null(""), None);
+        assert_eq!(to_int_or_null(" 1"), None);
+        assert_eq!(pad_start("7", 2, '0'), "07");
+        assert_eq!(utf16_len("\u{1D538}a"), 3);
+        assert!(ends_with_ignore_case("a.{EXT}", ".{ext}"));
+        assert!(!ends_with_ignore_case("{ext}", ".{ext}"));
     }
 
     #[test]
