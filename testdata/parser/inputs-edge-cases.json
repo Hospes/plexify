@@ -1,0 +1,536 @@
+[
+ {
+  "name": "\u041c\u0430\u0442\u0440\u0438\u0446\u04301999.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "\\b between a Cyrillic letter and a year: no boundary in Kotlin"
+ },
+ {
+  "name": "\u041c\u0430\u0442\u0440\u0438\u0446\u0430.1999.1080p.BluRay.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "Cyrillic title with a year"
+ },
+ {
+  "name": "\u0421\u0435\u0440\u0438\u0430\u043b.S01E01.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "Cyrillic show with SxxExx"
+ },
+ {
+  "name": "\u0421\u0435\u0440\u0438\u0430\u043b_1080p_WEBRip.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "Cyrillic title glued to tags by underscores"
+ },
+ {
+  "name": "[01].mkv",
+  "parent": "\u9032\u6483\u306e\u5de8\u4ebaS2",
+  "grandparent": null,
+  "why": "Japanese title glued to S2 in the folder"
+ },
+ {
+  "name": "\u9032\u6483\u306e\u5de8\u4eba - 01 [1080p].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "Japanese fansub dash episode"
+ },
+ {
+  "name": "Show\u3000-\u300001.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "ideographic space (U+3000) is not \\s in Kotlin"
+ },
+ {
+  "name": "Show\u00a0-\u00a001.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "no-break space (U+00A0) is not \\s in Kotlin"
+ },
+ {
+  "name": "Movie\u3000(2010)\u30001080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "ideographic spaces around a year and a tag"
+ },
+ {
+  "name": "Movie 2010\u2003720p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "em space (U+2003) before a tag"
+ },
+ {
+  "name": "Movie.\u0662\u0660\u0661\u0660.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "Arabic-Indic digits are not \\d but are digits for \\b"
+ },
+ {
+  "name": "Show - \u0660\u0661.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "Arabic-Indic episode number"
+ },
+ {
+  "name": "Movie\u0662010.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "Arabic-Indic digit glued to a year"
+ },
+ {
+  "name": "Film 1999 \u0301720p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "combining mark after a non-letter that follows a letter: a word character in Kotlin's \\b"
+ },
+ {
+  "name": "\u0301720p Film 1999.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "combining mark at the start, no letter before it"
+ },
+ {
+  "name": "Show.S01E01.\u0301HEVC.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "combining mark before a stop word"
+ },
+ {
+  "name": "Cafe\u0301.2010.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "combining mark inside a title"
+ },
+ {
+  "name": "Movie.2010.1080p_x264.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "underscore is a word character for \\b"
+ },
+ {
+  "name": "Movie.2010.\u017fDR.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "long s in an HDR tag (a sequence in Kotlin: matches, but the lookup misses)"
+ },
+ {
+  "name": "Movie.2010.DoV\u0130.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "dotted capital I in DoVi"
+ },
+ {
+  "name": "Movie.2010.1080p.WEBR\u0131P.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "dotless i in WEBRip"
+ },
+ {
+  "name": "Movie.2010.4\u212a.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "Kelvin sign in 4K"
+ },
+ {
+  "name": "Show.S01E01.1080p.LostF\u0130lm.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "dotted capital I in a known group"
+ },
+ {
+  "name": "Show.S01E01.1080p.An\u0131Libria.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "dotless i in a known group"
+ },
+ {
+  "name": "Show Sea\u017fon 2 [01].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "long s inside the Season keyword (a sequence)"
+ },
+ {
+  "name": "Show \u017f2 [01].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "long s as the lone S keyword (a single char in Kotlin: no match)"
+ },
+ {
+  "name": "Show \u0130\u0130 [01].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "dotted capital I in a Roman numeral season"
+ },
+ {
+  "name": "Show \u0131\u0131\u0131 [01].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "dotless i in a Roman numeral season"
+ },
+ {
+  "name": "Show [12 e\u0274d].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "small capital N in END (no case relation)"
+ },
+ {
+  "name": "Show [12 end].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "lowercase end marker"
+ },
+ {
+  "name": "Show.S01E01.\u0130nternal.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "dotted capital I in a stop word"
+ },
+ {
+  "name": "Movie (2010) [tmdb\u0130d-27205].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "dotted capital I in a provider ID tag"
+ },
+ {
+  "name": "Movie (2010) {\u0131mdb-tt0133093}.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "dotless i in an IMDb tag"
+ },
+ {
+  "name": "Movie (2010) [imdbid-TT0133093].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "uppercase IMDb ID"
+ },
+ {
+  "name": "Show - S01E01 - Pilot.mkv",
+  "parent": "Spec\u0130als",
+  "grandparent": "Show [tmdbid-42]",
+  "why": "show folder tag behind a season folder with dotted I"
+ },
+ {
+  "name": "Show - S01E01 - Pilot.mkv",
+  "parent": "\u017feason 01",
+  "grandparent": "Show [tmdbid-42]",
+  "why": "long s in a season folder"
+ },
+ {
+  "name": "Movie.2010.1080p.x264-SPARKS-Rakuv\u0130.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "dotted capital I under \\w in a repost suffix"
+ },
+ {
+  "name": "Movie.2010.1080p.x264-SPARKS-\u017fample.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "long s in a repost suffix"
+ },
+ {
+  "name": "[01].mkv",
+  "parent": "Show \u0131S2",
+  "grandparent": null,
+  "why": "dotless i before the season marker: the lookbehind class accepts it in Kotlin"
+ },
+ {
+  "name": "[01].mkv",
+  "parent": "Show \u017f2",
+  "grandparent": null,
+  "why": "long s as the folder's lone S marker"
+ },
+ {
+  "name": "[01].mkv",
+  "parent": "Show \u017feason 2",
+  "grandparent": null,
+  "why": "long s in the folder's Season keyword"
+ },
+ {
+  "name": "[01].mkv",
+  "parent": "Show S2\u0345",
+  "grandparent": null,
+  "why": "U+0345 after the season: a letter under IGNORE_CASE in Kotlin"
+ },
+ {
+  "name": "[01].mkv",
+  "parent": "Show \u212aS2",
+  "grandparent": null,
+  "why": "Kelvin sign before the season marker"
+ },
+ {
+  "name": "Movie 2010 Director\u2019s Cut 1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "typographic apostrophe in an edition"
+ },
+ {
+  "name": "Movie 2010 D\u0130RECTORS CUT 1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "dotted capital I in an edition"
+ },
+ {
+  "name": "Movie 2010 \u017fpecial Edition 1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "long s at the start of an edition word"
+ },
+ {
+  "name": "Movie.2010.1080p.WEB-DL.x264-GRP.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "plain scene release for comparison"
+ },
+ {
+  "name": "Movie.2010.1080p.x264-\u017fPARKS.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "long s in a scene group"
+ },
+ {
+  "name": "[www.Site.\u0131o] Movie 2010.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "dotless i in a website tag"
+ },
+ {
+  "name": "\u039f\u0394\u03a5\u03a3\u03a3\u0395\u0391\u03a3.2010.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "Greek final sigma when lowercased"
+ },
+ {
+  "name": "\u0130STANBUL.2010.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "dotted capital I lowercases to two chars"
+ },
+ {
+  "name": "STRA\u00dfE.2010.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "sharp s"
+ },
+ {
+  "name": "\u01c5ungla.2010.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "titlecase letter"
+ },
+ {
+  "name": "\ud835\udd38\ud835\udd53\ud835\udd54.2010.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "mathematical letters before a year"
+ },
+ {
+  "name": "\ud83d\ude00 Movie 2010 1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "emoji before a title"
+ },
+ {
+  "name": "Show - 01 \ud83d\ude00.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "emoji after a dash episode"
+ },
+ {
+  "name": "\ud840\udc00.S01E01.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "CJK Extension B show title"
+ },
+ {
+  "name": "Movie \ud840\udc00 2010.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "CJK Extension B word in a title"
+ },
+ {
+  "name": "Movie \ud835\udd382010.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a letter outside the BMP right before a year: a boundary in Kotlin"
+ },
+ {
+  "name": "Show.S01E01.\ud835\udd381080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a letter outside the BMP right before a tag"
+ },
+ {
+  "name": "\u00b2 2010.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "superscript two before a year (No, not a digit)"
+ },
+ {
+  "name": "\u2163 1999.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "Roman numeral character before a year (Nl, not a digit)"
+ },
+ {
+  "name": "Show \u00bd 2 [01].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a fraction before a closing number"
+ },
+ {
+  "name": "Show 1\u00b2 2 [01].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a superscript in the word before a closing number"
+ },
+ {
+  "name": "Movie \u00b2 (2010) [tmdbid-1].mkv",
+  "parent": "Movie \u00b2 (2010) [tmdbid-1]",
+  "grandparent": null,
+  "why": "superscript two in a folder-matched title"
+ },
+ {
+  "name": "\u001cMovie 2010.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "U+001C is whitespace for Kotlin's trim"
+ },
+ {
+  "name": "Movie 2010\u0085.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "U+0085: a line terminator for `$` and `.`, not whitespace for Kotlin's trim"
+ },
+ {
+  "name": "Show - 01\u2028.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "line separator before the end: `$` matches before it in Kotlin"
+ },
+ {
+  "name": "Show - 01\u2029.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "paragraph separator before the end"
+ },
+ {
+  "name": "Movie.2010.1080p.x264-YTS\r.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "carriage return before the end of a scene group"
+ },
+ {
+  "name": "Movie.2010.1080p.x264-YTS\r\n.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "CRLF before the end of a scene group"
+ },
+ {
+  "name": "Movie.2010.1080p.x264-YTS\n\n.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "two line feeds: `$` doesn't match before both"
+ },
+ {
+  "name": "Title - 6\r(2013).mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "`.` doesn't cross a carriage return in Kotlin"
+ },
+ {
+  "name": "Title - 6\n(2013).mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "`.` doesn't cross a line feed"
+ },
+ {
+  "name": "Title - 6\u0085(2013).mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "`.` doesn't cross U+0085 in Kotlin"
+ },
+ {
+  "name": "Show 2\u2028 [01].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "line separator after a closing number"
+ },
+ {
+  "name": "Show\t-\t01.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "tabs around a dash"
+ },
+ {
+  "name": "Show - 01\u000b.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "vertical tab is \\s in Kotlin"
+ },
+ {
+  "name": "Movie.2027.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "next year's release"
+ },
+ {
+  "name": "Movie.2032.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a year no release can have yet"
+ },
+ {
+  "name": "Movie (2099).mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a far-future bracketed year"
+ },
+ {
+  "name": "Movie 2010",
+  "parent": null,
+  "grandparent": null,
+  "why": "no extension"
+ },
+ {
+  "name": ".mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "nothing but an extension"
+ },
+ {
+  "name": "",
+  "parent": null,
+  "grandparent": null,
+  "why": "empty name"
+ },
+ {
+  "name": "2010.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "only a year"
+ },
+ {
+  "name": "Show.S2024E01.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a four-digit season"
+ },
+ {
+  "name": "Show.S01E01E02E03.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "three episodes"
+ },
+ {
+  "name": "Show.1x01x02.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "cross notation range"
+ },
+ {
+  "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.2010.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a very long title"
+ }
+]

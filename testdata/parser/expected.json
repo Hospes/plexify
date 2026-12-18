@@ -1,0 +1,8540 @@
+[
+ {
+  "input": {
+   "name": "Devil_May_Cry_[01]_[AniLibria]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Devil May Cry - AniLibria [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "devil may cry",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Devil_May_Cry_[02]_[AniLibria]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Devil May Cry - AniLibria [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "devil may cry",
+   "season": null,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Devil_May_Cry_[08]_[AniLibria]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Devil May Cry - AniLibria [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "devil may cry",
+   "season": null,
+   "episode": 8,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Fullmetal_Alchemist_Brotherhood_[01]_[AniLibria_TV]_[BDRip_1080p_HEVC].mkv",
+   "parent": "Fullmetal Alchemist Brotherhood - AniLibria.TV [BDRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "fullmetal alchemist brotherhood",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "BDRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Fullmetal_Alchemist_Brotherhood_[02]_[AniLibria_TV]_[BDRip_1080p_HEVC].mkv",
+   "parent": "Fullmetal Alchemist Brotherhood - AniLibria.TV [BDRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "fullmetal alchemist brotherhood",
+   "season": null,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "BDRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Fullmetal_Alchemist_Brotherhood_[63]_[AniLibria_TV]_[BDRip_1080p_HEVC].mkv",
+   "parent": "Fullmetal Alchemist Brotherhood - AniLibria.TV [BDRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "fullmetal alchemist brotherhood",
+   "season": null,
+   "episode": 63,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "BDRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Fullmetal_Alchemist_Brotherhood_[64]_[AniLibria_TV]_[BDRip_1080p_HEVC].mkv",
+   "parent": "Fullmetal Alchemist Brotherhood - AniLibria.TV [BDRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "fullmetal alchemist brotherhood",
+   "season": null,
+   "episode": 64,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "BDRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate_[01]_[720p].mkv",
+   "parent": "Gate S2",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate_[02]_[720p].mkv",
+   "parent": "Gate S2",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": 2,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate_[12]_[720p].mkv",
+   "parent": "Gate S2",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": 2,
+   "episode": 12,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kashita_Maryoku_wa_Revo_Barai_de_Kyousei_Choushuu_[01]_[HEVC].mkv",
+   "parent": "Kashita Maryoku wa Revo Barai de Kyousei Choushuu - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kashita maryoku wa revo barai de kyousei choushuu",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kashita_Maryoku_wa_Revo_Barai_de_Kyousei_Choushuu_[02]_[HEVC].mkv",
+   "parent": "Kashita Maryoku wa Revo Barai de Kyousei Choushuu - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kashita maryoku wa revo barai de kyousei choushuu",
+   "season": null,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kashita_Maryoku_wa_Revo_Barai_de_Kyousei_Choushuu_[03]_[HEVC].mkv",
+   "parent": "Kashita Maryoku wa Revo Barai de Kyousei Choushuu - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kashita maryoku wa revo barai de kyousei choushuu",
+   "season": null,
+   "episode": 3,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Mamonogurai_no_Boukensha_Ore_dake_Mamono_wo_Kuratte_Tsuyoku_Naru_[01]_[HEVC].mkv",
+   "parent": "Mamonogurai no Boukensha - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "mamonogurai no boukensha ore dake mamono wo kuratte tsuyoku naru",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Mamonogurai_no_Boukensha_Ore_dake_Mamono_wo_Kuratte_Tsuyoku_Naru_[02]_[HEVC].mkv",
+   "parent": "Mamonogurai no Boukensha - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "mamonogurai no boukensha ore dake mamono wo kuratte tsuyoku naru",
+   "season": null,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Mamonogurai_no_Boukensha_Ore_dake_Mamono_wo_Kuratte_Tsuyoku_Naru_[12]_[HEVC].mkv",
+   "parent": "Mamonogurai no Boukensha - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "mamonogurai no boukensha ore dake mamono wo kuratte tsuyoku naru",
+   "season": null,
+   "episode": 12,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Nozomanu_Fushi_no_Boukensha_[01]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Nozomanu Fushi no Boukensha - AniLibria.TV [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "nozomanu fushi no boukensha",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Nozomanu_Fushi_no_Boukensha_[02]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Nozomanu Fushi no Boukensha - AniLibria.TV [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "nozomanu fushi no boukensha",
+   "season": null,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Nozomanu_Fushi_no_Boukensha_[12]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Nozomanu Fushi no Boukensha - AniLibria.TV [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "nozomanu fushi no boukensha",
+   "season": null,
+   "episode": 12,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Record_of_Ragnarok_2_[01]_[AniLibria_TV]_[WEBRip_1080p].mkv",
+   "parent": "Record of Ragnarok 2 - AniLibria.TV [WEBRip 1080p]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "record of ragnarok 2",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "record of ragnarok",
+    "season": 2
+   },
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Record_of_Ragnarok_2_[02]_[AniLibria_TV]_[WEBRip_1080p].mkv",
+   "parent": "Record of Ragnarok 2 - AniLibria.TV [WEBRip 1080p]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "record of ragnarok 2",
+   "season": null,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "record of ragnarok",
+    "season": 2
+   },
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Record_of_Ragnarok_2_[06]_[AniLibria_TV]_[WEBRip_1080p].mkv",
+   "parent": "Record of Ragnarok 2 - AniLibria.TV [WEBRip 1080p]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "record of ragnarok 2",
+   "season": null,
+   "episode": 6,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "record of ragnarok",
+    "season": 2
+   },
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Record_of_Ragnarok_[01]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Record of Ragnarok - AniLibria.TV [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "record of ragnarok",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Record_of_Ragnarok_[02]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Record of Ragnarok - AniLibria.TV [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "record of ragnarok",
+   "season": null,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Record_of_Ragnarok_[11]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Record of Ragnarok - AniLibria.TV [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "record of ragnarok",
+   "season": null,
+   "episode": 11,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Record_of_Ragnarok_[12]_[AniLibria_TV]_[WEBRip_1080p_HEVC]_[END].mkv",
+   "parent": "Record of Ragnarok - AniLibria.TV [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "record of ragnarok",
+   "season": null,
+   "episode": 12,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Shuumatsu_no_Walkure_III_[01]_[HEVC].mkv",
+   "parent": "Shuumatsu no Walkure III - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "shuumatsu no walkure iii",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "shuumatsu no walkure",
+    "season": 3
+   },
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Shuumatsu_no_Walkure_III_[02]_[HEVC].mkv",
+   "parent": "Shuumatsu no Walkure III - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "shuumatsu no walkure iii",
+   "season": null,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "shuumatsu no walkure",
+    "season": 3
+   },
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Shuumatsu_no_Walkure_III_[12]_[HEVC].mkv",
+   "parent": "Shuumatsu no Walkure III - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "shuumatsu no walkure iii",
+   "season": null,
+   "episode": 12,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "shuumatsu no walkure",
+    "season": 3
+   },
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Star_Wars_Visions_Presents_-_The_Ninth_Jedi_[01]_[HEVC].mkv",
+   "parent": "Star Wars Visions Presents - The Ninth Jedi - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "star wars visions presents the ninth jedi",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Star_Wars_Visions_Presents_-_The_Ninth_Jedi_[02]_[HEVC].mkv",
+   "parent": "Star Wars Visions Presents - The Ninth Jedi - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "star wars visions presents the ninth jedi",
+   "season": null,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Star_Wars_Visions_Presents_-_The_Ninth_Jedi_[08]_[HEVC].mkv",
+   "parent": "Star Wars Visions Presents - The Ninth Jedi - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "star wars visions presents the ninth jedi",
+   "season": null,
+   "episode": 8,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Tsue_to_Tsurugi_no_Wistoria_Season_2_[00]_[HEVC].mkv",
+   "parent": "Tsue to Tsurugi no Wistoria Season 2 - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "tsue to tsurugi no wistoria",
+   "season": 2,
+   "episode": 0,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Tsue_to_Tsurugi_no_Wistoria_Season_2_[01]_[HEVC].mkv",
+   "parent": "Tsue to Tsurugi no Wistoria Season 2 - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "tsue to tsurugi no wistoria",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Tsue_to_Tsurugi_no_Wistoria_Season_2_[02]_[HEVC].mkv",
+   "parent": "Tsue to Tsurugi no Wistoria Season 2 - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "tsue to tsurugi no wistoria",
+   "season": 2,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Tsue_to_Tsurugi_no_Wistoria_Season_2_[12]_[HEVC].mkv",
+   "parent": "Tsue to Tsurugi no Wistoria Season 2 - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "tsue to tsurugi no wistoria",
+   "season": 2,
+   "episode": 12,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLiberty",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_[01]_[AniLibria.TV]_[HDTVRip_1080p_HEVC].mkv",
+   "parent": "Kimetsu no Yaiba - AniLibria.TV [HDTVRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_[02]_[AniLibria.TV]_[HDTVRip_1080p_HEVC].mkv",
+   "parent": "Kimetsu no Yaiba - AniLibria.TV [HDTVRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba",
+   "season": null,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_[26]_[AniLibria.TV]_[HDTVRip_1080p_HEVC].mkv",
+   "parent": "Kimetsu no Yaiba - AniLibria.TV [HDTVRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba",
+   "season": null,
+   "episode": 26,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_Mugen_Ressha-hen_(TV)_[01]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Kimetsu no Yaiba Mugen Ressha-hen (TV) - AniLibria.TV [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba mugen ressha hen tv",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_Mugen_Ressha-hen_(TV)_[02]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Kimetsu no Yaiba Mugen Ressha-hen (TV) - AniLibria.TV [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba mugen ressha hen tv",
+   "season": null,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_Mugen_Ressha-hen_(TV)_[07]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Kimetsu no Yaiba Mugen Ressha-hen (TV) - AniLibria.TV [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba mugen ressha hen tv",
+   "season": null,
+   "episode": 7,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_-_Yuukaku-hen_[01]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Kimetsu no Yaiba - Yuukaku-hen - AniLibria.TV [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba yuukaku hen",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_-_Yuukaku-hen_[02]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Kimetsu no Yaiba - Yuukaku-hen - AniLibria.TV [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba yuukaku hen",
+   "season": null,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_-_Yuukaku-hen_[10]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Kimetsu no Yaiba - Yuukaku-hen - AniLibria.TV [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba yuukaku hen",
+   "season": null,
+   "episode": 10,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_-_Yuukaku-hen_[11_END]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Kimetsu no Yaiba - Yuukaku-hen - AniLibria.TV [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba yuukaku hen",
+   "season": null,
+   "episode": 11,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_-_Hashira_Geiko-hen_[01]_[AniLibria]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Kimetsu no Yaiba - Hashira Geiko-hen - AniLibria [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba hashira geiko hen",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_-_Hashira_Geiko-hen_[02]_[AniLibria]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Kimetsu no Yaiba - Hashira Geiko-hen - AniLibria [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba hashira geiko hen",
+   "season": null,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_-_Hashira_Geiko-hen_[08]_[AniLibria]_[WEBRip_1080p_HEVC].mkv",
+   "parent": "Kimetsu no Yaiba - Hashira Geiko-hen - AniLibria [WEBRip 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba hashira geiko hen",
+   "season": null,
+   "episode": 8,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Cyberpunk.Edgerunners.S01E01.1080p.rus.LostFilm.TV.mkv",
+   "parent": "Cyberpunk. Edgerunners 1 - LostFilm.TV [1080p]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "cyberpunk edgerunners",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "LostFilm",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Cyberpunk.Edgerunners.S01E02.1080p.rus.LostFilm.TV.mkv",
+   "parent": "Cyberpunk. Edgerunners 1 - LostFilm.TV [1080p]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "cyberpunk edgerunners",
+   "season": 1,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "LostFilm",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Cyberpunk.Edgerunners.S01E10.1080p.rus.LostFilm.TV.mkv",
+   "parent": "Cyberpunk. Edgerunners 1 - LostFilm.TV [1080p]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "cyberpunk edgerunners",
+   "season": 1,
+   "episode": 10,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "LostFilm",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The Lord of the Rings The War of the Rohirrim_[AniLibria]_[WEBRip_1080p_HEVC].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the lord of the rings the war of the rohirrim",
+   "year": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "...And.Justice.for.All.1979.1080p.BluRay.x264-AMIABLE.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "and justice for all",
+   "year": "1979",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "AMIABLE",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Ant-Man.and.the.Wasp.2018.1080p.WEB-DL.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "ant man and the wasp",
+   "year": "2018",
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Barbie.2023.1080p.Blu-ray.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "barbie",
+   "year": "2023",
+   "resolution": "1080p",
+   "quality": "Blu-ray",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Batman.Begins.2005.2160p.UHD.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "batman begins",
+   "year": "2005",
+   "resolution": "2160p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Blade.Runner.1982.The.Final.Cut.1080p.BluRay.x264-SPARKS.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "blade runner",
+   "year": "1982",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "SPARKS",
+   "edition": "Final Cut",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Blade.Runner.2049.[2017].UHD.BluRay.2160p.x265-TERMiNAL.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "blade runner 2049",
+   "year": "2017",
+   "resolution": "2160p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "TERMiNAL",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Dune.2021.2160p.WEB-DL.x265-GalaxyRG[TGx].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "dune",
+   "year": "2021",
+   "resolution": "2160p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": "GalaxyRG",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Heat.1995.1080p.BluRay.DTS-ES.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "heat",
+   "year": "1995",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception.2010.1080p.BluRay.x264-YTS.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "YTS",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception.2010.1080p.BluRay.x264-SPARKS.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "SPARKS",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Internal.Affairs.1990.1080p.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "internal affairs",
+   "year": "1990",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Interstellar.2014.1080p.BluRay.DTS.x264-D-Z0N3.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "interstellar",
+   "year": "2014",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Monsters.Inc.2001.1080p.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "monsters inc",
+   "year": "2001",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Oppenheimer.2023.1080p.BluRay.DTS-HD.MA.5.1.x264-FGT.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "oppenheimer",
+   "year": "2023",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "FGT",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "S.W.A.T.2003.720p.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "s w a t",
+   "year": "2003",
+   "resolution": "720p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Spider-Man.No.Way.Home.2021.2160p.WEB-DL.DDP5.1.Atmos.DV.HDR.H.265-FLUX.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "spider man no way home",
+   "year": "2021",
+   "resolution": "2160p",
+   "quality": "WEB-DL",
+   "hdr": "DV",
+   "releaseGroup": "FLUX",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Star.Wars.1977.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "star wars",
+   "year": "1977",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Avengers.2012.1080p.WEB-DL.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the avengers",
+   "year": "2012",
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Matrix.1999.1080p.BluRay.x264-YTS.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the matrix",
+   "year": "1999",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "YTS",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "X-Men.2000.1080p.BluRay.x264-SiNNERS.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "x men",
+   "year": "2000",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "SiNNERS",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "El Camino A Breaking Bad Movie.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "el camino a breaking bad movie",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Wonder.Woman.1984.2020.1080p.WEB-DL.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "wonder woman 1984",
+   "year": "2020",
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Thing.2011.1080p.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the thing",
+   "year": "2011",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Dracula.1974.720p.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "dracula",
+   "year": "1974",
+   "resolution": "720p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking.Bad.S01E01.720p.BluRay.mkv",
+   "parent": "Breaking Bad S01",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking.Bad.S01E02.720p.BluRay.mkv",
+   "parent": "Breaking Bad S01",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 1,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking.Bad.S01E07.720p.BluRay.mkv",
+   "parent": "Breaking Bad S01",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 1,
+   "episode": 7,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Boys.S03E01.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb.mkv",
+   "parent": "The Boys S03",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "the boys",
+   "season": 3,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": "NTb",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Boys.S03E02.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb.mkv",
+   "parent": "The Boys S03",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "the boys",
+   "season": 3,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": "NTb",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Boys.S03E08.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb.mkv",
+   "parent": "The Boys S03",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "the boys",
+   "season": 3,
+   "episode": 8,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": "NTb",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Doctor.Who.2005.S01E01.1080p.BluRay.x264-SHORTBREHD.mkv",
+   "parent": "Doctor Who 2005 S01",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "doctor who",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2005",
+   "bareShowYear": true,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "SHORTBREHD",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Doctor.Who.2005.S01E05.1080p.BluRay.x264-SHORTBREHD.mkv",
+   "parent": "Doctor Who 2005 S01",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "doctor who",
+   "season": 1,
+   "episode": 5,
+   "lastEpisode": null,
+   "year": "2005",
+   "bareShowYear": true,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "SHORTBREHD",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Dark.S01E01.1080p.NF.WEB-DL.mkv",
+   "parent": "Dark S01",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "dark",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Dark.S01E05.1080p.NF.WEB-DL.mkv",
+   "parent": "Dark S01",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "dark",
+   "season": 1,
+   "episode": 5,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Space.1999.S01E01.Breakaway.mkv",
+   "parent": "Space 1999",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "space",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "1999",
+   "bareShowYear": true,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Space.1999.S01E02.Matter.of.Life.and.Death.mkv",
+   "parent": "Space 1999",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "space",
+   "season": 1,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": "1999",
+   "bareShowYear": true,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Durarara!!x2 Ten - 01.mkv",
+   "parent": "Durarara",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "durarara!!x2 ten",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Durarara!!x2 Ten - 02.mkv",
+   "parent": "Durarara",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "durarara!!x2 ten",
+   "season": null,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Durarara!!x2 Ten - 03.mkv",
+   "parent": "Durarara",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "durarara!!x2 ten",
+   "season": null,
+   "episode": 3,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "One.Piece.S01E1071.1080p.mkv",
+   "parent": "One Piece",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "one piece",
+   "season": 1,
+   "episode": 1071,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "What.If.2021.S01E01-E09.1080p.WEB-DL.mkv",
+   "parent": "What If",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "what if",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": 9,
+   "year": "2021",
+   "bareShowYear": true,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Blade Runner (1982) [tmdbid-78] - [Final Cut] [SPARKS].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "blade runner",
+   "year": "1982",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "SPARKS",
+   "edition": "Final Cut",
+   "mediaId": {
+    "database": "TMDB",
+    "id": "78",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Inception (2010) {imdb-tt1375666} - [2160p] [DV].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "2160p",
+   "quality": null,
+   "hdr": "DV",
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "IMDB",
+    "id": "tt1375666",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Inception (2010) [tmdbid-27205] - [1080p] [BluRay] [YTS.MX].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "YTS.MX",
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "27205",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Movie (2010) {imdb-tt0000001} [tmdbid-27205].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "27205",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Blade Runner 2049 (2017) [tmdbid-335984] - [2160p] [BluRay] [HDR10].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "blade runner 2049",
+   "year": "2017",
+   "resolution": "2160p",
+   "quality": "BluRay",
+   "hdr": "HDR10",
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "335984",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "tmdb-1721501 (2026) - [1080p] [WEB-DL].mkv",
+   "parent": "tmdb-1721501 (2026)",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "tmdb 1721501",
+   "year": "2026",
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "1721501",
+    "fromTitle": true
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking Bad (2008) - S01E01-E02 - Pilot & Cat's in the Bag - [720p].mkv",
+   "parent": "Season 01",
+   "grandparent": "Breaking Bad (2008) [tmdbid-1396]"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": 2,
+   "year": "2008",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "1396",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking.Bad.S01E03E04.720p.BluRay.mkv",
+   "parent": "Breaking Bad Extras",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 1,
+   "episode": 3,
+   "lastEpisode": 4,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Doctor.Who.S04E12E13E14.1080p.mkv",
+   "parent": "Doctor Who Finale",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "doctor who",
+   "season": 4,
+   "episode": 12,
+   "lastEpisode": 14,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate (2015) - S01E13 - The Banquet Begins - [720p] [HDTV] [AniLibria.TV].mkv",
+   "parent": "Season 01",
+   "grandparent": "Gate (2015) [tmdbid-64196]"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": 1,
+   "episode": 13,
+   "lastEpisode": null,
+   "year": "2015",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": "HDTV",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "64196",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "One Piece (1999) - S01E1072 - [1080p].mkv",
+   "parent": "Season 01",
+   "grandparent": "One Piece (1999) {imdb-tt0388629}"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "one piece",
+   "season": 1,
+   "episode": 1072,
+   "lastEpisode": null,
+   "year": "1999",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "IMDB",
+    "id": "tt0388629",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "2001.A.Space.Odyssey.1968.720p.BRRip.x264.mp4",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "2001 a space odyssey",
+   "year": "1968",
+   "resolution": "720p",
+   "quality": "BRRip",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Avengers.Endgame.BDRip.1080p.pk.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "avengers endgame",
+   "year": null,
+   "resolution": "1080p",
+   "quality": "BDRip",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Deadpool.2.2018.1080p.BluRay.3xRus.Ukr.Eng.NTb.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "deadpool 2",
+   "year": "2018",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Ghostbusters. Frozen Empire (2024).1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "ghostbusters frozen empire",
+   "year": "2024",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Ghostbusters_Afterlife_2021_BDRip_1080p_by_Dalemake.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "ghostbusters afterlife",
+   "year": "2021",
+   "resolution": "1080p",
+   "quality": "BDRip",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "King Arthur (2004) - [1080p] [Extended] [Director's Cut].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "king arthur",
+   "year": "2004",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "Extended",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Mission Impossible - Dead Reckoning Part One (2023).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "mission impossible dead reckoning part one",
+   "year": "2023",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Naked.Gun.1988.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the naked gun",
+   "year": "1988",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Superman.1080p.rus.LostFilm.TV.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "superman",
+   "year": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "LostFilm",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The Lord of the Rings. The War of the Rohirrim (2024) WEB-DL.2160p.SDR.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the lord of the rings the war of the rohirrim",
+   "year": "2024",
+   "resolution": "2160p",
+   "quality": "WEB-DL",
+   "hdr": "SDR",
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Who.Am.I.1998.Extended.WEB-DL.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "who am i",
+   "year": "1998",
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "Extended",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "X-MEN.Dark.Phoenix.2019.BDRip.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "x men dark phoenix",
+   "year": "2019",
+   "resolution": "1080p",
+   "quality": "BDRip",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Trener_Karter_2005_BDRip_by_Dalemake.avi",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "trener karter",
+   "year": "2005",
+   "resolution": null,
+   "quality": "BDRip",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Ryzhaya.Sonya.2025.WEB-DLRip.AVC.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "ryzhaya sonya",
+   "year": "2025",
+   "resolution": null,
+   "quality": "WEB-DLRip",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Ritual.2025.2160p.UHD.AMZN.WEB-DL.SDR.HEVC-□'$'\\235''е□'$'\\207''ипо□'$'\\200''□'$'\\203''к.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the ritual",
+   "year": "2025",
+   "resolution": "2160p",
+   "quality": "WEB-DL",
+   "hdr": "SDR",
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Dune.Part.Two.2024.2160p.UHD.BluRay.HDR10.x265-GROUP.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "dune part two",
+   "year": "2024",
+   "resolution": "2160p",
+   "quality": "BluRay",
+   "hdr": "HDR10",
+   "releaseGroup": "GROUP",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Avatar.The.Way.of.Water.2022.2160p.HDR10+.WEB-DL.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "avatar the way of water",
+   "year": "2022",
+   "resolution": "2160p",
+   "quality": "WEB-DL",
+   "hdr": "HDR10+",
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Interstellar.2014.2160p.UHD.BluRay.DV.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "interstellar",
+   "year": "2014",
+   "resolution": "2160p",
+   "quality": "BluRay",
+   "hdr": "DV",
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Blade.Runner.1982.Directors.Cut.1080p.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "blade runner",
+   "year": "1982",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "Directors Cut",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Blade.Runner.1982.Director's.Cut.1080p.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "blade runner",
+   "year": "1982",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "Directors Cut",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Blade.Runner.1982.Director’s.Cut.1080p.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "blade runner",
+   "year": "1982",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "Directors Cut",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Blade Runner (1982) - [1080p] [director’s cut].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "blade runner",
+   "year": "1982",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "Directors Cut",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Dark.Knight.2008.IMAX.1080p.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the dark knight",
+   "year": "2008",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "IMAX",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Aliens.1986.Remastered.1080p.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "aliens",
+   "year": "1986",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "Remastered",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception (2010) [tmdbid-27205] - [1080p] [BluRay].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "27205",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Inception (2010) [tmdbid-27205].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "27205",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Fate-stay night Heaven's Feel I. presage flower (2017) [tmdbid-390634] - [1080p] [BluRay].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "fate stay night heaven's feel i presage flower",
+   "year": "2017",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "390634",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Inception (2010) - [1080p] [BluRay].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Blade Runner (1982) - [Final Cut].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "blade runner",
+   "year": "1982",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "Final Cut",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception (2010) {tmdb-27205}.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "27205",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Inception (2010) [imdbid=tt1375666].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "IMDB",
+    "id": "tt1375666",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Blade.Runner.2049.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "blade runner 2049",
+   "year": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "1917.1080p.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "1917",
+   "year": null,
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "1917.2019.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "1917",
+   "year": "2019",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "2001.A.Space.Odyssey.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "2001 a space odyssey",
+   "year": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "2046.2004.720p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "2046",
+   "year": "2004",
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Wonder.Woman.1984.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "wonder woman",
+   "year": "1984",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Alien - 1979.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "alien",
+   "year": "1979",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Rocky - 2 (1979).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "rocky 2",
+   "year": "1979",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Some.Movie.2019.1920x1080.x264.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "some movie",
+   "year": "2019",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[REC] (2007).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "rec",
+   "year": "2007",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "(500) Days of Summer (2009).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "500 days of summer",
+   "year": "2009",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception (2010) (1).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Star Wars - 4 - A New Hope (1977).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "star wars 4 a new hope",
+   "year": "1977",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Blade Runner (1982) {edition-Final Cut}.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "blade runner",
+   "year": "1982",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "Final Cut",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Blade Runner {edition-Final Cut}.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "blade runner",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "Final Cut",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Avatar (2009) Extended Collector's Edition.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "avatar",
+   "year": "2009",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "Extended",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "(2019) Parasite 1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "parasite",
+   "year": "2019",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[Judas] Suzume (2022) [BD 1080p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "suzume",
+   "year": "2022",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "Judas",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The_Witcher_Sirens_of_the_Deep_[AniLibria]_[WEB-DLRip_1080p_HEVC].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the witcher sirens of the deep",
+   "year": null,
+   "resolution": "1080p",
+   "quality": "WEB-DLRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Suzume [Judas] (2022).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "suzume",
+   "year": "2022",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Proper.Way.2019.PROPER.1080p.WEB-DL.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the proper way",
+   "year": "2019",
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Matrix.1999.1080p.BluRay.x264-2020.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the matrix",
+   "year": "1999",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception.2010.1080p.BluRay.x264-YTS.MX.mp4",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "YTS.MX",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception.2010.1080p.BluRay.x264.AAC5.1-[YTS.MX].mp4",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "YTS.MX",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Oppenheimer.2023.1080p.WEBRip.x265-GalaxyRG[TGx].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "oppenheimer",
+   "year": "2023",
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "GalaxyRG",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The Matrix (1999) [Bluray-1080p][x264]-SPARKS.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the matrix",
+   "year": "1999",
+   "resolution": "1080p",
+   "quality": "Bluray",
+   "hdr": null,
+   "releaseGroup": "SPARKS",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception.2010.1080p.BluRay.x264-SPARKS-Obfuscated.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "SPARKS",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Dune.2021.1080p.WEB-DL-EVO.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "dune",
+   "year": "2021",
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": "EVO",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception.2010.1080p.BluRay.DTS.x264-D-Z0N3.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception.2010.1080p.BluRay.x264-Fight-BB.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[1080p HEVC] Inception (2010).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception.2010.1080p.BluRay-H265.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception.2010.1080p.BluRay.x265-10bit.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception.2010.1080p.BDRip-ITA.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BDRip",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Ant-Man.and.the.Wasp.2018.1080p.Blu-ray.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "ant man and the wasp",
+   "year": "2018",
+   "resolution": "1080p",
+   "quality": "Blu-ray",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Heat.1995.1080p.HDTV-Rip.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "heat",
+   "year": "1995",
+   "resolution": "1080p",
+   "quality": "HDTV",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception.2010.BluRay-1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception.2010.1080p.BluRay.x264-MULTI.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Spider-Man.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "spider man",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Spider-Man (2002).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "spider man",
+   "year": "2002",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Atmos (2021) 2160p Atmos.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "atmos",
+   "year": "2021",
+   "resolution": "2160p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking.Bad.S01E01.Pilot.1080p.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Game.of.Thrones.S08E06.720p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "game of thrones",
+   "season": 8,
+   "episode": 6,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Boys.S03E01.LostFilm.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "the boys",
+   "season": 3,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "LostFilm",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Tsue_to_Tsurugi_no_Wistoria_Season_2_[01]_[HEVC].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "tsue to tsurugi no wistoria",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Some.Anime.Season.1.[12].1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "some anime",
+   "season": 1,
+   "episode": 12,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Some.Anime.S2.[05].1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "some anime",
+   "season": 2,
+   "episode": 5,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Dungeon.Meshi.[13].[1080p].mkv",
+   "parent": "Season 2",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "dungeon meshi",
+   "season": 2,
+   "episode": 13,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[01].mkv",
+   "parent": "S03",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "",
+   "season": 3,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate_[01]_[720p].mkv",
+   "parent": "Gate S2 - AniLibria.TV [HDTV-Rip 720p]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate_[01]_[720p].mkv",
+   "parent": "Gate - Season 2",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate_[01]_[720p].mkv",
+   "parent": "Gate.S02.720p",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate_[01]_[720p].mkv",
+   "parent": "Gate_S2_[720p]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate_[01]_[720p].mkv",
+   "parent": "Season02",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Shingeki_no_Kyojin_[01]_[720p].mkv",
+   "parent": "進撃の巨人S2",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "shingeki no kyojin",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Dungeon.Meshi.[13].[1080p].mkv",
+   "parent": "Dungeon Meshi (Episodes 13-24)",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "dungeon meshi",
+   "season": null,
+   "episode": 13,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Dungeon.Meshi.[01].[1080p].mkv",
+   "parent": "Dungeon Meshi (Eps 1-8)",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "dungeon meshi",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Dungeon.Meshi.[01].[1080p].mkv",
+   "parent": "Dungeon Meshi Seasons 1-2",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "dungeon meshi",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[SubsPlease] Dungeon Meshi - 13 (1080p) [ABCD1234].mkv",
+   "parent": "Dungeon Meshi (Episodes 13-24)",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "dungeon meshi",
+   "season": null,
+   "episode": 13,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "SubsPlease",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Dungeon.Meshi.[13].[720p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "dungeon meshi",
+   "season": null,
+   "episode": 13,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Naruto.Shippuden.[420].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "naruto shippuden",
+   "season": null,
+   "episode": 420,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate_[01]_[AniLibria_Tv]_[HDTV-Rip_720p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": "HDTV",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Dungeon_Meshi_[13]_[1080p].mkv",
+   "parent": "Season 2",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "dungeon meshi",
+   "season": 2,
+   "episode": 13,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Tsue_to_Tsurugi_no_Wistoria_Season_2_[01]_[1080p]_[HEVC].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "tsue to tsurugi no wistoria",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_[25]_[AniLibria.TV]_[HDTVRip_1080p_HEVC].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba",
+   "season": null,
+   "episode": 25,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_[26_END]_[AniLibria.TV]_[HDTVRip_1080p_HEVC].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba",
+   "season": null,
+   "episode": 26,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_-_Yuukaku-hen_[10]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba yuukaku hen",
+   "season": null,
+   "episode": 10,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kimetsu_no_Yaiba_-_Yuukaku-hen_[11_END]_[AniLibria_TV]_[WEBRip_1080p_HEVC].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kimetsu no yaiba yuukaku hen",
+   "season": null,
+   "episode": 11,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate_S2_[24_end]_[AniLibria_TV]_[HDTV-Rip_720p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": 2,
+   "episode": 24,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": "HDTV",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The_Boys_S03E01_2022_720p_WEB-DL_LostFilm.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "the boys",
+   "season": 3,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2022",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": "LostFilm",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "1923.S01E01.1080p.WEB.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "1923",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "1923.S01E01.2022.1080p.WEB.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "1923",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2022",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Blade.Runner.2099.S01E01.2049.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "blade runner 2099",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Space.1999.S01E01.Breakaway.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "space",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "1999",
+   "bareShowYear": true,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[Group] 1923 - 01 [1080p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "1923",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "Group",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Devil_May_Cry_2_[01]_[HEVC].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "devil may cry 2",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "devil may cry",
+    "season": 2
+   },
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Record_of_Ragnarok_2_[15]_[AniLibria_TV]_[WEBRip_1080p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "record of ragnarok 2",
+   "season": null,
+   "episode": 15,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "record of ragnarok",
+    "season": 2
+   },
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Shuumatsu_no_Walkure_III_[13]_[HEVC].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "shuumatsu no walkure iii",
+   "season": null,
+   "episode": 13,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "shuumatsu no walkure",
+    "season": 3
+   },
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[SubsPlease] Mob Psycho 100 III - 01 (1080p) [ABCD1234].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "mob psycho 100 iii",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "mob psycho 100",
+    "season": 3
+   },
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "SubsPlease",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[SubsPlease] Mob Psycho 100 S2 - 01 (1080p).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "mob psycho 100",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "SubsPlease",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "86_[01]_[1080p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "86",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[Group] Steins Gate 0 - 01 [1080p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "steins gate 0",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "Group",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate (2015) - S01E13 - The Banquet Begins - [720p] [HDTV].mkv",
+   "parent": "Season 01",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": 1,
+   "episode": 13,
+   "lastEpisode": null,
+   "year": "2015",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": "HDTV",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking Bad (2008) - S05E16 - Felina.mkv",
+   "parent": "Season 05",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 5,
+   "episode": 16,
+   "lastEpisode": null,
+   "year": "2008",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Stranger Things (2016) - S03E08 - Chapter Eight The Battle of Starcourt - [2160p] [WEB-DL] [HDR10].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "stranger things",
+   "season": 3,
+   "episode": 8,
+   "lastEpisode": null,
+   "year": "2016",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "2160p",
+   "quality": "WEB-DL",
+   "hdr": "HDR10",
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Some Show (2020) - S01E02 - The Extended DVD Cut of 1999 - [1080p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "some show",
+   "season": 1,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": "2020",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Some Show (2020) - S01E03 - Part One - The Start - [1080p] [WEB-DL].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "some show",
+   "season": 1,
+   "episode": 3,
+   "lastEpisode": null,
+   "year": "2020",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Fate-Zero (2011) - S01E01 - Part 1-2 - [1080p] [BluRay].mkv",
+   "parent": "Season 01",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "fate zero",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2011",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Re ZERO -Starting Life in Another World- (2016) - S01E01 - The End of the Beginning and the Beginning of the End.mkv",
+   "parent": "Season 01",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "re zero starting life in another world",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2016",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking Bad (2008) - S01E01-E02 - Pilot & Cat's in the Bag - [720p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": 2,
+   "year": "2008",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The Show (2010) - S01E01 - Pilot WEBDL-1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "the show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2010",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBDL",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The Show (2010) - S01E01 - Pilot [Bluray-2160p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "the show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2010",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "2160p",
+   "quality": "Bluray",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Some Show (2020) - S02E05 - The Final Cut.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "some show",
+   "season": 2,
+   "episode": 5,
+   "lastEpisode": null,
+   "year": "2020",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Doctor.Who.2005.S01E01.Rose.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "doctor who",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2005",
+   "bareShowYear": true,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Flash.2014.S01E01.720p.HDTV.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "the flash",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2014",
+   "bareShowYear": true,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": "HDTV",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S01E01[1080p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show S01E05v2 [1080p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 5,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "S01E01 - Pilot.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S01.E01.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show S01 E02 720p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "One.Piece.S01E1071.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "one piece",
+   "season": 1,
+   "episode": 1071,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "One Piece (1999) - S01E1071 - Luffy's Fury - [1080p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "one piece",
+   "season": 1,
+   "episode": 1071,
+   "lastEpisode": null,
+   "year": "1999",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Friends.1x01[720p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "friends",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "One.Piece.S01E100.1080p.WEB-DL.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "one piece",
+   "season": 1,
+   "episode": 100,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Daily.Show.S2024E01.720p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "the daily show",
+   "season": 2024,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking.Bad.S01E01E02.720p.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": 2,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking.Bad.S01E01-E02.720p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": 2,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking.Bad.S01E01-02.720p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": 2,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Doctor.Who.S04E12E13E14.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "doctor who",
+   "season": 4,
+   "episode": 12,
+   "lastEpisode": 14,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking.Bad.S01E05-720p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 1,
+   "episode": 5,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking.Bad.S01E05-03.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 1,
+   "episode": 5,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Friends.1x01.The.One.Where.Monica.Gets.a.Roommate.720p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "friends",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Friends - 02x24 - The One with Barry and Mindy's Wedding.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "friends",
+   "season": 2,
+   "episode": 24,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Friends.10x17-18.The.Last.One.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "friends",
+   "season": 10,
+   "episode": 17,
+   "lastEpisode": 18,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Friends.10x17-10x18.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "friends",
+   "season": 10,
+   "episode": 17,
+   "lastEpisode": 18,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[SubsPlease] Sousou no Frieren - 01 (1080p) [ABCD1234].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "sousou no frieren",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "SubsPlease",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[Erai-raws] Kaiju No. 8 - 12 [1080p][Multiple Subtitle].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "kaiju no 8",
+   "season": null,
+   "episode": 12,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "kaiju no",
+    "season": 8
+   },
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "Erai-raws",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Sousou no Frieren - 05v2.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "sousou no frieren",
+   "season": null,
+   "episode": 5,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[SubsPlease] One Piece - 1071 (1080p) [8D4B2C9A].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "one piece",
+   "season": null,
+   "episode": 1071,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "SubsPlease",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[SubsPlease] Dungeon Meshi - 13 (1080p) [ABCD1234].mkv",
+   "parent": "Season 2",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "dungeon meshi",
+   "season": 2,
+   "episode": 13,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "SubsPlease",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[SubsPlease] Mushoku Tensei S2 - 01 (1080p) [ABCD1234].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "mushoku tensei",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "SubsPlease",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[Group] Spy x Family Season 2 - 03 [720p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "spy x family",
+   "season": 2,
+   "episode": 3,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "Group",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[Group] Vinland Saga 2nd Season - 07 [1080p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "vinland saga",
+   "season": 2,
+   "episode": 7,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "Group",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[SubsPlease] Ranma 1-2 (2024) - 03 (1080p) [ABCD1234].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "ranma 1 2",
+   "season": null,
+   "episode": 3,
+   "lastEpisode": null,
+   "year": "2024",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "SubsPlease",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[Judas]_Mob_Psycho_100_-_04_[1080p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "mob psycho 100",
+   "season": null,
+   "episode": 4,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "Judas",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Mob Psycho 100 - 04 - Idiots Only Event.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "mob psycho 100",
+   "season": null,
+   "episode": 4,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[AniLibria] Gate [05] [720p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": null,
+   "episode": 5,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Boys.S03E01.Payback.1080p.AMZN.WEB-DL.DDP5.1.H.264-NTb.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "the boys",
+   "season": 3,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": "NTb",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Obi-Wan.Kenobi.S01E01.2160p.WEB-DL.x265-NTb.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "obi wan kenobi",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "2160p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": "NTb",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The Boys (2019) - S03E01 - Payback [WEBDL-1080p][EAC3 5.1][h264]-NTb.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "the boys",
+   "season": 3,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2019",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEBDL",
+   "hdr": null,
+   "releaseGroup": "NTb",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Some.Show.S01E01.1080p.WEB.h264-NTb-postbot.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "some show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "NTb",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Some Show (2020) - S01E02 - A Proper Send-Off.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "some show",
+   "season": 1,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": "2020",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Some Show (2020) - S01E03 - Internal Lock-Down.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "some show",
+   "season": 1,
+   "episode": 3,
+   "lastEpisode": null,
+   "year": "2020",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The.Boys.S03E01.1080p.WEB-DL.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "the boys",
+   "season": 3,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Some.Show.S01E01.Spider-Man.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "some show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate (2015) - S01E13 - The Banquet Begins - [720p] [HDTV] [AniLibria.TV].mkv",
+   "parent": "Season 01",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": 1,
+   "episode": 13,
+   "lastEpisode": null,
+   "year": "2015",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": "HDTV",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Some Show (2020) - S01E03 - Part One - The Start - [1080p] [WEB-DL] [NTb].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "some show",
+   "season": 1,
+   "episode": 3,
+   "lastEpisode": null,
+   "year": "2020",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": "NTb",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[ www.Torrenting.com ] - Show.S01E01.1080p.WEB.h264-GROUP.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "GROUP",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Some Show (2020) - S01E02 - X-Men Return - [1080p] [WEB-DL].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "some show",
+   "season": 1,
+   "episode": 2,
+   "lastEpisode": null,
+   "year": "2020",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate_[01]_[HEVC].mkv",
+   "parent": "Gate - AniLibria.TV [HDTV-Rip 720p]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Shingeki_no_Kyojin_[01]_[HEVC].mkv",
+   "parent": "Shingeki_no_Kyojin_[AniLibria_TV]_[WEBRip_1080p]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "shingeki no kyojin",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show_[01]_[HEVC].mkv",
+   "parent": "Show - SubsPlease [1080p]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show_[01]_[HEVC].mkv",
+   "parent": "[SubsPlease] Show",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S01E01.1080p.mkv",
+   "parent": "Show.S01.1080p.WEB-DL.x264-NTb",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[SubsPlease] Show - 01 (1080p).mkv",
+   "parent": "Show - AniLiberty [WEB-DL 1080p HEVC]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "SubsPlease",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[SubsPlease] Sousou no Frieren - 12.5 (1080p) [ABCD1234].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "sousou no frieren 12 5",
+   "year": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "SubsPlease",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate_[01]_[AniLibria_Tv]_[HDTV-Rip_720p].mkv",
+   "parent": "Gate - AniLibria.TV [HDTV-Rip 720p]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": "HDTV",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Gate_S2_[12]_[AniLibria_TV]_[HDTV-Rip_720p].mkv",
+   "parent": "Gate S2 - AniLibria.TV [HDTV-Rip 720p]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "gate",
+   "season": 2,
+   "episode": 12,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": "HDTV",
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Inception (2010) [tmdbid-27205] - [1080p] [BluRay].mkv",
+   "parent": "Inception (2010) [tmdbid-27205]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "inception",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "27205",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "The Matrix (1999) - [1080p].mkv",
+   "parent": "The Matrix (1999) {imdb-tt0133093}",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the matrix",
+   "year": "1999",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "IMDB",
+    "id": "tt0133093",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "hack (2002) - S01E01 - Role Play.mkv",
+   "parent": "Season 01",
+   "grandparent": "hack (2002) [tmdbid-8864]"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "hack",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2002",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "8864",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "hack (2002) - S01E01 - Role Play.mkv",
+   "parent": "Season 01",
+   "grandparent": "hack (2002) {imdb-tt0361140}"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "hack",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2002",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "IMDB",
+    "id": "tt0361140",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S01E01.1080p.mkv",
+   "parent": "Show (2020) [tmdbid-42]",
+   "grandparent": "downloads"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "42",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S01E01.1080p.mkv",
+   "parent": "Show.S01.1080p",
+   "grandparent": "Other Show (2020) [tmdbid-42]"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2010.1080p.mkv",
+   "parent": "Season 01",
+   "grandparent": "Show (2020) [tmdbid-42]"
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "El Camino A Breaking Bad Movie.mkv",
+   "parent": "Breaking Bad (2008) [tmdbid-1396]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "el camino a breaking bad movie",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking Bad - Behind the Scenes.mkv",
+   "parent": "Breaking Bad (2008) [tmdbid-1396]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "breaking bad behind the scenes",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Kill Bill - Part 2.mkv",
+   "parent": "Kill Bill (2003) [tmdbid-24]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "kill bill part 2",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking.Bad.S01E01.720p.mkv",
+   "parent": "Breaking Bad S01 720p [tmdbid-1396]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "$long That Keeps… (2019) - S01E01 - Pilot.mkv",
+   "parent": "Season 01",
+   "grandparent": "$long That Keeps On Going An Extremely… (2019) [tmdbid-7]"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "$long that keeps…",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2019",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "7",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Show (2020) [tmdbid-1] - S01E01.mkv",
+   "parent": "Season 01",
+   "grandparent": "Show (2020) [tmdbid-2]"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2020",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "1",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "The Matrix (1999) {tmdb-603}.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the matrix",
+   "year": "1999",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "603",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "The Matrix (1999) [tmdbid=603].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the matrix",
+   "year": "1999",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "603",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "The Matrix (1999) [imdbid-tt0133093].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the matrix",
+   "year": "1999",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "IMDB",
+    "id": "tt0133093",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "The Matrix (1999) [IMDBID-TT0133093].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the matrix",
+   "year": "1999",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "IMDB",
+    "id": "tt0133093",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Show (2020) [tvdbid-79099] - S01E01.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2020",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The Matrix (1999) [tmdbid-].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the matrix",
+   "year": "1999",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The Matrix (1999) {imdb-0133093}.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the matrix",
+   "year": "1999",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "imdb-tt0133093.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "imdb tt0133093",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "IMDB",
+    "id": "tt0133093",
+    "fromTitle": true
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "tmdb-123 (2020) - S01E01 - Pilot.mkv",
+   "parent": "Season 01",
+   "grandparent": "tmdb-123 (2020)"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "tmdb 123",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": "2020",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "123",
+    "fromTitle": true
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "tmdb-1721501 (2026) [tmdbid-1721501] - [1080p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "tmdb 1721501",
+   "year": "2026",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "1721501",
+    "fromTitle": true
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "tmdb-1721501 (2026) - [1080p].mkv",
+   "parent": "tmdb-1721501 (2026) {imdb-tt0000001}",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "tmdb 1721501",
+   "year": "2026",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "IMDB",
+    "id": "tt0000001",
+    "fromTitle": true
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "TMDB-123 (2020).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "tmdb 123",
+   "year": "2020",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "tmdb.123.2020.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "tmdb 123",
+   "year": "2020",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "tmdb-123 Origins (2020).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "tmdb 123 origins",
+   "year": "2020",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "The tmdb-123 (2020).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "the tmdb 123",
+   "year": "2020",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Breaking.Bad.S05E16.Felina.1080p.BluRay.x264-DEMAND.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "breaking bad",
+   "season": 5,
+   "episode": 16,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": "DEMAND",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Матрица1999.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "матрица1999",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Матрица.1999.1080p.BluRay.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "матрица",
+   "year": "1999",
+   "resolution": "1080p",
+   "quality": "BluRay",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Сериал.S01E01.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "сериал",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Сериал_1080p_WEBRip.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "сериал",
+   "year": null,
+   "resolution": "1080p",
+   "quality": "WEBRip",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[01].mkv",
+   "parent": "進撃の巨人S2",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "進撃の巨人 - 01 [1080p].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "進撃の巨人",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show　-　01.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "show　 　01",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show - 01.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "show   01",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie　(2010)　1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie 2010 720p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.٢٠١٠.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie ٢٠١٠",
+   "year": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show - ٠١.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "show ٠١",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie٢010.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie٢010",
+   "year": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Film 1999 ́720p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "film",
+   "year": "1999",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "́720p Film 1999.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "́720p film",
+   "year": "1999",
+   "resolution": "720p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S01E01.́HEVC.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Café.2010.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "café",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2010.1080p_x264.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2010.ſDR.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2010.DoVİ.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2010.1080p.WEBRıP.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "WEBRıP",
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2010.4K.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "4K",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S01E01.1080p.LostFİlm.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "LostFilm",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S01E01.1080p.AnıLibria.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "AniLibria",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show Seaſon 2 [01].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show ſ2 [01].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show ſ2",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show İİ [01].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show i̇i̇",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show ııı [01].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show ııı",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show [12 eɴd].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "show",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show [12 end].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": null,
+   "episode": 12,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S01E01.İnternal.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie (2010) [tmdbİd-27205].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "27205",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Movie (2010) {ımdb-tt0133093}.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "IMDB",
+    "id": "tt0133093",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Movie (2010) [imdbid-TT0133093].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "IMDB",
+    "id": "tt0133093",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Show - S01E01 - Pilot.mkv",
+   "parent": "Specİals",
+   "grandparent": "Show [tmdbid-42]"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "42",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Show - S01E01 - Pilot.mkv",
+   "parent": "ſeason 01",
+   "grandparent": "Show [tmdbid-42]"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "42",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2010.1080p.x264-SPARKS-Rakuvİ.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "SPARKS",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2010.1080p.x264-SPARKS-ſample.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "SPARKS",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[01].mkv",
+   "parent": "Show ıS2",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[01].mkv",
+   "parent": "Show ſ2",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[01].mkv",
+   "parent": "Show ſeason 2",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "",
+   "season": 2,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[01].mkv",
+   "parent": "Show S2ͅ",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[01].mkv",
+   "parent": "Show KS2",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie 2010 Director’s Cut 1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "Directors Cut",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie 2010 DİRECTORS CUT 1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "DİRECTORS CUT",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie 2010 ſpecial Edition 1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": "Special Edition",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2010.1080p.WEB-DL.x264-GRP.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": "WEB-DL",
+   "hdr": null,
+   "releaseGroup": "GRP",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2010.1080p.x264-ſPARKS.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "[www.Site.ıo] Movie 2010.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "ΟΔΥΣΣΕΑΣ.2010.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "οδυσσεας",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "İSTANBUL.2010.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "i̇stanbul",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "STRAßE.2010.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "straße",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "ǅungla.2010.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "ǆungla",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "𝔸𝕓𝕔.2010.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "𝔸𝕓𝕔 2010",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "😀 Movie 2010 1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "😀 movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show - 01 😀.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "𠀀.S01E01.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "𠀀",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie 𠀀 2010.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie 𠀀",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie 𝔸2010.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie 𝔸",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S01E01.𝔸1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "² 2010.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "² 2010",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Ⅳ 1999.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "ⅳ 1999",
+   "year": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show ½ 2 [01].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show ½ 2",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "show ½",
+    "season": 2
+   },
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show 1² 2 [01].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show 1² 2",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "show 1²",
+    "season": 2
+   },
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie ² (2010) [tmdbid-1].mkv",
+   "parent": "Movie ² (2010) [tmdbid-1]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie ²",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "1",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "\u001cMovie 2010.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie 2010.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show - 01 .mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show - 01 .mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2010.1080p.x264-YTS\r.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "YTS",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2010.1080p.x264-YTS\r\n.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "YTS",
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2010.1080p.x264-YTS\n\n.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Title - 6\r(2013).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "title",
+   "season": null,
+   "episode": 6,
+   "lastEpisode": null,
+   "year": "2013",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Title - 6\n(2013).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "title",
+   "season": null,
+   "episode": 6,
+   "lastEpisode": null,
+   "year": "2013",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Title - 6(2013).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "title 6",
+   "year": "2013",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show 2  [01].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show 2",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": {
+    "showTitle": "show",
+    "season": 2
+   },
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show\t-\t01.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show - 01\u000b.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": null,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2027.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2027",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.2032.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie 2032",
+   "year": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie (2099).mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie 2099",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie 2010",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": ".mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "2010.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "2010",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S2024E01.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 2024,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S01E01E02E03.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": 3,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.1x01x02.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": 2,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA.2010.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ }
+]
