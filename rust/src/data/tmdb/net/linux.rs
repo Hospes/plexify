@@ -1,10 +1,10 @@
 //! ureq with rustls on Linux. Kotlin's curl there uses OpenSSL with one CA file, the bundle Plexify picks, and no
-//! revocation check (curl's default); this transport trusts the same file and checks no revocation either. The proxy
-//! is the one curl would pick from the environment.
+//! revocation check (curl's default); this transport trusts the same file and checks no revocation either.
 //!
 //! curl's connect timeout covers the name lookup, the connection and the TLS handshake in one budget; ureq times the
 //! lookup apart, so each gets the connect timeout.
 
+use std::io::Read;
 use std::sync::{Arc, OnceLock};
 
 use rustls_pki_types::CertificateDer;
@@ -13,7 +13,7 @@ use ureq::config::Config;
 use ureq::tls::{Certificate, RootCerts, TlsConfig, TlsProvider};
 use ureq::{Agent, Proxy};
 
-use super::{ACCEPT, HOST, MAX_REDIRECTS, OTHER_HEADERS, USER_AGENT, ca_bundle, proxy_for};
+use super::{ACCEPT, OTHER_HEADERS, USER_AGENT, ca_bundle, proxy_for};
 use crate::data::tmdb::http::{HttpRequest, HttpResponse, Transport, TransportError};
 
 pub struct UreqTransport {
@@ -49,12 +49,6 @@ fn root_certs() -> Result<Vec<Certificate<'static>>, String> {
 }
 
 fn agent() -> Result<Agent, String> {
-    let proxy = match proxy_for(HOST, env) {
-        Some(proxy) => {
-            Some(Proxy::new(&proxy).map_err(|error| format!("bad proxy '{proxy}': {error}"))?)
-        }
-        None => None,
-    };
     #[allow(deprecated)] // ring has no post-quantum key exchange yet; TMDB doesn't need one
     let crypto = Arc::new(rustls::crypto::ring::default_provider());
     let tls = TlsConfig::builder()
@@ -64,13 +58,25 @@ fn agent() -> Result<Agent, String> {
         .build();
     let config = Config::builder()
         .http_status_as_error(false)
-        .proxy(proxy)
+        .proxy(None)
         .tls_config(tls)
-        .max_redirects(MAX_REDIRECTS)
+        // TmdbHttp follows redirects, as Ktor does.
+        .max_redirects(0)
+        .max_redirects_will_error(false)
         .user_agent(USER_AGENT)
         .accept(ACCEPT)
         .build();
     Ok(config.new_agent())
+}
+
+/// The proxy Kotlin's curl picks for [host]. Its URL may hold a password, so the error doesn't print it.
+fn proxy(host: &str) -> Result<Option<Proxy>, TransportError> {
+    proxy_for(host, env)
+        .map(|proxy| {
+            Proxy::new(&proxy)
+                .map_err(|_| TransportError::Failed("Couldn't resolve proxy name".to_string()))
+        })
+        .transpose()
 }
 
 impl Transport for UreqTransport {
@@ -83,6 +89,7 @@ impl Transport for UreqTransport {
         let mut call = agent
             .get(&request.url())
             .config()
+            .proxy(proxy(&request.target.host)?)
             .timeout_resolve(Some(request.connect_timeout))
             .timeout_connect(Some(request.connect_timeout))
             .timeout_global(Some(request.request_timeout))
@@ -94,27 +101,44 @@ impl Transport for UreqTransport {
             call = call.header("Authorization", format!("Bearer {token}"));
         }
         let mut response = call.call().map_err(no_answer)?;
-        let header = |name: &str| {
-            response
-                .headers()
-                .get(name)
-                .map(|value| String::from_utf8_lossy(value.as_bytes()).into_owned())
-        };
-        let (content_type, retry_after) = (header("Content-Type"), header("Retry-After"));
+        let headers = response
+            .headers()
+            .iter()
+            .map(|(name, value)| {
+                (
+                    name.as_str().to_string(),
+                    String::from_utf8_lossy(value.as_bytes()).into_owned(),
+                )
+            })
+            .collect();
         let status = response.status().as_u16();
-        let body = response
-            .body_mut()
-            .with_config()
-            .limit(u64::MAX)
-            .read_to_vec()
-            .map_err(no_answer)?;
+        let mut body = Vec::new();
+        let mut reader = response.body_mut().with_config().limit(u64::MAX).reader();
+        let mut chunk = [0u8; 16 * 1024];
+        loop {
+            match reader.read(&mut chunk) {
+                Ok(0) => break,
+                Ok(read) => body.extend_from_slice(&chunk[..read]),
+                Err(error) if error.kind() == std::io::ErrorKind::Interrupted => {}
+                Err(error) if is_timeout(&error) => return Err(TransportError::Timeout),
+                // Once a status has arrived, Ktor's curl engine takes the transfer as answered, with the body it got.
+                Err(_) => break,
+            }
+        }
         Ok(HttpResponse {
             status,
-            content_type,
-            retry_after,
+            headers,
             body,
         })
     }
+}
+
+fn is_timeout(error: &std::io::Error) -> bool {
+    error.kind() == std::io::ErrorKind::TimedOut
+        || error
+            .get_ref()
+            .and_then(|inner| inner.downcast_ref::<ureq::Error>())
+            .is_some_and(|inner| matches!(inner, ureq::Error::Timeout(_)))
 }
 
 fn no_answer(error: ureq::Error) -> TransportError {

@@ -10,24 +10,23 @@ use std::time::Duration;
 
 use serde_json::Value;
 
+use super::content_type::{BodyType, body_type};
 use super::credentials::{Source, TmdbCredentials, credentials_rejected};
+use super::url::Target;
 use crate::data::json::{self, JsonResult, Path};
 use crate::data::{ErrorKind, MetadataError, MetadataResult};
 use crate::kotlin::text;
 
-/// The base every request path is relative to.
-pub const BASE_URL: &str = "https://api.themoviedb.org/3/";
-
 /// Tries a request gets after HTTP 429 (Ktor's `retryIf(maxRetries = 3)`); a timeout's share the count.
 const MAX_RETRIES: u32 = 3;
+
+/// Requests one call may send, retries and redirects together (Ktor's `HttpSend.maxSendCount`).
+const MAX_SEND_COUNT: u32 = 20;
 
 /// One GET request, as the transport sends it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HttpRequest {
-    /// Relative to [`BASE_URL`]: "search/multi", "tv/1396/season/2".
-    pub path: String,
-    /// The query parameters, in the order they were added; `api_key` last when the key authenticates.
-    pub query: Vec<(String, String)>,
+    pub target: Target,
     /// The read access token, sent as `Authorization: Bearer <token>`.
     pub bearer: Option<String>,
     pub connect_timeout: Duration,
@@ -38,24 +37,27 @@ pub struct HttpRequest {
 impl HttpRequest {
     /// The full URL, the query percent-encoded.
     pub fn url(&self) -> String {
-        let mut url = format!("{BASE_URL}{}", self.path);
-        for (index, (name, value)) in self.query.iter().enumerate() {
-            url.push(if index == 0 { '?' } else { '&' });
-            url.push_str(&encode_query_component(name));
-            url.push('=');
-            url.push_str(&encode_query_component(value));
-        }
-        url
+        self.target.url()
     }
 }
 
-/// What came back: the status, the headers Plexify reads, and the body.
+/// What came back: the status, the headers and the body.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct HttpResponse {
     pub status: u16,
-    pub content_type: Option<String>,
-    pub retry_after: Option<String>,
+    /// Every header of the response, in order.
+    pub headers: Vec<(String, String)>,
     pub body: Vec<u8>,
+}
+
+impl HttpResponse {
+    /// The first value of the header [name], case aside, as Ktor's `headers[name]`.
+    pub fn header(&self, name: &str) -> Option<&str> {
+        self.headers
+            .iter()
+            .find(|(key, _)| key.eq_ignore_ascii_case(name))
+            .map(|(_, value)| value.as_str())
+    }
 }
 
 /// A request that got no answer.
@@ -146,7 +148,7 @@ impl TmdbHttp {
         query: &[(&str, &str)],
         optional: bool,
         action: &dyn Fn() -> String,
-    ) -> MetadataResult<(HttpRequest, HttpResponse)> {
+    ) -> MetadataResult<(Target, HttpResponse)> {
         if self.unreachable() {
             return Err(MetadataError::new(
                 ErrorKind::Unreachable,
@@ -157,7 +159,7 @@ impl TmdbHttp {
             ));
         }
         let request = self.request(path, query, optional);
-        let response = match self.send(&request, optional) {
+        let (last, response) = match self.send(request, optional) {
             Ok(response) => response,
             Err(error) => {
                 let failure = no_answer(error, action);
@@ -181,11 +183,12 @@ impl TmdbHttp {
         };
         self.unanswered.set(0);
         self.ensure_success(&response, action)?;
-        Ok((request, response))
+        Ok((last, response))
     }
 
     /// GET [path] as [get](TmdbHttp::get) does and read its JSON body with [read]. A body that isn't JSON (no JSON
-    /// content type, as curl hands out after a timed-out request) fails as the lookup [action] names.
+    /// content type, as curl hands out after a timed-out request) fails as the lookup [action] names. A content type
+    /// Ktor can't parse fails as Ktor's `BadContentTypeFormatException`.
     pub fn get_json<T>(
         &self,
         path: &str,
@@ -194,16 +197,30 @@ impl TmdbHttp {
         action: &dyn Fn() -> String,
         read: impl FnOnce(&Value, &Path) -> JsonResult<T>,
     ) -> MetadataResult<T> {
-        let (request, response) = self.get(path, query, optional, action)?;
-        if !response.content_type.as_deref().is_some_and(is_json) {
-            return Err(MetadataError::new(
-                ErrorKind::IllegalState,
-                format!("TMDB sent a response that could not be read {}", action()),
-            )
-            .with_cause(format!(
-                "No transformation found, with response from {}",
-                request.url()
-            )));
+        let (last, response) = self.get(path, query, optional, action)?;
+        let content_type = response.header("Content-Type");
+        match content_type.map(body_type) {
+            Some(BodyType::Json) => {}
+            Some(BodyType::Malformed) => {
+                return Err(MetadataError::new(
+                    ErrorKind::BadContentType,
+                    format!(
+                        "Bad Content-Type format: {}",
+                        content_type.unwrap_or_default()
+                    ),
+                ));
+            }
+            Some(BodyType::Other) | None => {
+                // Ktor's message names the URL of the last request, credentials included.
+                return Err(MetadataError::new(
+                    ErrorKind::IllegalState,
+                    format!("TMDB sent a response that could not be read {}", action()),
+                )
+                .with_cause(format!(
+                    "No transformation found, with response from {}",
+                    last.url()
+                )));
+            }
         }
         json::decode(&String::from_utf8_lossy(&response.body), read).map_err(|error| {
             MetadataError::new(
@@ -226,8 +243,7 @@ impl TmdbHttp {
             parameters.push(("api_key".to_string(), key.clone()));
         }
         HttpRequest {
-            path: path.to_string(),
-            query: parameters,
+            target: Target::tmdb(path, parameters),
             bearer: self.credentials.access_token.clone(),
             connect_timeout: Duration::from_millis(self.timeouts.connect_millis),
             request_timeout: Duration::from_millis(if optional {
@@ -238,16 +254,60 @@ impl TmdbHttp {
         }
     }
 
-    /// Sends [request] with Ktor's retries: up to three after HTTP 429, which TMDB answers a burst with (a built-in
-    /// key is shared by every user of a release), and fewer after a timeout, which shares the count: a stall usually
-    /// means TMDB or the network is down, and every try costs the full timeout. An optional lookup gets none after a
-    /// timeout.
-    fn send(&self, request: &HttpRequest, optional: bool) -> Result<HttpResponse, TransportError> {
+    /// Sends [request] as Ktor does: each hop of a redirect with its own retries, at most [`MAX_SEND_COUNT`] sends in
+    /// all. Returns the last hop's request and its response.
+    ///
+    /// A redirect (301, 302, 303, 307, 308) with a `Location` is followed, as Ktor's `HttpRedirect` follows it: the
+    /// query is cleared and the location taken over the URL. It isn't followed from HTTPS to HTTP, and the
+    /// `Authorization` header is dropped when the location names another authority.
+    fn send(
+        &self,
+        request: HttpRequest,
+        optional: bool,
+    ) -> Result<(Target, HttpResponse), TransportError> {
+        let mut sent = 0;
+        let mut hop = request;
+        loop {
+            let response = self.send_with_retries(&hop, optional, &mut sent)?;
+            let location = match response.status {
+                301 | 302 | 303 | 307 | 308 => response.header("Location").map(str::to_string),
+                _ => None,
+            };
+            let Some(location) = location else {
+                return Ok((hop.target, response));
+            };
+            let next = hop.target.redirected(&location);
+            if hop.target.is_secure() && !next.is_secure() {
+                return Ok((hop.target, response));
+            }
+            if next.authority() != hop.target.authority() {
+                hop.bearer = None;
+            }
+            hop.target = next;
+        }
+    }
+
+    /// Sends one hop with Ktor's retries: up to three after HTTP 429, which TMDB answers a burst with (a built-in key
+    /// is shared by every user of a release). A timeout gets fewer, from the same count: a stall usually means TMDB or
+    /// the network is down, and every try costs the full timeout. An optional lookup gets none after a timeout.
+    fn send_with_retries(
+        &self,
+        request: &HttpRequest,
+        optional: bool,
+        sent: &mut u32,
+    ) -> Result<HttpResponse, TransportError> {
         let mut retry_count: u32 = 0;
         loop {
-            let retry_after = match self.transport.get(request) {
+            if *sent >= MAX_SEND_COUNT {
+                return Err(TransportError::Failed(format!(
+                    "Max send count {MAX_SEND_COUNT} exceeded. Consider increasing the property maxSendCount if more is \
+                     required."
+                )));
+            }
+            *sent += 1;
+            let retry_after = match self.transport.get(request).and_then(check_content_length) {
                 Ok(response) if response.status == 429 && retry_count < MAX_RETRIES => {
-                    response.retry_after
+                    response.header("Retry-After").map(str::to_string)
                 }
                 Ok(response) => return Ok(response),
                 Err(TransportError::Timeout)
@@ -297,6 +357,23 @@ impl TmdbHttp {
                 format!("HTTP {status} {}", action()),
             )),
         }
+    }
+}
+
+/// Ktor's check of a response it read whole: a `Content-Length` that isn't the size of the body (as the client hands
+/// it over, decoded) fails the request.
+fn check_content_length(response: HttpResponse) -> Result<HttpResponse, TransportError> {
+    let expected = response
+        .header("Content-Length")
+        .and_then(text::to_long_or_null);
+    match expected {
+        Some(expected) if expected >= 0 && expected != response.body.len() as i64 => {
+            Err(TransportError::Failed(format!(
+                "Content-Length mismatch: expected {expected} bytes, but received {} bytes",
+                response.body.len()
+            )))
+        }
+        _ => Ok(response),
     }
 }
 
@@ -350,32 +427,6 @@ pub fn ends_lookups(error: &MetadataError) -> bool {
     )
 }
 
-/// Whether Ktor reads a body of [content_type] as JSON: `application/json`, or any `application/…+json`, parameters
-/// aside (Ktor's `JsonContentTypeMatcher`).
-fn is_json(content_type: &str) -> bool {
-    let value = content_type.split(';').next().unwrap_or_default().trim();
-    let Some((kind, subtype)) = value.split_once('/') else {
-        return false;
-    };
-    let (kind, subtype) = (kind.trim(), subtype.trim());
-    (text::equals_ignore_case(kind, "application") && text::equals_ignore_case(subtype, "json"))
-        || (value.starts_with("application/") && value.ends_with("+json"))
-}
-
-/// Percent-encodes everything but the unreserved characters of RFC 3986.
-fn encode_query_component(value: &str) -> String {
-    let mut encoded = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
-                encoded.push(byte as char)
-            }
-            _ => encoded.push_str(&format!("%{byte:02X}")),
-        }
-    }
-    encoded
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -393,33 +444,5 @@ mod tests {
         );
         assert_eq!(retry_delay_millis(1, Some("-5"), 0), 1000);
         assert!(jitter_millis() < 1000);
-    }
-
-    #[test]
-    fn json_bodies_are_told_by_their_content_type() {
-        assert!(is_json("application/json"));
-        assert!(is_json("Application/JSON; charset=utf-8"));
-        assert!(is_json("application/vnd.tmdb+json; charset=utf-8"));
-        assert!(!is_json("text/html"));
-        assert!(!is_json("application/jsonp"));
-        assert!(!is_json("json"));
-    }
-
-    #[test]
-    fn the_url_encodes_the_query() {
-        let request = HttpRequest {
-            path: "search/multi".to_string(),
-            query: vec![
-                ("query".to_string(), "M*A*S*H & Co+ é".to_string()),
-                ("page".to_string(), "1".to_string()),
-            ],
-            bearer: None,
-            connect_timeout: Duration::ZERO,
-            request_timeout: Duration::ZERO,
-        };
-        assert_eq!(
-            request.url(),
-            "https://api.themoviedb.org/3/search/multi?query=M%2AA%2AS%2AH%20%26%20Co%2B%20%C3%A9&page=1"
-        );
     }
 }

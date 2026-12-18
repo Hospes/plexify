@@ -59,49 +59,51 @@ impl Transport for FakeTransport {
 
 /// The request as the export records it: Ktor's encoded path, the parameters sorted by name.
 fn request_json(request: &HttpRequest) -> Value {
-    let mut parameters = request.query.clone();
+    let target = &request.target;
+    let mut parameters = target.query.clone();
     parameters.sort_by(|a, b| a.0.cmp(&b.0));
     json!({
-        "path": format!("/3/{}", request.path),
+        "scheme": target.scheme,
+        "host": target.host,
+        "port": target.effective_port(),
+        "path": target.path,
         "parameters": parameters.iter().map(|(name, value)| json!([name, value])).collect::<Vec<_>>(),
         "authorization": request.bearer.as_ref().map(|token| format!("Bearer {token}")),
         "requestTimeoutMillis": request.request_timeout.as_millis() as u64,
     })
 }
 
+/// The answer the export's fake TMDB gave: a response, or a failure (Ktor's timeout, or a connection error, whose
+/// message names the request as Ktor's curl engine's does).
 fn answer(response: &Value) -> Result<HttpResponse, TransportError> {
-    let body = response["body"]
-        .as_str()
-        .unwrap_or_default()
-        .as_bytes()
-        .to_vec();
-    let respond = |status: u16, content_type: Option<&str>, retry_after: Option<&str>| {
-        Ok(HttpResponse {
-            status,
-            content_type: content_type.map(str::to_string),
-            retry_after: retry_after.map(str::to_string),
-            body: body.clone(),
-        })
-    };
-    let json_type = Some("application/json");
     match response["outcome"].as_str().expect("an outcome") {
-        "ok" | "brokenJson" => respond(200, json_type, None),
-        "jsonSubtype" => respond(200, Some("application/vnd.tmdb+json; charset=utf-8"), None),
-        "notJson" => respond(200, Some("text/html"), None),
-        "notFound" => respond(404, json_type, None),
-        "unauthorized" => respond(401, None, None),
-        "rateLimited" => respond(429, None, None),
-        "rateLimitedRetryAfter" => respond(429, None, Some("3")),
-        "serverError" => respond(500, None, None),
-        "timeout" => Err(TransportError::Timeout),
-        // The export's fake TMDB fails like Ktor's curl engine, the request named in the message.
-        "connectionError" => Err(TransportError::Failed(
-            "Connection failed for request: GET https://api.themoviedb.org/3/path. Reason: Could not resolve host"
-                .to_string(),
-        )),
-        "connectionErrorPlain" => Err(TransportError::Failed("Network is unreachable".to_string())),
-        other => panic!("unknown outcome {other}"),
+        "timeout" => return Err(TransportError::Timeout),
+        "connectionError" | "connectionErrorPlain" => {
+            return Err(TransportError::Failed(
+                string(&response["failure"]).expect("a message"),
+            ));
+        }
+        _ => {}
     }
+    Ok(HttpResponse {
+        status: int(&response["status"]).expect("a status") as u16,
+        headers: response["headers"]
+            .as_array()
+            .expect("headers")
+            .iter()
+            .map(|pair| {
+                (
+                    string(&pair[0]).expect("a name"),
+                    string(&pair[1]).expect("a value"),
+                )
+            })
+            .collect(),
+        body: response["body"]
+            .as_str()
+            .unwrap_or_default()
+            .as_bytes()
+            .to_vec(),
+    })
 }
 
 /// The provider, shared by the scenario's direct calls and its service, as in Kotlin.
@@ -267,7 +269,7 @@ fn run_scenario(scenario: &Value) -> Result<(), String> {
                 "call {index} {name}: {answered} requests, Kotlin sent {expected_answers}"
             ));
         }
-        if result != call["result"] {
+        if without_kotlinx_wording(&result) != without_kotlinx_wording(&call["result"]) {
             return Err(format!(
                 "call {index} {name}: result\n  rust:   {result}\n  kotlin: {}",
                 call["result"]
@@ -374,6 +376,35 @@ fn with_aliases(
     let mut cache = MemoryCache::default();
     let outcome = results(lookup(found, &mut cache));
     json!({"outcome": outcome, "fetches": cache.fetches})
+}
+
+/// [result] with the message of a JSON error other than a missing field left out: its wording is kotlinx's own, an
+/// accepted difference (rust/MIGRATION.md). The kind of error must still match.
+fn without_kotlinx_wording(result: &Value) -> Value {
+    match result {
+        Value::Object(fields) => {
+            let mut fields = fields.clone();
+            let error = fields.get("error").cloned();
+            if let Some(error) = error
+                && error["kind"] == "JsonConvertException"
+                && !error["message"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .contains("is required for type with serial name")
+                && !error["message"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .contains("are required for type with serial name")
+            {
+                fields.insert("error".to_string(), json!({"kind": "JsonConvertException"}));
+            }
+            if let Some(outcome) = fields.get("outcome").cloned() {
+                fields.insert("outcome".to_string(), without_kotlinx_wording(&outcome));
+            }
+            Value::Object(fields)
+        }
+        other => other.clone(),
+    }
 }
 
 // --- Inputs ---
