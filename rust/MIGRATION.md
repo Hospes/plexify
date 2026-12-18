@@ -45,6 +45,7 @@ Rust tests check against the same data as the Kotlin tests:
 - **Source of truth:** the existing Kotlin tests. On `rust/main`, small Kotlin tests export their cases to `testdata/` at the repository root (JSON or plain text). Each export test fails when the committed file differs from what Kotlin produces now. This adds test code on `rust/main` only: the Kotlin app code stays unchanged.
 - **Rust tests** read `testdata/` and must pass every case.
 - Kotlin is frozen, so each export is written once, before its phase starts.
+- Gradle doesn't see a change in `testdata/`: after editing an input file, run the export test with `--rerun`. Each folder of `testdata/` has a README that says how.
 
 Exported sets:
 
@@ -53,12 +54,14 @@ Exported sets:
 - ranking and scoring cases (`MatchRankerTest`, `MatchScoringTest`, `TitleSimilarityTest`, `EpisodeGroupMapperTest`)
 - the corpus: the recorded TMDB of `CorpusTmdb.kt` as request → response pairs, and the expected `CorpusTest` blocks
 - the transcripts of `TranscriptTest` (concise and verbose)
-- a long list of real filenames for differential runs (the corpus names plus a listing of a real library)
+- a long list of real filenames for differential runs (the corpus names; a listing of a real library isn't available, see Phase 1)
+- edge cases where Kotlin/Native's rules and Rust's differ, each with its reason
 
 ## Known traps
 
 - **Regex character classes.** In Kotlin/Native, `\d`, `\w` and `\s` are ASCII only (`\s` is tab to carriage return, and space). `\b` is not: it treats a character as part of a word when `isLetterOrDigit()` is true or it is `_`, which is Unicode. In Rust's `regex` crate all four are Unicode by default, and Rust's Unicode `\b` is different again: its word characters also include marks and connector punctuation such as `＿` (U+FF3F). So Rust needs the ASCII classes `[0-9]` (or `[[:digit:]]`), `[[:word:]]` and `[[:space:]]`, which also work inside brackets such as `[._\s]`. For `\D` and `\S` it needs `[^0-9]` and `[^[:space:]]`: `(?-u:\D)` and `(?-u:\S)` don't compile in a `regex::Regex`. Rust's `[[:space:]]` is the same set as Kotlin's `\s`. Rust also needs a `\b` that follows Kotlin's rule, including one more detail: Kotlin treats a combining mark as a word character when any earlier character in the text is a letter or digit, not only the one right before it. Plexify uses these classes about 100 times and sees Cyrillic and Japanese release names. The tests must include Cyrillic and Japanese names, the ideographic space (U+3000), the no-break space (U+00A0), and combining marks, one of them after a non-letter that follows a letter.
 - **Case-insensitive matching and Unicode classes.** 25 regexes use `IGNORE_CASE`. Kotlin/Native compares one character through `lowercaseChar()` and a run of characters through `startsWith(…, ignoreCase = true)`. Rust's `(?i)` uses Unicode simple case folding. The rules differ for some letters, such as `ſ` (long s). `\p{L}` and `\p{N}` (3 uses) depend on each engine's Unicode tables. Character classes (`\w`, `[A-Za-z]`) are different again: Kotlin compares both `uppercaseChar()` and `lowercaseChar()`, so under `IGNORE_CASE` they also accept `ı` (dotless i) and `İ` (capital I with dot), which Rust's `(?i)` does not. The parser cases must include such letters, `ſ`, `ı` and `İ` among them.
+- **Character checks.** Kotlin's `isLetter()` is the general category L and `isDigit()` is Nd only, so `²`, `½` and `Ⅳ` are no digits; Rust's `is_alphabetic()` and `is_numeric()` take more. A character outside the BMP is two UTF-16 chars in Kotlin, and neither is a letter, a digit or whitespace. Kotlin's `isWhitespace()` (used by `trim()`) includes U+001C–U+001F and leaves out U+0085, unlike Rust's. `String.lowercase()` is the full mapping, as in Rust, but `Char.lowercaseChar()` and `uppercaseChar()` are the simple one, which Rust doesn't offer: `rust/src/kotlin/text.rs` holds the exceptions.
 - **Lookarounds.** 8 of the 49 regexes use lookahead or lookbehind. Rust's `regex` crate has none, so those need `fancy-regex`, or a rewrite proven equal by the parser cases.
 - **String length.** Kotlin strings count UTF-16 units, Rust strings count UTF-8 bytes. About 80 places use `length`, `take`, `substring` and similar.
 - **Printed text.** The transcripts print Kotlin's own formats, for example `Movie(title=Inception, year=2010, imdbId=null, tmdbId=27205)`. Rust must print exactly that, with a hand-written `Display`, not `Debug`.
@@ -97,9 +100,9 @@ Each choice is confirmed when its phase starts, against the crate's own docs.
 
 `ParsedMediaInfo` and the other models, `ReleaseTags`, `MediaFilenameParser` with the episode and movie parsers, `ReleaseGroupReader`, `PathIdReader`.
 
-- [ ] Export the parser cases to `testdata/`
-- [ ] Port the parsing code
-- [ ] Differential run: both versions parse the real-filename list, and the outputs are compared
+- [x] Export the parser cases to `testdata/` (`testdata/parser/`, written by `ParserExportTest`)
+- [x] Port the parsing code (`rust/src/domain/`, on the Kotlin rules of `rust/src/kotlin/`)
+- [x] Differential run: both versions parse the real-filename list, and the outputs are compared. The export is that run: the corpus names (real release names from the October 2026 audit), every name of the Kotlin parser tests and the edge cases, 402 in all. A listing of a real library isn't available (the maintainer's library folders are empty since October 2026); more real names can be added to `testdata/parser/` at any time.
 
 **Gate:** every exported case passes, and the differential run shows no differences.
 
