@@ -98,7 +98,7 @@ pub fn optional_string(value: &Value, path: &Path) -> JsonResult<Option<String>>
     }
 }
 
-/// An `Int` field: a number, or a quoted one (lenient), within `Int`'s range.
+/// An `Int` field: a number, or a quoted one, read by kotlinx's rules ([long_literal]), within `Int`'s range.
 pub fn int(value: &Value, path: &Path) -> JsonResult<i32> {
     let text = match value {
         Value::Number(number) => number.to_string(),
@@ -110,8 +110,7 @@ pub fn int(value: &Value, path: &Path) -> JsonResult<i32> {
             )));
         }
     };
-    text.parse::<i64>()
-        .ok()
+    long_literal(&text)
         .and_then(|number| i32::try_from(number).ok())
         .ok_or_else(|| {
             JsonError(format!(
@@ -119,6 +118,69 @@ pub fn int(value: &Value, path: &Path) -> JsonResult<i32> {
                 path.as_str()
             ))
         })
+}
+
+/// A whole number as kotlinx's `consumeNumericLiteral` reads it: an optional `-`, ASCII digits, and an optional
+/// exponent (`e` or `E`, then an optional sign and digits), whose value must be whole and fit a `Long`. A `+` sign, a
+/// fraction or any other character fails.
+pub fn long_literal(text: &str) -> Option<i64> {
+    let mut accumulator: i64 = 0;
+    let mut exponent: i64 = 0;
+    let (mut negative, mut has_exponent, mut exponent_positive) = (false, false, false);
+    let chars: Vec<char> = text.chars().collect();
+    for (index, &c) in chars.iter().enumerate() {
+        match c {
+            'e' | 'E' if !has_exponent => {
+                if index == 0 {
+                    return None;
+                }
+                has_exponent = true;
+                exponent_positive = true;
+            }
+            '-' if has_exponent => exponent_positive = false,
+            '+' if has_exponent => exponent_positive = true,
+            '-' => {
+                if index != 0 {
+                    return None;
+                }
+                negative = true;
+            }
+            _ => {
+                let digit = i64::from(c.to_digit(10).filter(|_| c.is_ascii_digit())?);
+                if has_exponent {
+                    exponent = exponent.wrapping_mul(10).wrapping_add(digit);
+                } else {
+                    // Negative, so that Long.MIN_VALUE fits, as kotlinx accumulates.
+                    accumulator = accumulator.wrapping_mul(10).wrapping_sub(digit);
+                    if accumulator > 0 {
+                        return None;
+                    }
+                }
+            }
+        }
+    }
+    if chars.is_empty() || (negative && chars.len() == 1) {
+        return None;
+    }
+    if has_exponent {
+        let power = if exponent_positive {
+            10f64.powf(exponent as f64)
+        } else {
+            10f64.powf(-(exponent as f64))
+        };
+        let value = accumulator as f64 * power;
+        if value > i64::MAX as f64 || value < i64::MIN as f64 || value.floor() != value {
+            return None;
+        }
+        accumulator = value as i64;
+    }
+    if negative {
+        Some(accumulator)
+    } else if accumulator != i64::MIN {
+        Some(-accumulator)
+    } else {
+        None
+    }
 }
 
 /// An `Int` field with a default: `null` gives [default] (coerceInputValues).
@@ -202,6 +264,35 @@ mod tests {
             decode(r#"{"id": "a", "count": null, "tags": null}"#, item).map(|it| it.count),
             Ok(0)
         );
+    }
+
+    #[test]
+    fn whole_numbers_follow_kotlinx() {
+        assert_eq!(long_literal("1e2"), Some(100));
+        assert_eq!(long_literal("100e-1"), Some(10));
+        assert_eq!(long_literal("150e-1"), Some(15));
+        assert_eq!(long_literal("33e-1"), None, "3.3 is not whole");
+        assert_eq!(long_literal("1E+2"), Some(100));
+        assert_eq!(long_literal("1e"), Some(1));
+        assert_eq!(long_literal("-7"), Some(-7));
+        assert_eq!(long_literal("-9223372036854775808"), Some(i64::MIN));
+        for rejected in [
+            "+5",
+            "1.5",
+            "1e-1",
+            "e5",
+            "-",
+            "",
+            "1-2",
+            "9223372036854775808",
+            "\u{0663}",
+            " 1",
+        ] {
+            assert_eq!(long_literal(rejected), None, "{rejected}");
+        }
+        let at = Path::root();
+        assert_eq!(int(&Value::String("5e0".to_string()), &at), Ok(5));
+        assert!(int(&serde_json::json!(2147483648_i64), &at).is_err());
     }
 
     #[test]
