@@ -26,9 +26,26 @@ class EpisodeGroupExportTest {
     fun `the exported episode group results match Kotlin`() {
         val export = buildJsonObject {
             put("seasonLikeTypes", buildJsonArray { EpisodeGroupMapper.SEASON_LIKE_TYPES.forEach { add(JsonPrimitive(it.name)) } })
-            put("cases", buildJsonArray { repeat(250) { add(case()) } })
+            put("cases", buildJsonArray {
+                add(conflicting())
+                repeat(250) { add(case()) }
+            })
         }
         checkExport(Path("testdata/episode-groups/expected.json"), ExportInputs.json.encodeToString(JsonObject.serializer(), export) + "\n", "episode groups")
+    }
+
+    // Two TV groups that place the same release episode differently, a production group that agrees with one, and an
+    // absolute group: ambiguous, then settled by type, then absolute numbering.
+    private fun conflicting(): JsonObject {
+        fun episodes(range: IntRange) = range.map { CanonicalMedia.Episode(show, 1, it, "Episode $it") }
+        val groups = listOf(
+            EpisodeGroup("TV A", EpisodeGroup.Type.TV, listOf(EpisodeGroup.Part("A1", 1, episodes(1..12)), EpisodeGroup.Part("A2", 2, episodes(13..24)))),
+            EpisodeGroup("TV B", EpisodeGroup.Type.TV, listOf(EpisodeGroup.Part("B1", 1, episodes(1..13)), EpisodeGroup.Part("B2", 2, episodes(14..24)))),
+            EpisodeGroup("Production", EpisodeGroup.Type.PRODUCTION, listOf(EpisodeGroup.Part("P1", 1, episodes(1..12)), EpisodeGroup.Part("P2", 2, episodes(13..24)))),
+            EpisodeGroup("Absolute", EpisodeGroup.Type.ABSOLUTE, listOf(EpisodeGroup.Part("All", 1, episodes(1..30)))),
+        )
+        val queries = listOf(Triple(1, 1, true), Triple(1, 13, true), Triple(2, 1, false), Triple(2, 12, false), Triple(1, 30, true), Triple(3, 1, true))
+        return caseOf(groups, queries)
     }
 
     private fun case(): JsonObject {
@@ -36,6 +53,10 @@ class EpisodeGroupExportTest {
         val queries = List(8) {
             Triple(random.nextInt(-1, 5), listOf(-1, 0, 1, 2, 3, 5, 12, 13, 24, 25, random.nextInt(1, 60)).random(random), random.nextBoolean())
         }
+        return caseOf(groups, queries)
+    }
+
+    private fun caseOf(groups: List<EpisodeGroup>, queries: List<Triple<Int, Int, Boolean>>): JsonObject {
         return buildJsonObject {
             put("groups", buildJsonArray {
                 groups.forEach { group ->

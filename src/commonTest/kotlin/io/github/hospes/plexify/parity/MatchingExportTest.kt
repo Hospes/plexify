@@ -41,7 +41,10 @@ class MatchingExportTest {
             put("yearScore", yearScores())
             put("format", formats())
             put("toIntOrNull", toIntOrNull())
-            put("ranking", buildJsonArray { repeat(700) { add(rankingCase()) } })
+            put("ranking", buildJsonArray {
+                repeat(700) { add(rankingCase()) }
+                repeat(60) { add(weakRankingCase()) }
+            })
         }
         checkExport(Path("testdata/matching/expected.json"), ExportInputs.json.encodeToString(JsonObject.serializer(), export) + "\n", "matching")
     }
@@ -64,12 +67,15 @@ class MatchingExportTest {
     }
 
     private fun yearScores() = buildJsonArray {
-        for (parsed in listOf(1999, 2010, 2025)) for (diff in -6..45) for (isShow in listOf(false, true)) {
+        val pairs = listOf(1999, 2010, 2025).flatMap { parsed -> (-6..45).map { diff -> parsed to parsed - diff } } +
+            // Int wraps around in the difference
+            listOf(Int.MAX_VALUE to Int.MIN_VALUE, Int.MIN_VALUE to Int.MAX_VALUE, Int.MIN_VALUE to 1, Int.MAX_VALUE to -1, Int.MIN_VALUE to 0, 0 to Int.MIN_VALUE)
+        for ((parsed, candidate) in pairs) for (isShow in listOf(false, true)) {
             add(buildJsonObject {
                 put("parsed", parsed)
-                put("candidate", parsed - diff)
+                put("candidate", candidate)
                 put("isShow", isShow)
-                put("score", bits(yearScore(parsed, parsed - diff, isShow)))
+                put("score", bits(yearScore(parsed, candidate, isShow)))
             })
         }
     }
@@ -106,7 +112,10 @@ class MatchingExportTest {
         val parsedYear = ExportInputs.yearText(random, around).takeIf { random.nextInt(3) > 0 }
         val yearOverride = if (random.nextInt(6) == 0) ExportInputs.yearText(random, around) else null
         val results = List(random.nextInt(0, 7)) { result(arcBase ?: parsedTitle, around) }.distinct()
+        return rankingCaseOf(parsedTitle, parsedYear, yearOverride, results)
+    }
 
+    private fun rankingCaseOf(parsedTitle: String, parsedYear: String?, yearOverride: String?, results: List<MediaSearchResult>): JsonObject {
         val ranker = MatchRanker(yearOverride)
         val ranking = ranker.rank(results, parsedTitle, parsedYear)
         val awaiting = results.awaitingAliases()
@@ -148,6 +157,17 @@ class MatchingExportTest {
         }
     }
 
+    // Results that resemble the title only a little, without years and with low confidence: some score under the
+    // confidence minimum.
+    private fun weakRankingCase(): JsonObject {
+        val title = titles.filter { it.length >= 8 }.random(random)
+        val results = List(random.nextInt(1, 4)) {
+            val kept = title.take((title.length * random.nextDouble(0.38, 0.6)).toInt()).filterNot { it.isSurrogate() }
+            MediaSearchResult.Movie(kept + "zq", null, null, listOf(null, "7", "8").random(random), "tmdb", random.nextDouble(0.0, 20.0))
+        }.distinct()
+        return rankingCaseOf(title, null, null, results)
+    }
+
     private fun result(parsedTitle: String, around: Int): MediaSearchResult {
         val title = when (random.nextInt(4)) {
             0 -> titles.random(random)
@@ -157,9 +177,12 @@ class MatchingExportTest {
         val tmdbId = listOf(null, "1", "2", "3", "27205").random(random)
         val imdbId = listOf(null, null, "tt1", "tt2").random(random)
         val provider = listOf("tmdb", "tmdb", "tmdb", "imdb").random(random)
-        val confidence = when (random.nextInt(4)) {
-            0 -> 100.0
-            1 -> 0.0
+        val confidence = when (random.nextInt(24)) {
+            0, 1, 2, 3, 4, 5 -> 100.0
+            6, 7, 8, 9, 10, 11 -> 0.0
+            12 -> Double.NaN
+            13 -> Double.POSITIVE_INFINITY
+            14 -> -0.0
             else -> random.nextDouble(0.0, 100.0)
         }
         val originalTitle = if (random.nextInt(3) == 0) ExportInputs.vary(title, random) else null

@@ -1009,6 +1009,331 @@
   {
    "input": {
     "kind": "movie",
+    "title": "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd ",
+    "year": 2010,
+    "imdbId": null,
+    "tmdbId": "1",
+    "resolution": null,
+    "quality": null,
+    "hdr": null,
+    "edition": null,
+    "releaseGroup": null,
+    "sourceFile": "a.mkv",
+    "templates": [
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]",
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]{version}.{ext}"
+    ]
+   },
+   "output": {
+    "segments": [
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1]",
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1].mkv"
+    ]
+   }
+  },
+  {
+   "input": {
+    "kind": "movie",
+    "title": "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd x",
+    "year": 2010,
+    "imdbId": null,
+    "tmdbId": "1",
+    "resolution": null,
+    "quality": null,
+    "hdr": null,
+    "edition": null,
+    "releaseGroup": null,
+    "sourceFile": "a.mkv",
+    "templates": [
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]",
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]{version}.{ext}"
+    ]
+   },
+   "output": {
+    "segments": [
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1]",
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1].mkv"
+    ]
+   }
+  },
+  {
+   "input": {
+    "kind": "movie",
+    "title": "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd xx",
+    "year": 2010,
+    "imdbId": null,
+    "tmdbId": "1",
+    "resolution": null,
+    "quality": null,
+    "hdr": null,
+    "edition": null,
+    "releaseGroup": null,
+    "sourceFile": "a.mkv",
+    "templates": [
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]",
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]{version}.{ext}"
+    ]
+   },
+   "output": {
+    "segments": [
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1]",
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1].mkv"
+    ]
+   }
+  },
+  {
+   "input": {
+    "kind": "movie",
+    "title": "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd xxx",
+    "year": 2010,
+    "imdbId": null,
+    "tmdbId": "1",
+    "resolution": null,
+    "quality": null,
+    "hdr": null,
+    "edition": null,
+    "releaseGroup": null,
+    "sourceFile": "a.mkv",
+    "templates": [
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]",
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]{version}.{ext}"
+    ]
+   },
+   "output": {
+    "segments": [
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1]",
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1].mkv"
+    ]
+   }
+  },
+  {
+   "input": {
+    "kind": "movie",
+    "title": "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd xxxx",
+    "year": 2010,
+    "imdbId": null,
+    "tmdbId": "1",
+    "resolution": null,
+    "quality": null,
+    "hdr": null,
+    "edition": null,
+    "releaseGroup": null,
+    "sourceFile": "a.mkv",
+    "templates": [
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]",
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]{version}.{ext}"
+    ]
+   },
+   "output": {
+    "segments": [
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1]",
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1].mkv"
+    ]
+   }
+  },
+  {
+   "input": {
+    "kind": "movie",
+    "title": "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd xxxxx",
+    "year": 2010,
+    "imdbId": null,
+    "tmdbId": "1",
+    "resolution": null,
+    "quality": null,
+    "hdr": null,
+    "edition": null,
+    "releaseGroup": null,
+    "sourceFile": "a.mkv",
+    "templates": [
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]",
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]{version}.{ext}"
+    ]
+   },
+   "output": {
+    "segments": [
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1]",
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1].mkv"
+    ]
+   }
+  },
+  {
+   "input": {
+    "kind": "movie",
+    "title": "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd xxxxxx",
+    "year": 2010,
+    "imdbId": null,
+    "tmdbId": "1",
+    "resolution": null,
+    "quality": null,
+    "hdr": null,
+    "edition": null,
+    "releaseGroup": null,
+    "sourceFile": "a.mkv",
+    "templates": [
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]",
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]{version}.{ext}"
+    ]
+   },
+   "output": {
+    "segments": [
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1]",
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1].mkv"
+    ]
+   }
+  },
+  {
+   "input": {
+    "kind": "movie",
+    "title": "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd xxxxxxx",
+    "year": 2010,
+    "imdbId": null,
+    "tmdbId": "1",
+    "resolution": null,
+    "quality": null,
+    "hdr": null,
+    "edition": null,
+    "releaseGroup": null,
+    "sourceFile": "a.mkv",
+    "templates": [
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]",
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]{version}.{ext}"
+    ]
+   },
+   "output": {
+    "segments": [
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1]",
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1].mkv"
+    ]
+   }
+  },
+  {
+   "input": {
+    "kind": "movie",
+    "title": "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd xxxxxxxx",
+    "year": 2010,
+    "imdbId": null,
+    "tmdbId": "1",
+    "resolution": null,
+    "quality": null,
+    "hdr": null,
+    "edition": null,
+    "releaseGroup": null,
+    "sourceFile": "a.mkv",
+    "templates": [
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]",
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]{version}.{ext}"
+    ]
+   },
+   "output": {
+    "segments": [
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1]",
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1].mkv"
+    ]
+   }
+  },
+  {
+   "input": {
+    "kind": "movie",
+    "title": "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd xxxxxxxxx",
+    "year": 2010,
+    "imdbId": null,
+    "tmdbId": "1",
+    "resolution": null,
+    "quality": null,
+    "hdr": null,
+    "edition": null,
+    "releaseGroup": null,
+    "sourceFile": "a.mkv",
+    "templates": [
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]",
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]{version}.{ext}"
+    ]
+   },
+   "output": {
+    "segments": [
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1]",
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1].mkv"
+    ]
+   }
+  },
+  {
+   "input": {
+    "kind": "movie",
+    "title": "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd xxxxxxxxxx",
+    "year": 2010,
+    "imdbId": null,
+    "tmdbId": "1",
+    "resolution": null,
+    "quality": null,
+    "hdr": null,
+    "edition": null,
+    "releaseGroup": null,
+    "sourceFile": "a.mkv",
+    "templates": [
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]",
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]{version}.{ext}"
+    ]
+   },
+   "output": {
+    "segments": [
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1]",
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1].mkv"
+    ]
+   }
+  },
+  {
+   "input": {
+    "kind": "movie",
+    "title": "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd xxxxxxxxxxx",
+    "year": 2010,
+    "imdbId": null,
+    "tmdbId": "1",
+    "resolution": null,
+    "quality": null,
+    "hdr": null,
+    "edition": null,
+    "releaseGroup": null,
+    "sourceFile": "a.mkv",
+    "templates": [
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]",
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]{version}.{ext}"
+    ]
+   },
+   "output": {
+    "segments": [
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1]",
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1].mkv"
+    ]
+   }
+  },
+  {
+   "input": {
+    "kind": "movie",
+    "title": "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd xxxxxxxxxxxx",
+    "year": 2010,
+    "imdbId": null,
+    "tmdbId": "1",
+    "resolution": null,
+    "quality": null,
+    "hdr": null,
+    "edition": null,
+    "releaseGroup": null,
+    "sourceFile": "a.mkv",
+    "templates": [
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]",
+     "{CleanTitle} ({year}) [tmdbid-{tmdbid}]{version}.{ext}"
+    ]
+   },
+   "output": {
+    "segments": [
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1]",
+     "Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd Abcd… (2010) [tmdbid-1].mkv"
+    ]
+   }
+  },
+  {
+   "input": {
+    "kind": "movie",
     "title": "Inception",
     "year": null,
     "imdbId": "tt1375666",
