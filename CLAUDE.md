@@ -6,6 +6,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Plexify is a cross-platform CLI tool (Kotlin Multiplatform / Native, no JVM at runtime) that organizes movie and TV show files into a clean library structure for media servers (Plex, Jellyfin). It targets `linuxX64`, `linuxArm64`, and `mingwX64` (named `windows`). Single Gradle module; all logic lives in `src/commonMain`, with tiny platform source sets for `expect`/`actual` implementations.
 
+## Rust rewrite (branch `rust/main`)
+
+Plexify is being rewritten in Rust, in `rust/`. **Read [rust/MIGRATION.md](rust/MIGRATION.md) before any Rust work**: it holds the rules, the phases with their parity gates, the decisions, and the progress checklist. Tool setup is in [rust/SETUP.md](rust/SETUP.md). In short:
+
+- The Rust binary must behave exactly like the Kotlin one; the Kotlin code is the reference. Only the differences the plan lists as accepted may remain. The Rust code may be structured differently.
+- The Kotlin code is frozen: don't change it, on `main` or here, except for the test-only export of shared test data to `testdata/` the plan describes. A Kotlin bug found during the port is ported as it is and listed in the plan.
+- `main` stays Kotlin-only. Each step gets a `rust/<topic>` branch from `rust/main` and a PR into `rust/main`; `rust/main` merges into `main` only at the switch. Tick the step's checklist items in the plan in the same PR.
+- Commands, run in `rust/` (or with `--manifest-path rust/Cargo.toml`): `cargo build`, `cargo test`, `cargo test <name part>`, `cargo clippy --all-targets`, `cargo fmt`. CI ([.github/workflows/rust.yml](.github/workflows/rust.yml)) runs `cargo fmt --check`, clippy with warnings as errors, and `cargo test` on Linux and Windows. `rust/rust-toolchain.toml` pins the Rust version.
+
 ## Commands
 
 ```bash
