@@ -169,6 +169,259 @@ impl ParsedMediaInfo {
     }
 }
 
+/// The "golden record" of a movie or show after verification (Kotlin: `CanonicalMedia`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CanonicalMedia {
+    Movie(CanonicalMovie),
+    TvShow(CanonicalShow),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct CanonicalMovie {
+    pub title: String,
+    /// `None` when the provider has no date yet (announced titles).
+    pub year: Option<i32>,
+    pub imdb_id: Option<String>,
+    pub tmdb_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct CanonicalShow {
+    pub title: String,
+    /// `None` when the provider has no date yet (announced titles).
+    pub year: Option<i32>,
+    pub imdb_id: Option<String>,
+    pub tmdb_id: Option<String>,
+}
+
+/// One episode of a show; for a multi-episode file, its first episode, with [last_episode] set.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct CanonicalEpisode {
+    pub show: CanonicalShow,
+    pub season: i32,
+    pub episode: i32,
+    /// The episode's own title; the joined titles for a multi-episode file.
+    pub title: String,
+    /// The last episode of a multi-episode file, in the same season; `None` for a single episode.
+    pub last_episode: Option<i32>,
+}
+
+/// A season of a show and its episodes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CanonicalSeason {
+    pub show: CanonicalShow,
+    pub season_number: i32,
+    pub episodes: Vec<CanonicalEpisode>,
+}
+
+/// An alternative ordering of a show's episodes (a TMDB "episode group"), e.g. an anime TMDB keeps as one 24-episode
+/// season but releases split into two 12-episode cours. Each part lists the show's real episodes in the order the
+/// alternative numbering uses.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EpisodeGroup {
+    pub name: String,
+    pub kind: EpisodeGroupType,
+    pub parts: Vec<EpisodeGroupPart>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EpisodeGroupPart {
+    pub name: String,
+    pub order: i32,
+    pub episodes: Vec<CanonicalEpisode>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum EpisodeGroupType {
+    OriginalAirDate,
+    Absolute,
+    Dvd,
+    Digital,
+    StoryArc,
+    Production,
+    Tv,
+}
+
+impl EpisodeGroupType {
+    pub const ALL: [EpisodeGroupType; 7] = [
+        EpisodeGroupType::OriginalAirDate,
+        EpisodeGroupType::Absolute,
+        EpisodeGroupType::Dvd,
+        EpisodeGroupType::Digital,
+        EpisodeGroupType::StoryArc,
+        EpisodeGroupType::Production,
+        EpisodeGroupType::Tv,
+    ];
+
+    /// The Kotlin enum constant's name ("ORIGINAL_AIR_DATE", "TV", …).
+    pub fn name(self) -> &'static str {
+        match self {
+            EpisodeGroupType::OriginalAirDate => "ORIGINAL_AIR_DATE",
+            EpisodeGroupType::Absolute => "ABSOLUTE",
+            EpisodeGroupType::Dvd => "DVD",
+            EpisodeGroupType::Digital => "DIGITAL",
+            EpisodeGroupType::StoryArc => "STORY_ARC",
+            EpisodeGroupType::Production => "PRODUCTION",
+            EpisodeGroupType::Tv => "TV",
+        }
+    }
+}
+
+/// A provider's search result (Kotlin: `MediaSearchResult`).
+#[derive(Debug, Clone)]
+pub enum MediaSearchResult {
+    Movie(SearchResult),
+    TvShow(SearchResult, SeasonTitles),
+}
+
+/// What a movie and a show result share.
+#[derive(Debug, Clone, Default)]
+pub struct SearchResult {
+    pub title: String,
+    pub year: Option<String>,
+    pub imdb_id: Option<String>,
+    pub tmdb_id: Option<String>,
+    pub provider: String,
+    pub match_confidence: f64,
+    /// The title in the media's original language, when the provider supplies one.
+    pub original_title: Option<String>,
+    /// Known aliases (translations, romanizations, working titles) usable for matching.
+    pub alternative_titles: Vec<String>,
+}
+
+/// Alternative titles naming one season of a show (an anime arc's own title), by season number: a map that keeps the
+/// order titles were added in, as Kotlin's `LinkedHashMap` does, and compares as a map.
+#[derive(Debug, Clone, Default)]
+pub struct SeasonTitles(Vec<(String, i32)>);
+
+impl SeasonTitles {
+    /// The titles in order; a title given twice keeps its first place and its last season, as `associate` does.
+    pub fn from_pairs(pairs: impl IntoIterator<Item = (String, i32)>) -> SeasonTitles {
+        let mut titles = SeasonTitles::default();
+        for (title, season) in pairs {
+            titles.insert(title, season);
+        }
+        titles
+    }
+
+    pub fn insert(&mut self, title: String, season: i32) {
+        match self.0.iter_mut().find(|(existing, _)| *existing == title) {
+            Some(entry) => entry.1 = season,
+            None => self.0.push((title, season)),
+        }
+    }
+
+    pub fn get(&self, title: &str) -> Option<i32> {
+        self.0
+            .iter()
+            .find(|(existing, _)| existing == title)
+            .map(|&(_, season)| season)
+    }
+
+    pub fn contains(&self, title: &str) -> bool {
+        self.get(title).is_some()
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (&str, i32)> {
+        self.0
+            .iter()
+            .map(|(title, season)| (title.as_str(), *season))
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+}
+
+impl PartialEq for SeasonTitles {
+    fn eq(&self, other: &SeasonTitles) -> bool {
+        self.0.len() == other.0.len()
+            && self
+                .iter()
+                .all(|(title, season)| other.get(title) == Some(season))
+    }
+}
+
+/// Kotlin's `Double.equals`: NaN equals NaN, and 0.0 differs from -0.0.
+fn kotlin_double_equals(a: f64, b: f64) -> bool {
+    (a.is_nan() && b.is_nan()) || a.to_bits() == b.to_bits()
+}
+
+impl PartialEq for SearchResult {
+    /// As Kotlin's data class compares: every field, the confidence by `Double.equals`.
+    fn eq(&self, other: &SearchResult) -> bool {
+        self.title == other.title
+            && self.year == other.year
+            && self.imdb_id == other.imdb_id
+            && self.tmdb_id == other.tmdb_id
+            && self.provider == other.provider
+            && kotlin_double_equals(self.match_confidence, other.match_confidence)
+            && self.original_title == other.original_title
+            && self.alternative_titles == other.alternative_titles
+    }
+}
+
+impl PartialEq for MediaSearchResult {
+    fn eq(&self, other: &MediaSearchResult) -> bool {
+        match (self, other) {
+            (MediaSearchResult::Movie(a), MediaSearchResult::Movie(b)) => a == b,
+            (MediaSearchResult::TvShow(a, a_seasons), MediaSearchResult::TvShow(b, b_seasons)) => {
+                a == b && a_seasons == b_seasons
+            }
+            _ => false,
+        }
+    }
+}
+
+impl MediaSearchResult {
+    pub fn common(&self) -> &SearchResult {
+        match self {
+            MediaSearchResult::Movie(result) | MediaSearchResult::TvShow(result, _) => result,
+        }
+    }
+
+    pub fn is_show(&self) -> bool {
+        matches!(self, MediaSearchResult::TvShow(..))
+    }
+
+    /// The titles naming one season, for a show; none for a movie.
+    pub fn season_titles(&self) -> Option<&SeasonTitles> {
+        match self {
+            MediaSearchResult::Movie(_) => None,
+            MediaSearchResult::TvShow(_, titles) => Some(titles),
+        }
+    }
+
+    /// Every title this result is known by, for similarity scoring: its title, original title and aliases, each once.
+    pub fn all_titles(&self) -> Vec<String> {
+        let result = self.common();
+        let mut titles: Vec<String> = Vec::new();
+        let candidates = std::iter::once(&result.title)
+            .chain(&result.original_title)
+            .chain(&result.alternative_titles);
+        for title in candidates {
+            if !titles.contains(title) {
+                titles.push(title.clone());
+            }
+        }
+        titles
+    }
+}
+
+/// The aliases a provider lists for one of its records (translations, romanizations, working titles).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct AlternativeTitles {
+    pub titles: Vec<String>,
+    /// Titles naming one season of a show (an anime arc's own title), by season number.
+    pub season_titles: SeasonTitles,
+}
+
+/// IDs other databases use for a matched movie or show.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ExternalIds {
+    pub imdb_id: Option<String>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
