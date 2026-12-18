@@ -1,39 +1,18 @@
-//! Kotlin/Native's character and string rules, where Rust's differ.
+//! Kotlin/Native's character and string rules, where Rust's differ, on Kotlin's own Unicode data ([`unicode`]).
 //!
 //! Kotlin strings are UTF-16: a character outside the Basic Multilingual Plane is two `Char`s (surrogates), and
-//! neither is a letter, a digit or whitespace. So every check here treats such a character as none of those.
+//! neither is a letter, a digit or whitespace. So every `Char` check here treats such a character as none of those.
 
-use std::sync::LazyLock;
-
-use regex::Regex;
-
-static LETTER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\A\p{L}\z").expect("valid pattern"));
-static DECIMAL_DIGIT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"\A\p{Nd}\z").expect("valid pattern"));
-
-fn is_bmp(c: char) -> bool {
-    (c as u32) <= 0xFFFF
-}
-
-fn matches_char(class: &Regex, c: char) -> bool {
-    let mut buffer = [0u8; 4];
-    class.is_match(c.encode_utf8(&mut buffer))
-}
+use super::unicode;
 
 /// `Char.isLetter()`: general category Lu, Ll, Lt, Lm or Lo.
 pub fn is_letter(c: char) -> bool {
-    if c.is_ascii() {
-        return c.is_ascii_alphabetic();
-    }
-    is_bmp(c) && matches_char(&LETTER, c)
+    matches!(unicode::category(c), Some("Lu" | "Ll" | "Lt" | "Lm" | "Lo"))
 }
 
 /// `Char.isDigit()`: general category Nd.
 pub fn is_digit(c: char) -> bool {
-    if c.is_ascii() {
-        return c.is_ascii_digit();
-    }
-    is_bmp(c) && matches_char(&DECIMAL_DIGIT, c)
+    unicode::category(c) == Some("Nd")
 }
 
 /// `Char.isLetterOrDigit()`.
@@ -75,47 +54,47 @@ pub fn trim_end(s: &str) -> &str {
     s.trim_end_matches(is_whitespace)
 }
 
-/// `String.lowercase()`: the full Unicode mapping, final sigma included, as Rust's `to_lowercase` does.
+/// `String.lowercase()`: per code point, with İ as "i̇" and a final sigma as ς (Kotlin's `lowercaseImpl`).
 pub fn lowercase(s: &str) -> String {
-    s.to_lowercase()
+    let chars: Vec<char> = s.chars().collect();
+    let mut result = String::with_capacity(s.len());
+    for (index, &c) in chars.iter().enumerate() {
+        if c == '\u{03A3}' && is_final_sigma(&chars, index) {
+            result.push('\u{03C2}');
+        } else {
+            match unicode::lowercase_code_point(c) {
+                Some(lower) => result.extend(lower),
+                None => result.push(c),
+            }
+        }
+    }
+    result
 }
 
-/// `Char.uppercaseChar()`: the simple (one-character) mapping; a character without one stays as it is.
-///
-/// Rust only has the full mapping. It gives the simple one, except for the characters whose full mapping has
-/// several characters while a simple one exists. For uppercase those are the Greek letters with ypogegrammeni,
-/// mapped here by hand.
+/// Whether the Σ at [index] ends a word (Kotlin's `isFinalSigmaAt`): a cased character before it and none after it,
+/// case-ignorable characters skipped.
+fn is_final_sigma(chars: &[char], index: usize) -> bool {
+    let before = chars[..index]
+        .iter()
+        .rev()
+        .find(|&&c| !unicode::is_case_ignorable(c));
+    if !before.is_some_and(|&c| unicode::is_cased(c)) {
+        return false;
+    }
+    let after = chars[index + 1..]
+        .iter()
+        .find(|&&c| !unicode::is_case_ignorable(c));
+    !after.is_some_and(|&c| unicode::is_cased(c))
+}
+
+/// `Char.uppercaseChar()`: the simple (one-character) mapping.
 pub fn uppercase_char(c: char) -> char {
-    if !is_bmp(c) {
-        return c;
-    }
-    let simple = match c as u32 {
-        code @ (0x1F80..=0x1F87 | 0x1F90..=0x1F97 | 0x1FA0..=0x1FA7) => char::from_u32(code + 8),
-        0x1FB3 => Some('\u{1FBC}'),
-        0x1FC3 => Some('\u{1FCC}'),
-        0x1FF3 => Some('\u{1FFC}'),
-        _ => None,
-    };
-    simple.or_else(|| single(c.to_uppercase())).unwrap_or(c)
+    unicode::uppercase_char(c)
 }
 
-/// `Char.lowercaseChar()`: the simple (one-character) mapping; a character without one stays as it is.
-///
-/// As for [`uppercase_char`], the one character whose full lowercase mapping has several characters while a simple
-/// one exists is mapped by hand: İ (U+0130), whose simple lowercase is i.
+/// `Char.lowercaseChar()`: the simple (one-character) mapping.
 pub fn lowercase_char(c: char) -> char {
-    if !is_bmp(c) {
-        return c;
-    }
-    if c == '\u{0130}' {
-        return 'i';
-    }
-    single(c.to_lowercase()).unwrap_or(c)
-}
-
-fn single(mut chars: impl Iterator<Item = char>) -> Option<char> {
-    let first = chars.next()?;
-    chars.next().is_none().then_some(first)
+    unicode::lowercase_char(c)
 }
 
 /// `Char.equals(other, ignoreCase = true)`.
@@ -139,12 +118,13 @@ pub fn equals_ignore_case(a: &str, b: &str) -> bool {
     b_chars.next().is_none()
 }
 
-/// `replaceFirstChar { it.uppercase() }`: the first character in upper case, with the full mapping ("ß" → "SS").
+/// `replaceFirstChar { it.uppercase() }`: the first character in upper case, with the full mapping ("ß" → "SS"). A
+/// first character outside the BMP is a high surrogate in Kotlin, which `uppercase()` leaves as it is.
 pub fn capitalize(word: &str) -> String {
     let mut chars = word.chars();
-    match chars.next() {
-        Some(first) if is_bmp(first) => first.to_uppercase().chain(chars).collect(),
-        _ => word.to_string(),
+    match chars.next().and_then(unicode::uppercase) {
+        Some(upper) => upper.iter().copied().chain(chars).collect(),
+        None => word.to_string(),
     }
 }
 
