@@ -17,8 +17,8 @@ import kotlin.test.Test
 /**
  * Exports what Kotlin's naming strategies and [PathFormatter] give for generated inputs to
  * `testdata/naming/expected.json`, the reference of the Rust port (rust/MIGRATION.md, Phase 2): the built-in templates
- * and templates the formatter tests use, titles real and odd, long names. A path is exported as its segments. Test
- * code only. Fails and rewrites the file when it is out of date.
+ * and custom templates that reach the formatter's other branches, titles real and odd, long names. A path is exported as
+ * its segments. Test code only. Fails and rewrites the file when it is out of date.
  */
 class NamingExportTest {
 
@@ -86,6 +86,22 @@ class NamingExportTest {
 
     // Every template, with and without a year, so no template depends on the random draws.
     private fun explicitCases(): List<JsonObject> = buildList {
+        // Long titles of words, ending at every place around the cut: the cut falls before a space, on one, or in a word
+        for (extra in 0..12) {
+            val title = "Abcd ".repeat(60) + "x".repeat(extra)
+            val media = CanonicalMedia.Movie(title, 2010, null, "1")
+            val parsed = ParsedMediaInfo.Movie("x", null)
+            val (folder, file) = movieTemplates[1]
+            add(buildJsonObject {
+                put("input", buildJsonObject {
+                    put("kind", "movie"); put("title", title); put("year", 2010); put("imdbId", null as String?); put("tmdbId", "1")
+                    put("resolution", null as String?); put("quality", null as String?); put("hdr", null as String?)
+                    put("edition", null as String?); put("releaseGroup", null as String?); put("sourceFile", "a.mkv")
+                    put("templates", buildJsonArray { add(JsonPrimitive(folder)); add(JsonPrimitive(file)) })
+                })
+                put("output", render { formatter.formatMoviePath(folder, file, media, parsed, Path("a.mkv")) })
+            })
+        }
         val parsedMovie = ParsedMediaInfo.Movie("x", null, "1080p", "BluRay", null, "YTS", null)
         val parsedEpisode = ParsedMediaInfo.Episode("x", 1, 1, null, "720p", null, null, null, null)
         for (year in listOf(null, 2010)) {

@@ -10,6 +10,660 @@
   {
    "groups": [
     {
+     "name": "TV A",
+     "type": "TV",
+     "parts": [
+      {
+       "name": "A1",
+       "order": 1,
+       "episodes": [
+        [
+         1,
+         1,
+         "Episode 1"
+        ],
+        [
+         1,
+         2,
+         "Episode 2"
+        ],
+        [
+         1,
+         3,
+         "Episode 3"
+        ],
+        [
+         1,
+         4,
+         "Episode 4"
+        ],
+        [
+         1,
+         5,
+         "Episode 5"
+        ],
+        [
+         1,
+         6,
+         "Episode 6"
+        ],
+        [
+         1,
+         7,
+         "Episode 7"
+        ],
+        [
+         1,
+         8,
+         "Episode 8"
+        ],
+        [
+         1,
+         9,
+         "Episode 9"
+        ],
+        [
+         1,
+         10,
+         "Episode 10"
+        ],
+        [
+         1,
+         11,
+         "Episode 11"
+        ],
+        [
+         1,
+         12,
+         "Episode 12"
+        ]
+       ]
+      },
+      {
+       "name": "A2",
+       "order": 2,
+       "episodes": [
+        [
+         1,
+         13,
+         "Episode 13"
+        ],
+        [
+         1,
+         14,
+         "Episode 14"
+        ],
+        [
+         1,
+         15,
+         "Episode 15"
+        ],
+        [
+         1,
+         16,
+         "Episode 16"
+        ],
+        [
+         1,
+         17,
+         "Episode 17"
+        ],
+        [
+         1,
+         18,
+         "Episode 18"
+        ],
+        [
+         1,
+         19,
+         "Episode 19"
+        ],
+        [
+         1,
+         20,
+         "Episode 20"
+        ],
+        [
+         1,
+         21,
+         "Episode 21"
+        ],
+        [
+         1,
+         22,
+         "Episode 22"
+        ],
+        [
+         1,
+         23,
+         "Episode 23"
+        ],
+        [
+         1,
+         24,
+         "Episode 24"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "TV B",
+     "type": "TV",
+     "parts": [
+      {
+       "name": "B1",
+       "order": 1,
+       "episodes": [
+        [
+         1,
+         1,
+         "Episode 1"
+        ],
+        [
+         1,
+         2,
+         "Episode 2"
+        ],
+        [
+         1,
+         3,
+         "Episode 3"
+        ],
+        [
+         1,
+         4,
+         "Episode 4"
+        ],
+        [
+         1,
+         5,
+         "Episode 5"
+        ],
+        [
+         1,
+         6,
+         "Episode 6"
+        ],
+        [
+         1,
+         7,
+         "Episode 7"
+        ],
+        [
+         1,
+         8,
+         "Episode 8"
+        ],
+        [
+         1,
+         9,
+         "Episode 9"
+        ],
+        [
+         1,
+         10,
+         "Episode 10"
+        ],
+        [
+         1,
+         11,
+         "Episode 11"
+        ],
+        [
+         1,
+         12,
+         "Episode 12"
+        ],
+        [
+         1,
+         13,
+         "Episode 13"
+        ]
+       ]
+      },
+      {
+       "name": "B2",
+       "order": 2,
+       "episodes": [
+        [
+         1,
+         14,
+         "Episode 14"
+        ],
+        [
+         1,
+         15,
+         "Episode 15"
+        ],
+        [
+         1,
+         16,
+         "Episode 16"
+        ],
+        [
+         1,
+         17,
+         "Episode 17"
+        ],
+        [
+         1,
+         18,
+         "Episode 18"
+        ],
+        [
+         1,
+         19,
+         "Episode 19"
+        ],
+        [
+         1,
+         20,
+         "Episode 20"
+        ],
+        [
+         1,
+         21,
+         "Episode 21"
+        ],
+        [
+         1,
+         22,
+         "Episode 22"
+        ],
+        [
+         1,
+         23,
+         "Episode 23"
+        ],
+        [
+         1,
+         24,
+         "Episode 24"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Production",
+     "type": "PRODUCTION",
+     "parts": [
+      {
+       "name": "P1",
+       "order": 1,
+       "episodes": [
+        [
+         1,
+         1,
+         "Episode 1"
+        ],
+        [
+         1,
+         2,
+         "Episode 2"
+        ],
+        [
+         1,
+         3,
+         "Episode 3"
+        ],
+        [
+         1,
+         4,
+         "Episode 4"
+        ],
+        [
+         1,
+         5,
+         "Episode 5"
+        ],
+        [
+         1,
+         6,
+         "Episode 6"
+        ],
+        [
+         1,
+         7,
+         "Episode 7"
+        ],
+        [
+         1,
+         8,
+         "Episode 8"
+        ],
+        [
+         1,
+         9,
+         "Episode 9"
+        ],
+        [
+         1,
+         10,
+         "Episode 10"
+        ],
+        [
+         1,
+         11,
+         "Episode 11"
+        ],
+        [
+         1,
+         12,
+         "Episode 12"
+        ]
+       ]
+      },
+      {
+       "name": "P2",
+       "order": 2,
+       "episodes": [
+        [
+         1,
+         13,
+         "Episode 13"
+        ],
+        [
+         1,
+         14,
+         "Episode 14"
+        ],
+        [
+         1,
+         15,
+         "Episode 15"
+        ],
+        [
+         1,
+         16,
+         "Episode 16"
+        ],
+        [
+         1,
+         17,
+         "Episode 17"
+        ],
+        [
+         1,
+         18,
+         "Episode 18"
+        ],
+        [
+         1,
+         19,
+         "Episode 19"
+        ],
+        [
+         1,
+         20,
+         "Episode 20"
+        ],
+        [
+         1,
+         21,
+         "Episode 21"
+        ],
+        [
+         1,
+         22,
+         "Episode 22"
+        ],
+        [
+         1,
+         23,
+         "Episode 23"
+        ],
+        [
+         1,
+         24,
+         "Episode 24"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Absolute",
+     "type": "ABSOLUTE",
+     "parts": [
+      {
+       "name": "All",
+       "order": 1,
+       "episodes": [
+        [
+         1,
+         1,
+         "Episode 1"
+        ],
+        [
+         1,
+         2,
+         "Episode 2"
+        ],
+        [
+         1,
+         3,
+         "Episode 3"
+        ],
+        [
+         1,
+         4,
+         "Episode 4"
+        ],
+        [
+         1,
+         5,
+         "Episode 5"
+        ],
+        [
+         1,
+         6,
+         "Episode 6"
+        ],
+        [
+         1,
+         7,
+         "Episode 7"
+        ],
+        [
+         1,
+         8,
+         "Episode 8"
+        ],
+        [
+         1,
+         9,
+         "Episode 9"
+        ],
+        [
+         1,
+         10,
+         "Episode 10"
+        ],
+        [
+         1,
+         11,
+         "Episode 11"
+        ],
+        [
+         1,
+         12,
+         "Episode 12"
+        ],
+        [
+         1,
+         13,
+         "Episode 13"
+        ],
+        [
+         1,
+         14,
+         "Episode 14"
+        ],
+        [
+         1,
+         15,
+         "Episode 15"
+        ],
+        [
+         1,
+         16,
+         "Episode 16"
+        ],
+        [
+         1,
+         17,
+         "Episode 17"
+        ],
+        [
+         1,
+         18,
+         "Episode 18"
+        ],
+        [
+         1,
+         19,
+         "Episode 19"
+        ],
+        [
+         1,
+         20,
+         "Episode 20"
+        ],
+        [
+         1,
+         21,
+         "Episode 21"
+        ],
+        [
+         1,
+         22,
+         "Episode 22"
+        ],
+        [
+         1,
+         23,
+         "Episode 23"
+        ],
+        [
+         1,
+         24,
+         "Episode 24"
+        ],
+        [
+         1,
+         25,
+         "Episode 25"
+        ],
+        [
+         1,
+         26,
+         "Episode 26"
+        ],
+        [
+         1,
+         27,
+         "Episode 27"
+        ],
+        [
+         1,
+         28,
+         "Episode 28"
+        ],
+        [
+         1,
+         29,
+         "Episode 29"
+        ],
+        [
+         1,
+         30,
+         "Episode 30"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "queries": [
+    {
+     "season": 1,
+     "episode": 1,
+     "providerHasSeason": true,
+     "resolution": {
+      "kind": "found",
+      "season": 1,
+      "episode": 1,
+      "title": "Episode 1",
+      "group": 0,
+      "part": 0
+     }
+    },
+    {
+     "season": 1,
+     "episode": 13,
+     "providerHasSeason": true,
+     "resolution": {
+      "kind": "found",
+      "season": 1,
+      "episode": 13,
+      "title": "Episode 13",
+      "group": 1,
+      "part": 0
+     }
+    },
+    {
+     "season": 2,
+     "episode": 1,
+     "providerHasSeason": false,
+     "resolution": {
+      "kind": "ambiguous",
+      "groups": [
+       0,
+       1
+      ]
+     }
+    },
+    {
+     "season": 2,
+     "episode": 12,
+     "providerHasSeason": false,
+     "resolution": {
+      "kind": "found",
+      "season": 1,
+      "episode": 24,
+      "title": "Episode 24",
+      "group": 0,
+      "part": 1
+     }
+    },
+    {
+     "season": 1,
+     "episode": 30,
+     "providerHasSeason": true,
+     "resolution": {
+      "kind": "found",
+      "season": 1,
+      "episode": 30,
+      "title": "Episode 30",
+      "group": 3,
+      "part": 0
+     }
+    },
+    {
+     "season": 3,
+     "episode": 1,
+     "providerHasSeason": true,
+     "resolution": {
+      "kind": "notFound"
+     }
+    }
+   ]
+  },
+  {
+   "groups": [
+    {
      "name": "Group 0",
      "type": "DIGITAL",
      "parts": [
