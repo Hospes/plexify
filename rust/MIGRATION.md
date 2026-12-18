@@ -29,6 +29,7 @@ Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `ming
 | The wording of network errors (connection, TLS, DNS) | Kotlin prints curl's reason. Rust's HTTP client has its own messages. The kind of failure and how the file is counted must still match. |
 | The error text for a TMDB body that isn't valid JSON, or has a value of the wrong type | Kotlin prints kotlinx's message, with the offset and the input. The kind of failure must still match, and a missing required field gives kotlinx's exact message. |
 | Non-standard JSON from TMDB (unquoted keys or values, numbers with a leading zero) | Kotlin's lenient parser reads it; Rust's fails, as for a body that isn't JSON. TMDB sends standard JSON. |
+| A number written with an exponent but no sign (`87432e0`) where TMDB sends text, such as an ID | kotlinx keeps the text as written; Rust's parser adds the sign (`87432e+0`). TMDB writes its IDs as plain numbers. |
 | A TMDB body in a charset other than UTF-8 | Kotlin decodes it in the charset of its `Content-Type`; Rust reads it as UTF-8. TMDB sends UTF-8. |
 | HTTP below the TMDB client: redirects, proxies from the environment, compression, request headers, how a `Content-Type` is parsed, a `Content-Length` that doesn't fit, a body cut off mid-transfer | Rust uses its HTTP clients' own behavior (curl on Windows, ureq on Linux) instead of copying Ktor's. What TMDB is asked, the retries, timeouts and unreachable counter, the results and errors, and how JSON is read must still match. |
 | On Linux, the connect timeout of a TMDB request | curl's covers the name lookup and the connection together; ureq gives each the full timeout, so a stalled lookup followed by a stalled connection can wait up to twice as long. |
@@ -189,6 +190,7 @@ The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachab
 | 2026-12-18 | PRs into `rust/main` must also pass the Kotlin checks. |
 | 2026-12-18 | HTTPS: libcurl with Schannel on Windows, ureq with rustls on Linux. |
 | 2026-12-18 | Accepted differences added: TMDB's JSON error text, non-standard JSON, non-UTF-8 bodies, and the Linux connect timeout. |
+| 2026-12-18 | Accepted difference added: a number with an unsigned exponent read as text. |
 | 2026-12-18 | The HTTP layer doesn't copy Ktor: it uses the Rust clients' own behavior, and HTTP errors are handled apart if any show up. Only the TMDB client above it must match Kotlin. |
 
 ## Kotlin bugs found
