@@ -3,6 +3,9 @@
 build/
 .kotlin/
 
+# Rust
+/rust/target/
+
 # API keys for local builds (see CLAUDE.md "API keys")
 /local.properties
 *.env*
