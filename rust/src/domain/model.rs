@@ -342,11 +342,6 @@ impl PartialEq for SeasonTitles {
     }
 }
 
-/// Kotlin's `Double.equals`: NaN equals NaN, and 0.0 differs from -0.0.
-fn kotlin_double_equals(a: f64, b: f64) -> bool {
-    (a.is_nan() && b.is_nan()) || a.to_bits() == b.to_bits()
-}
-
 impl PartialEq for SearchResult {
     /// As Kotlin's data class compares: every field, the confidence by `Double.equals`.
     fn eq(&self, other: &SearchResult) -> bool {
@@ -355,7 +350,7 @@ impl PartialEq for SearchResult {
             && self.imdb_id == other.imdb_id
             && self.tmdb_id == other.tmdb_id
             && self.provider == other.provider
-            && kotlin_double_equals(self.match_confidence, other.match_confidence)
+            && crate::kotlin::double::equals(self.match_confidence, other.match_confidence)
             && self.original_title == other.original_title
             && self.alternative_titles == other.alternative_titles
     }
