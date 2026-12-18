@@ -13,14 +13,17 @@
 //! - `$` also matches before a line terminator (or `\r\n`) that ends the text.
 //! - `IGNORE_CASE` has three rules, none of them Rust's case folding: a single literal matches a character with the
 //!   same `lowercaseChar()`; a run of literals compares each character with `Char.equals(ignoreCase = true)`; a
-//!   character class (single literals separated by `|` included) takes a character when its `uppercaseChar()` or its
-//!   `lowercaseChar()` is in the class. So the translation never uses `(?i)`: it spells out which characters match.
+//!   character class takes a character when its `uppercaseChar()` or its `lowercaseChar()` is in the class. An
+//!   alternative that is one literal followed by `|` starts such a class, which also takes each following alternative
+//!   that is one literal (`(?:S|x|Season)`, but not the `S` of `(?:Season|S)`). So the translation never uses `(?i)`:
+//!   it spells out which characters match.
 //!
 //! The translation supports the syntax Plexify's patterns use: literals, escapes of punctuation, `\d \D \s \S \w \b`,
 //! `\p{L}`, `\p{N}`, classes with ranges, `[^…]`, groups (capturing, `(?:`, lookaround), greedy and lazy quantifiers,
-//! `|`, `^` and `$`. It rejects anything else, and one case it can't reproduce: under `IGNORE_CASE`, a pattern that
-//! starts with a single literal whose two rules disagree (Kotlin's search then compares by `Char.equals`, but a
-//! whole-text match by `lowercaseChar()`).
+//! `|`, `^` and `$`. It rejects anything else, class members outside the BMP, and the cases it can't reproduce: under
+//! `IGNORE_CASE`, a single literal whose two rules disagree where Kotlin searches for it by `Char.equals` instead of
+//! testing it by `lowercaseChar()`: first in the pattern, right after a greedy `.*` or `.+`, or first in a
+//! lookbehind.
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write;
@@ -236,6 +239,8 @@ enum Token {
     /// A character that stands for itself, escaped or not.
     Literal(char),
     Class(ClassSpec),
+    /// `.`
+    Dot,
     /// Anything else, already translated.
     Other(String),
     /// `(`, `(?:`, `(?=`, `(?!`, `(?<=` or `(?<!`.
@@ -248,13 +253,18 @@ enum Token {
 fn translate(pattern: &str, ignore_case: bool) -> Result<String, String> {
     let tokens = tokenize(pattern)?;
     let kinds = literal_kinds(&tokens);
-    if ignore_case
-        && let (Some(Token::Literal(c)), Some(LiteralKind::Single)) = (tokens.first(), kinds[0])
-        && run_variants(*c) != single_variants(*c)
-    {
-        return Err(format!(
-            "under IGNORE_CASE, Kotlin's search and match rules disagree for a leading {c:?}"
-        ));
+    if ignore_case {
+        for (index, (token, kind)) in tokens.iter().zip(&kinds).enumerate() {
+            if let (Token::Literal(c), Some(LiteralKind::Single)) = (token, kind)
+                && searched_by_equals(&tokens, index)
+                && run_variants(*c) != single_variants(*c)
+            {
+                return Err(format!(
+                    "under IGNORE_CASE, Kotlin searches for the {c:?} at {index} by Char.equals but matches it by \
+                     lowercaseChar()"
+                ));
+            }
+        }
     }
     let mut out = String::new();
     for (token, kind) in tokens.iter().zip(&kinds) {
@@ -266,6 +276,7 @@ fn translate(pattern: &str, ignore_case: bool) -> Result<String, String> {
             )),
             Token::Class(spec) => out.push_str(&compile_class(spec, ignore_case)),
             Token::Other(text) | Token::Open(text) => out.push_str(text),
+            Token::Dot => write!(out, "[^{LINE_TERMINATOR}]").expect("writing to a String"),
             Token::Close => out.push(')'),
             Token::Bar => out.push('|'),
             Token::Dollar => {
@@ -274,6 +285,18 @@ fn translate(pattern: &str, ignore_case: bool) -> Result<String, String> {
         }
     }
     Ok(out)
+}
+
+/// Whether Kotlin finds the node at [index] with its `find`/`findBack`, which for a single literal compares by
+/// `Char.equals(ignoreCase)` (`indexOf`/`lastIndexOf`) instead of its own `lowercaseChar()` rule: when it starts the
+/// pattern, follows a greedy `.*` or `.+` (`DotQuantifierSet`), or starts a lookbehind (`LookBehindSetBase`).
+fn searched_by_equals(tokens: &[Token], index: usize) -> bool {
+    let greedy_dot = index >= 2
+        && tokens[index - 2] == Token::Dot
+        && matches!(&tokens[index - 1], Token::Other(quantifier) if quantifier == "*" || quantifier == "+");
+    let lookbehind_start = index >= 1
+        && matches!(&tokens[index - 1], Token::Open(opener) if opener.starts_with("(?<"));
+    index == 0 || greedy_dot || lookbehind_start
 }
 
 /// Whether Kotlin's lexer counts a token as a literal ("letter" in its sources).
@@ -617,7 +640,7 @@ fn tokenize(pattern: &str) -> Result<Vec<Token>, String> {
                 i += 1;
             }
             '.' => {
-                tokens.push(Token::Other(format!("[^{LINE_TERMINATOR}]")));
+                tokens.push(Token::Dot);
                 i += 1;
             }
             '*' | '+' | '?' => {
@@ -776,6 +799,9 @@ fn class(chars: &[char], start: usize) -> Result<(ClassSpec, usize), String> {
     }
     if i >= chars.len() {
         return Err(format!("unclosed class at {start}"));
+    }
+    if spec.ranges.iter().any(|&(_, last)| last > 0xFFFF) {
+        return Err(format!("class member outside the BMP at {start}"));
     }
     if spec.negated
         && spec
@@ -989,6 +1015,24 @@ mod tests {
         assert!(
             translate(r"a\d", true).is_ok(),
             "a leading single literal whose rules agree"
+        );
+        assert!(translate(r"^.*s\d", true).is_err(), "after a greedy .*");
+        assert!(translate(r"^.+s\d", true).is_err(), "after a greedy .+");
+        assert!(
+            translate(r"(?<=s\d{1,2})x", true).is_err(),
+            "first in a lookbehind"
+        );
+        assert!(
+            translate(r"^.*?s\d", true).is_ok(),
+            "a lazy .*? tests the literal by its own rule"
+        );
+        assert!(
+            translate(r"x\s(?:Season|S)\d", true).is_ok(),
+            "elsewhere a single literal is tested by its own rule"
+        );
+        assert!(
+            translate("[\u{1F600}]", false).is_err(),
+            "a class member outside the BMP"
         );
     }
 
