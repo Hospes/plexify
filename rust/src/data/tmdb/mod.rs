@@ -3,6 +3,7 @@
 pub mod credentials;
 pub mod dto;
 pub mod http;
+pub mod net;
 pub mod provider;
 
 pub use credentials::{Source, TmdbCredentials};

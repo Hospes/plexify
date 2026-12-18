@@ -8,6 +8,16 @@ fancy-regex = "0.21.0"
 # The order of a body's keys and the text of its numbers, which kotlinx reads (src/data/json.rs).
 serde_json = { version = "1.0.157", features = ["preserve_order", "arbitrary_precision"] }
 
+# HTTPS as the Kotlin binary does it (rust/MIGRATION.md, Phase 3): libcurl with Schannel on Windows, which checks
+# revocation the same way, and on Linux ureq with rustls and the CA bundle Kotlin picks.
+[target.'cfg(windows)'.dependencies]
+curl = { version = "0.4.49", default-features = false, features = ["static-curl", "ssl"] }
+
+[target.'cfg(not(windows))'.dependencies]
+ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-provider", "gzip", "socks-proxy"] }
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls-pki-types = { version = "1.16.0", features = ["std"] }
+
 [profile.release]
 opt-level = "z"     # optimize for size
 lto = true          # link-time optimization across all crates
