@@ -4,7 +4,7 @@ Shared by the Kotlin and Rust tests of the Rust migration (rust/MIGRATION.md, Ph
 
 | File | What it holds | Who writes it |
 |---|---|---|
-| `inputs-kotlin-tests.json` | Every file name (with its folders) the Kotlin parser tests use, extracted once from `MovieFilenameParserTest`, `EpisodeFilenameParserTest`, `MediaIdParserTest` and `PathFormatterTest` | by hand from now on (the Kotlin tests are frozen) |
+| `inputs-kotlin-tests.json` | The file names (with their folders) of the Kotlin parser test classes `MovieFilenameParserTest`, `EpisodeFilenameParserTest`, `MediaIdParserTest` and `PathFormatterTest` that are written out as text, and the one `DefaultFileOrganizerTest` parses. Extracted once; names the tests build in code are not in it | by hand from now on (the Kotlin tests are frozen) |
 | `inputs-edge-cases.json` | Names where Kotlin/Native's regex and text rules differ from Rust's, each with its reason (`why`) | by hand |
 | `expected.json` | Each input, with what the Kotlin parser makes of it | `ParserExportTest` (Kotlin) |
 
