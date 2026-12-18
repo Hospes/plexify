@@ -43,8 +43,6 @@ pub enum ErrorKind {
     IllegalArgument,
     /// A JSON body that doesn't fit what was asked for (Kotlin: Ktor's `JsonConvertException`).
     JsonConvert,
-    /// A `Content-Type` Ktor can't parse (Kotlin: Ktor's `BadContentTypeFormatException`).
-    BadContentType,
     /// A failure whose message carried a credential, retold with it masked (Kotlin: `TmdbRedactedException`).
     Redacted,
 }
@@ -63,7 +61,6 @@ impl ErrorKind {
             ErrorKind::IllegalState => "IllegalStateException",
             ErrorKind::IllegalArgument => "IllegalArgumentException",
             ErrorKind::JsonConvert => "JsonConvertException",
-            ErrorKind::BadContentType => "BadContentTypeFormatException",
             ErrorKind::Redacted => "TmdbRedactedException",
         }
     }

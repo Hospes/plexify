@@ -59,14 +59,10 @@ impl Transport for FakeTransport {
 
 /// The request as the export records it: Ktor's encoded path, the parameters sorted by name.
 fn request_json(request: &HttpRequest) -> Value {
-    let target = &request.target;
-    let mut parameters = target.query.clone();
+    let mut parameters = request.query.clone();
     parameters.sort_by(|a, b| a.0.cmp(&b.0));
     json!({
-        "scheme": target.scheme,
-        "host": target.host,
-        "port": target.effective_port(),
-        "path": target.path,
+        "path": format!("/3/{}", request.path),
         "parameters": parameters.iter().map(|(name, value)| json!([name, value])).collect::<Vec<_>>(),
         "authorization": request.bearer.as_ref().map(|token| format!("Bearer {token}")),
         "requestTimeoutMillis": request.request_timeout.as_millis() as u64,
