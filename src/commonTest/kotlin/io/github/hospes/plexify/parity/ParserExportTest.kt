@@ -6,11 +6,7 @@ import io.github.hospes.plexify.core.corpus.sceneNames
 import io.github.hospes.plexify.domain.model.MediaId
 import io.github.hospes.plexify.domain.model.ParsedMediaInfo
 import io.github.hospes.plexify.domain.service.MediaFilenameParser
-import kotlinx.io.buffered
 import kotlinx.io.files.Path
-import kotlinx.io.files.SystemFileSystem
-import kotlinx.io.readString
-import kotlinx.io.writeString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -60,11 +56,7 @@ class ParserExportTest {
             }
         }) + "\n"
 
-        val file = Path(dir, "expected.json")
-        val committed = if (SystemFileSystem.exists(file)) SystemFileSystem.source(file).buffered().use { it.readString() } else null
-        if (committed?.replace("\r\n", "\n") == exported) return
-        SystemFileSystem.sink(file).buffered().use { it.writeString(exported) }
-        fail("$file was out of date and has been rewritten (${unique.size} cases): review it with git diff and commit it")
+        checkExport(Path(dir, "expected.json"), exported, "${unique.size} cases")
     }
 
     private data class Input(val name: String, val parent: String?, val grandparent: String?)
@@ -76,7 +68,7 @@ class ParserExportTest {
     }
 
     private fun readInputs(fileName: String): List<Input> {
-        val text = SystemFileSystem.source(Path(dir, fileName)).buffered().use { it.readString() }
+        val text = readText(Path(dir, fileName))
         return Json.parseToJsonElement(text).jsonArray.map { element ->
             val fields = element.jsonObject
             fun field(key: String) = (fields[key] as? JsonPrimitive)?.takeUnless { it is JsonNull }?.content
