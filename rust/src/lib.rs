@@ -3,5 +3,6 @@
 
 pub mod data;
 pub mod domain;
+pub mod files;
 pub mod kotlin;
 pub mod logging;
