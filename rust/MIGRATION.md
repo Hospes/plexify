@@ -60,8 +60,8 @@ Exported sets:
 - naming cases (the strategies and `PathFormatter`)
 - ranking and scoring cases (`MatchRanker`, title similarity, year scores, score formatting, `EpisodeGroupMapper`)
 - the TMDB client's behavior against a fake TMDB (requests, retry waits, results, errors, log lines)
-- the corpus: the recorded TMDB of `CorpusTmdb.kt` as request → response pairs, and the expected `CorpusTest` blocks
-- the transcripts of `TranscriptTest` (concise and verbose)
+- the corpus: what the hand-written TMDB of `CorpusTmdb.kt` answers, and each run of `CorpusTest`, `RequestBudgetTest` and `ImdbIdFromAliasLookupTest` with its output (concise and verbose), requests, counts and library paths (Phase 4)
+- the transcripts of `TranscriptTest` (concise and verbose), read from its source, which `TranscriptTest` checks against Kotlin (Phase 4)
 - a long list of real filenames for differential runs (the corpus names; a listing of a real library isn't available, see Phase 1)
 - edge cases where Kotlin/Native's rules and Rust's differ, each with its reason
 - Kotlin's Unicode data (categories, case mappings, the final-sigma sets), which the Rust port builds into the binary
@@ -145,10 +145,10 @@ Comes after Phase 5: its gate compares transcripts and corpus paths, which go th
 
 `MetadataCache`, `MetadataRepository`, `MatchSearch`, `MovieMatcher`, `ShowMatcher`, `EpisodeResolver`, `MediaProcessor`, `FileOutcome`, logging.
 
-- [ ] Export the corpus (recorded TMDB and expected blocks) and the transcripts
-- [ ] Port the code
-- [ ] Port the processor scenarios (`IdLookupTest`, `EpisodeFallbackTest`, `MetadataRepositoryCacheTest` and the other `core` tests, and the Linux `UnsupportedSourceTest`)
-- [ ] The requests for the corpus match Kotlin's (`RequestBudgetTest`), moved here from Phase 3
+- [x] Export the corpus and the transcripts (`testdata/corpus/`, written by `CorpusExportTest`; `testdata/transcripts/`, written by `TranscriptExportTest`). The corpus export holds what the hand-written TMDB answers and every run of `CorpusTest`, `RequestBudgetTest` and `ImdbIdFromAliasLookupTest`: its output, concise and verbose, every request in order, its counts and where each file went. The transcripts are read from `TranscriptTest`'s source, which `TranscriptTest` checks against Kotlin; their scenarios are code, ported by hand.
+- [x] Port the code (`rust/src/core/`)
+- [x] Port the processor scenarios (`tests/transcripts.rs`, `tests/processor_lookups.rs`, `tests/processor_searches.rs`, `tests/processor_failures.rs`), the Linux `UnsupportedSourceTest` included. `LookupCancellationTest` cancels the run's coroutine, which has no Rust counterpart (the client blocks, and Ctrl+C ends the process); its two tests became tests of the request each run makes first after the search.
+- [x] The requests for the corpus match Kotlin's (`RequestBudgetTest`), moved here from Phase 3: `tests/corpus_parity.rs` checks every request of every corpus run, in order
 
 **Gate:** the corpus blocks and all transcripts match character for character.
 
