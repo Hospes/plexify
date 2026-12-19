@@ -37,8 +37,8 @@ import kotlin.test.Test
  * `tmdb.json` holds what each fake TMDB answers: a body by request key, and the keys TMDB answers with a 404 on
  * purpose; any other request gets the 404 too (see `TmdbResponder`). `runs.json` holds each run: its names and template,
  * everything it printed (concise and verbose, with the temporary folders as `<source>` and `<library>`), every request
- * in order (path and parameters), its counts, where each file went (as `CorpusTest` describes it), and the
- * `CorpusTest` block a corpus test compares. Test code only. Fails and rewrites a file when it is out of date.
+ * in order (path and parameters), its counts, and where each file went (as `CorpusTest` describes it): everything a
+ * `CorpusTest` block is made of. Test code only. Fails and rewrites a file when it is out of date.
  */
 class CorpusExportTest {
 
