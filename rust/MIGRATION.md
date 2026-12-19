@@ -87,7 +87,7 @@ Exported sets:
 | Regex | Kotlin `Regex` | `regex`, plus `fancy-regex` for lookarounds |
 | HTTP | Ktor + curl, coroutines | blocking, no async runtime (files are processed one at a time): libcurl with Schannel on Windows (the `curl` crate, built in statically), `ureq` with `rustls` and `ring` on Linux |
 | HTTPS certificates | Schannel on Windows (the Windows certificate store, with Schannel's default revocation check); on Linux, `SSL_CERT_FILE`, then `CURL_CA_BUNDLE`, then the first CA bundle found in a list of distro paths | the same: Schannel through libcurl on Windows; on Linux, rustls trusting only the bundle Kotlin picks, with no revocation check, as curl with OpenSSL does by default |
-| Files | kotlinx-io + Win32 wrappers in C | `std::fs`, which makes long Windows paths work internally (to verify in Phase 5), plus a small crate or `windows-sys` for file identity |
+| Files | kotlinx-io + Win32 wrappers in C | `std::fs`, which handles long Windows paths itself, plus `windows-sys` for file identities and symlink tags |
 | Built-in TMDB key, version | `buildconfig` plugin, `git describe` in Gradle | a `build.rs` script that reads the same sources |
 
 Each choice is confirmed when its phase starts, against the crate's own docs.
@@ -138,21 +138,26 @@ The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachab
 
 ### Phase 4: pipeline
 
+Comes after Phase 5: its gate compares transcripts and corpus paths, which go through the organizer and the folder walk.
+
 `MetadataCache`, `MetadataRepository`, `MatchSearch`, `MovieMatcher`, `ShowMatcher`, `EpisodeResolver`, `MediaProcessor`, `FileOutcome`, logging.
 
 - [ ] Export the corpus (recorded TMDB and expected blocks) and the transcripts
 - [ ] Port the code
-- [ ] Port the processor scenarios (`IdLookupTest`, `EpisodeFallbackTest`, `MetadataRepositoryCacheTest` and the other `core` tests)
+- [ ] Port the processor scenarios (`IdLookupTest`, `EpisodeFallbackTest`, `MetadataRepositoryCacheTest` and the other `core` tests, and the Linux `UnsupportedSourceTest`)
 - [ ] The requests for the corpus match Kotlin's (`RequestBudgetTest`), moved here from Phase 3
 
 **Gate:** the corpus blocks and all transcripts match character for character.
 
 ### Phase 5: files
 
+Done before Phase 4, whose gate needs the organizer.
+
 `FileSystemUtils`, `walkFiles` with `FileNameOrder`, `DefaultFileOrganizer` (hardlink, move, overwrite, claimed targets, same-volume check), Windows long paths and symlinks.
 
-- [ ] Port the code
-- [ ] Port `DefaultFileOrganizerTest`, `FileSystemUtilsTest` and the platform tests
+- [x] Export the name order (`testdata/files/`, written by `FilesExportTest`): the corpus's folders and files, the parsed titles and edge cases, sorted, and 3,000 compared pairs
+- [x] Port the code (`rust/src/files/`) on `std::fs`, which handles Windows paths past MAX_PATH itself, with `windows-sys` for file identities and symlink tags on Windows
+- [x] Port `DefaultFileOrganizerTest` and `FileSystemUtilsTest`, scenario for scenario (`tests/organizer.rs`, `tests/file_system.rs`), and the Windows test of unreachable link targets. The test of a walk iterated twice became one that two walks record their folders apart: the Rust walk returns a list. The Linux `UnsupportedSourceTest` runs the processor, so it moves to Phase 4.
 
 **Gate:** the tests pass on Linux and Windows CI.
 
@@ -191,6 +196,7 @@ The DTOs, `TmdbCredentials`, `TmdbHttp` (timeouts, retries on 429, the unreachab
 | 2026-12-18 | HTTPS: libcurl with Schannel on Windows, ureq with rustls on Linux. |
 | 2026-12-18 | Accepted differences added: TMDB's JSON error text, non-standard JSON, non-UTF-8 bodies, and the Linux connect timeout. |
 | 2026-12-18 | Accepted difference added: a number with an unsigned exponent read as text. |
+| 2026-12-19 | Phase 5 (files) comes before Phase 4 (pipeline), whose gate needs the organizer. |
 | 2026-12-18 | The HTTP layer doesn't copy Ktor: it uses the Rust clients' own behavior, and HTTP errors are handled apart if any show up. Only the TMDB client above it must match Kotlin. |
 
 ## Kotlin bugs found

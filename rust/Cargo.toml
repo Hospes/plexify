@@ -12,6 +12,8 @@ serde_json = { version = "1.0.157", features = ["preserve_order", "arbitrary_pre
 # revocation the same way, and on Linux ureq with rustls and the CA bundle Kotlin picks.
 [target.'cfg(windows)'.dependencies]
 curl = { version = "0.4.49", default-features = false, features = ["static-curl", "ssl"] }
+# File identities and symlink tags, which std doesn't expose on Windows (src/files/fs.rs).
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_SystemServices"] }
 
 [target.'cfg(not(windows))'.dependencies]
 ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-provider", "gzip", "socks-proxy"] }
