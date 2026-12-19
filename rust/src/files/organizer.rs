@@ -9,6 +9,7 @@ use super::fs::{
     CROSS_VOLUME_HINT, FileKind, MediaFileSystem, create_hard_link, is_same_file, random_hex,
     resolve_symbolic_link,
 };
+use super::path::{join, join_all};
 use super::walk::name;
 use crate::domain::model::{CanonicalEpisode, CanonicalMovie, ParsedMediaInfo};
 use crate::domain::naming::path_formatter::{format_episode_path, format_movie_path};
@@ -90,7 +91,7 @@ fn is_temporary_name(name: &str) -> bool {
 /// (Windows MAX_PATH) that the target itself fits in. It has no video extension, so a media server scanning the
 /// library doesn't take it for a video.
 fn temporary_path(target: &Path, prefix: &str) -> PathBuf {
-    parent(target).join(format!("{prefix}{}.tmp", random_hex()))
+    join(&parent(target), format!("{prefix}{}.tmp", random_hex()))
 }
 
 /// The folder [path] is in; "." for a bare name.
@@ -162,7 +163,7 @@ impl DefaultFileOrganizer {
             ),
         }
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error.0))?;
-        Ok(parts.iter().collect())
+        Ok(join_all(parts))
     }
 
     /// Fails when [source] and [target] are on different volumes: neither a hardlink nor a rename can cross them, and
@@ -240,12 +241,15 @@ impl DefaultFileOrganizer {
     fn replace_with_hard_link(&self, source: &Path, target: &Path) -> io::Result<()> {
         let temporary = temporary_path(target, TEMPORARY_PREFIX);
         Self::hard_link(source, &temporary)?;
-        self.file_system
-            .atomic_move(&temporary, target)
-            .map_err(|error| {
-                let _ = self.file_system.delete(&temporary);
-                other(format!("Replacing '{}' failed: {error}", target.display()))
-            })
+        if let Err(error) = self.file_system.atomic_move(&temporary, target) {
+            // As in Kotlin, a failed delete's own error is the one reported.
+            self.file_system.delete(&temporary)?;
+            return Err(other(format!(
+                "Replacing '{}' failed: {error}",
+                target.display()
+            )));
+        }
+        Ok(())
     }
 
     /// Moves the symlink [source] itself to [target], as a rename does with any file. A relative link would then point
@@ -344,7 +348,7 @@ impl FileOrganizer for DefaultFileOrganizer {
         mode: OperationMode,
         is_test_mode: bool,
     ) -> io::Result<OrganizeOutcome> {
-        let final_path = destination_root.join(self.relative_path(source, media, parsed)?);
+        let final_path = join(destination_root, self.relative_path(source, media, parsed)?);
 
         // A target an earlier file of this run claimed is never replaced: with MOVE that file has no other name. The
         // same file reached again (passed twice, or a hardlink of it) is in place. In test mode the claimant isn't at

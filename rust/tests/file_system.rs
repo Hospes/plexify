@@ -418,3 +418,174 @@ fn delete_removes_a_symlink_but_not_its_target() {
     PlatformFileSystem.delete(&dangling).unwrap();
     assert_eq!(PlatformFileSystem.list(root.path()).unwrap(), [real]);
 }
+
+// Beyond the Kotlin scenarios: what Kotlin's file code does on each platform, pinned where std would differ.
+
+#[test]
+fn listing_and_walking_join_paths_with_a_slash_as_kotlin_does() {
+    let root = TempRoot::new("plexify-walk-test");
+    write(&root.path().join("Show").join("S01E01.mkv"), "x");
+    let base = root.path().to_string_lossy().into_owned();
+
+    let listed: Vec<String> = PlatformFileSystem
+        .list(root.path())
+        .expect("listable")
+        .iter()
+        .map(|path| path.to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(listed, [format!("{base}/Show")]);
+
+    let (found, _) = walk(root.path(), &PlatformFileSystem);
+    let found: Vec<String> = found
+        .iter()
+        .map(|path| path.to_string_lossy().into_owned())
+        .collect();
+    assert_eq!(found, [format!("{base}/Show/S01E01.mkv")]);
+}
+
+#[test]
+fn a_failed_move_names_both_paths_and_the_platform_error() {
+    let root = TempRoot::new("plexify-move-test");
+    let missing = root.path().join("missing.mkv");
+    let target = root.path().join("target.mkv");
+    let error = PlatformFileSystem
+        .atomic_move(&missing, &target)
+        .expect_err("nothing to move");
+    let cause = plexify::files::fs::os_message(&io::Error::from_raw_os_error(2));
+    assert_eq!(
+        error.to_string(),
+        format!(
+            "Can't move '{}' to '{}': {cause}",
+            missing.display(),
+            target.display()
+        )
+    );
+    if cfg!(windows) {
+        assert!(cause.ends_with(" (error 2)"), "{cause}");
+    }
+}
+
+#[cfg(windows)]
+#[test]
+fn a_move_doesnt_replace_a_file_another_program_has_open() {
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows_sys::Win32::Storage::FileSystem::{
+        FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE,
+    };
+
+    let root = TempRoot::new("plexify-move-test");
+    let source = write(&root.path().join("source.mkv"), "new");
+    let target = write(&root.path().join("target.mkv"), "old");
+    // A player or a torrent client: open, letting others read, write and delete it.
+    let open = std::fs::OpenOptions::new()
+        .read(true)
+        .share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
+        .open(&target)
+        .expect("the target opens");
+
+    let error = PlatformFileSystem
+        .atomic_move(&source, &target)
+        .expect_err("MoveFileExW refuses an open target");
+    assert!(error.to_string().ends_with("(error 5)"), "{error}");
+    drop(open);
+    assert_eq!(files::read(&target), "old");
+    assert_eq!(files::read(&source), "new");
+}
+
+#[cfg(windows)]
+#[test]
+fn delete_fails_on_a_read_only_file_as_kotlin_does() {
+    let root = TempRoot::new("plexify-delete-test");
+    let file = write(&root.path().join("source.mkv"), "x");
+    let mut permissions = std::fs::metadata(&file).expect("readable").permissions();
+    permissions.set_readonly(true);
+    std::fs::set_permissions(&file, permissions.clone()).expect("made read-only");
+
+    let error = PlatformFileSystem
+        .delete(&file)
+        .expect_err("DeleteFileW refuses a read-only file");
+    assert_eq!(
+        error.to_string(),
+        format!(
+            "Can't delete '{}': {}",
+            file.display(),
+            plexify::files::fs::os_message(&io::Error::from_raw_os_error(5))
+        )
+    );
+    assert!(file.exists());
+
+    #[allow(clippy::permissions_set_readonly_false)]
+    permissions.set_readonly(false);
+    std::fs::set_permissions(&file, permissions).expect("writable again");
+}
+
+#[cfg(windows)]
+#[test]
+fn a_symlink_wsl_made_reads_as_a_regular_file_as_in_kotlin() {
+    let root = TempRoot::new("plexify-kind-test");
+    write(&root.path().join("target.mkv"), "x");
+    let Some(link) = wsl_symlink(&root.path().join("link.mkv"), "target.mkv") else {
+        return;
+    };
+
+    assert_eq!(
+        PlatformFileSystem.kind(&link).expect("readable"),
+        Some(FileKind::RegularFile)
+    );
+    assert_eq!(resolve_symbolic_link(&link).expect("readable"), None);
+    let (found, _) = walk(root.path(), &PlatformFileSystem);
+    assert_eq!(found.len(), 2, "{found:?}");
+}
+
+/// A symlink as WSL writes one on NTFS: a reparse point with WSL's own tag, which Windows itself doesn't follow.
+/// `None` where this system doesn't allow setting it, and the test is skipped; on CI it fails instead.
+#[cfg(windows)]
+fn wsl_symlink(link: &Path, target: &str) -> Option<PathBuf> {
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::Foundation::HANDLE;
+    use windows_sys::Win32::Storage::FileSystem::FILE_FLAG_OPEN_REPARSE_POINT;
+    use windows_sys::Win32::System::IO::DeviceIoControl;
+    use windows_sys::Win32::System::Ioctl::FSCTL_SET_REPARSE_POINT;
+    // WSL's tag for a symlink, IO_REPARSE_TAG_LX_SYMLINK in the Windows SDK.
+    const IO_REPARSE_TAG_LX_SYMLINK: u32 = 0xA000_001D;
+
+    let file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
+        .open(link)
+        .expect("the link file is created");
+    // The reparse data: the tag, the data's length, two reserved bytes, then the data, which for WSL's symlinks is a
+    // version (2) and the target in UTF-8.
+    let mut data = 2u32.to_le_bytes().to_vec();
+    data.extend_from_slice(target.as_bytes());
+    let mut buffer = IO_REPARSE_TAG_LX_SYMLINK.to_le_bytes().to_vec();
+    buffer.extend_from_slice(&(data.len() as u16).to_le_bytes());
+    buffer.extend_from_slice(&[0, 0]);
+    buffer.extend_from_slice(&data);
+    let mut returned = 0u32;
+    // SAFETY: the handle is open for the call, and the input buffer is the size passed.
+    let set = unsafe {
+        DeviceIoControl(
+            file.as_raw_handle() as HANDLE,
+            FSCTL_SET_REPARSE_POINT,
+            buffer.as_ptr().cast(),
+            buffer.len() as u32,
+            std::ptr::null_mut(),
+            0,
+            &mut returned,
+            std::ptr::null_mut(),
+        )
+    };
+    if set != 0 {
+        return Some(link.to_path_buf());
+    }
+    let error = io::Error::last_os_error();
+    assert!(
+        std::env::var_os("CI").is_none(),
+        "can't make a WSL symlink on CI: {error}"
+    );
+    eprintln!("Skipped: this system doesn't allow setting a WSL reparse point ({error})");
+    None
+}

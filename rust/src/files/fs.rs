@@ -1,11 +1,14 @@
 //! File operations on the user's media paths, the source tree and the library (Kotlin: `FileSystemUtils.kt` and its
-//! platform files). `std::fs` handles paths past Windows' MAX_PATH itself.
+//! platform files). `std::fs` handles paths past Windows' MAX_PATH itself; where Kotlin makes a Win32 call whose result
+//! `std::fs` would change, the Windows code makes the same call, with a `\\?\` path.
 
 use std::collections::hash_map::RandomState;
 use std::fs;
 use std::hash::{BuildHasher, Hasher};
 use std::io;
 use std::path::{Path, PathBuf};
+
+use super::path::join;
 
 /// Appended to the platform error when a hardlink fails because source and destination are on different volumes.
 pub const CROSS_VOLUME_HINT: &str =
@@ -60,18 +63,7 @@ pub struct PlatformFileSystem;
 
 impl MediaFileSystem for PlatformFileSystem {
     fn kind(&self, path: &Path) -> io::Result<Option<FileKind>> {
-        let error = match fs::metadata(path) {
-            Ok(metadata) => return Ok(Some(kind_of(&metadata))),
-            Err(error) => error,
-        };
-        let is_link = fs::symlink_metadata(path).is_ok_and(|entry| entry.file_type().is_symlink());
-        if is_link && platform::is_unreachable(&error) {
-            return Ok(Some(FileKind::DanglingLink));
-        }
-        if platform::is_missing(&error) {
-            return Ok(None);
-        }
-        Err(failure(&format!("Can't read '{}'", path.display()), &error))
+        platform::kind(path)
     }
 
     fn identity(&self, path: &Path) -> Option<FileIdentity> {
@@ -85,23 +77,18 @@ impl MediaFileSystem for PlatformFileSystem {
             .map_err(fail)?
             .map(|entry| {
                 entry
-                    .map(|entry| directory.join(entry.file_name()))
+                    .map(|entry| join(directory, entry.file_name()))
                     .map_err(fail)
             })
             .collect()
     }
 
     fn create_directories(&self, path: &Path) -> io::Result<()> {
-        fs::create_dir_all(path).map_err(|error| {
-            failure(
-                &format!("Can't create directory '{}'", path.display()),
-                &error,
-            )
-        })
+        platform::create_directories(path)
     }
 
     fn atomic_move(&self, source: &Path, destination: &Path) -> io::Result<()> {
-        fs::rename(source, destination).map_err(|error| {
+        platform::rename(source, destination).map_err(|error| {
             failure(
                 &format!(
                     "Can't move '{}' to '{}'",
@@ -114,32 +101,7 @@ impl MediaFileSystem for PlatformFileSystem {
     }
 
     fn delete(&self, path: &Path) -> io::Result<()> {
-        let fail =
-            |error: &io::Error| failure(&format!("Can't delete '{}'", path.display()), error);
-        let entry = match fs::symlink_metadata(path) {
-            Ok(entry) => entry,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
-            Err(error) => return Err(fail(&error)),
-        };
-        let removed = if platform::is_directory_entry(&entry) {
-            fs::remove_dir(path)
-        } else {
-            fs::remove_file(path)
-        };
-        match removed {
-            Err(error) if error.kind() != io::ErrorKind::NotFound => Err(fail(&error)),
-            _ => Ok(()),
-        }
-    }
-}
-
-fn kind_of(metadata: &fs::Metadata) -> FileKind {
-    if metadata.is_dir() {
-        FileKind::Directory
-    } else if metadata.is_file() || cfg!(windows) {
-        FileKind::RegularFile
-    } else {
-        FileKind::Other
+        platform::delete(path)
     }
 }
 
@@ -221,20 +183,64 @@ mod platform {
     use std::os::unix::fs::MetadataExt;
     use std::path::{Path, PathBuf};
 
-    use super::{FileIdentity, failure};
+    use super::{FileIdentity, FileKind, failure};
 
     const ENOENT: i32 = 2;
     const ENOTDIR: i32 = 20;
     const EXDEV: i32 = 18;
 
     /// `stat`'s failure for a path that isn't there.
-    pub fn is_missing(error: &io::Error) -> bool {
+    fn is_missing(error: &io::Error) -> bool {
         matches!(error.raw_os_error(), Some(ENOENT | ENOTDIR))
     }
 
-    /// A link whose target fails as missing is dangling.
-    pub fn is_unreachable(error: &io::Error) -> bool {
-        is_missing(error)
+    pub fn kind(path: &Path) -> io::Result<Option<FileKind>> {
+        match fs::metadata(path) {
+            Ok(metadata) if metadata.is_dir() => Ok(Some(FileKind::Directory)),
+            Ok(metadata) if metadata.is_file() => Ok(Some(FileKind::RegularFile)),
+            Ok(_) => Ok(Some(FileKind::Other)),
+            // stat follows a symlink, so a link whose target is missing fails the same way as a missing path.
+            Err(error) if is_missing(&error) => {
+                let is_link =
+                    fs::symlink_metadata(path).is_ok_and(|entry| entry.file_type().is_symlink());
+                Ok(is_link.then_some(FileKind::DanglingLink))
+            }
+            Err(error) => Err(failure(&format!("Can't read '{}'", path.display()), &error)),
+        }
+    }
+
+    /// Kotlin uses kotlinx-io here, whose wording differs (an accepted difference).
+    pub fn create_directories(path: &Path) -> io::Result<()> {
+        fs::create_dir_all(path).map_err(|error| {
+            failure(
+                &format!("Can't create directory '{}'", path.display()),
+                &error,
+            )
+        })
+    }
+
+    pub fn rename(source: &Path, destination: &Path) -> io::Result<()> {
+        fs::rename(source, destination)
+    }
+
+    /// Deletes the entry itself, as `remove()` does: a link, not what it points at.
+    pub fn delete(path: &Path) -> io::Result<()> {
+        let fail =
+            |error: &io::Error| failure(&format!("Can't delete '{}'", path.display()), error);
+        let entry = match fs::symlink_metadata(path) {
+            Ok(entry) => entry,
+            Err(error) if error.raw_os_error() == Some(ENOENT) => return Ok(()),
+            Err(error) => return Err(fail(&error)),
+        };
+        let removed = if entry.file_type().is_dir() {
+            fs::remove_dir(path)
+        } else {
+            fs::remove_file(path)
+        };
+        match removed {
+            Err(error) if error.raw_os_error() != Some(ENOENT) => Err(fail(&error)),
+            _ => Ok(()),
+        }
     }
 
     pub fn is_cross_volume(error: &io::Error) -> bool {
@@ -255,10 +261,6 @@ mod platform {
             .map_err(|error| failure(&format!("Can't read '{}'", path.display()), &error))
     }
 
-    pub fn is_directory_entry(entry: &fs::Metadata) -> bool {
-        entry.file_type().is_dir()
-    }
-
     pub fn plain_path(path: PathBuf) -> PathBuf {
         path
     }
@@ -266,22 +268,27 @@ mod platform {
 
 #[cfg(windows)]
 mod platform {
-    use std::fs::{self, File, OpenOptions};
+    use std::ffi::OsStr;
+    use std::fs::{File, OpenOptions};
     use std::io;
-    use std::os::windows::fs::{MetadataExt, OpenOptionsExt};
+    use std::os::windows::ffi::OsStrExt;
+    use std::os::windows::fs::OpenOptionsExt;
     use std::os::windows::io::AsRawHandle;
     use std::path::{Path, PathBuf};
 
     use windows_sys::Win32::Foundation::*;
     use windows_sys::Win32::Storage::FileSystem::{
-        BY_HANDLE_FILE_INFORMATION, FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_REPARSE_POINT,
-        FILE_ATTRIBUTE_TAG_INFO, FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT,
-        FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE, FileAttributeTagInfo,
-        GetFileInformationByHandle, GetFileInformationByHandleEx,
+        BY_HANDLE_FILE_INFORMATION, CreateDirectoryW, DeleteFileW, FILE_ATTRIBUTE_DIRECTORY,
+        FILE_ATTRIBUTE_REPARSE_POINT, FILE_FLAG_BACKUP_SEMANTICS, FILE_SHARE_DELETE,
+        FILE_SHARE_READ, FILE_SHARE_WRITE, FindClose, FindFirstFileW, GetFileAttributesW,
+        GetFileInformationByHandle, INVALID_FILE_ATTRIBUTES, MOVEFILE_REPLACE_EXISTING,
+        MoveFileExW, RemoveDirectoryW, WIN32_FIND_DATAW,
     };
-    use windows_sys::Win32::System::SystemServices::IO_REPARSE_TAG_SYMLINK;
+    use windows_sys::Win32::System::SystemServices::{
+        IO_REPARSE_TAG_MOUNT_POINT, IO_REPARSE_TAG_SYMLINK,
+    };
 
-    use super::{FileIdentity, failure};
+    use super::{FileIdentity, FileKind, failure};
 
     /// The errors opening a link's target fails with when it can't be reached: it doesn't exist, or it is on a
     /// network share whose host doesn't resolve, is offline or doesn't answer in time. Access denied or a failed logon
@@ -311,13 +318,6 @@ mod platform {
         error.raw_os_error().map(|code| code as u32)
     }
 
-    pub fn is_missing(error: &io::Error) -> bool {
-        matches!(
-            code(error),
-            Some(ERROR_FILE_NOT_FOUND | ERROR_PATH_NOT_FOUND)
-        )
-    }
-
     pub fn is_unreachable(error: &io::Error) -> bool {
         code(error).is_some_and(|code| TARGET_UNREACHABLE.contains(&code))
     }
@@ -326,63 +326,220 @@ mod platform {
         code(error) == Some(ERROR_NOT_SAME_DEVICE)
     }
 
-    /// Opens [path] for its information only: no access rights are needed, and backup semantics also opens
-    /// directories. With [entry], a link itself rather than what it points at.
-    fn open(path: &Path, entry: bool) -> io::Result<File> {
-        let flags = FILE_FLAG_BACKUP_SEMANTICS
-            | if entry {
-                FILE_FLAG_OPEN_REPARSE_POINT
+    /// The error of the Win32 call just made, as "[context]: [message] (error N)".
+    fn last_error(context: &str) -> io::Error {
+        failure(context, &io::Error::last_os_error())
+    }
+
+    fn read_error(path: &Path) -> impl Fn(&io::Error) -> io::Error {
+        let context = format!("Can't read '{}'", path.display());
+        move |error| failure(&context, error)
+    }
+
+    /// [path] as an absolute `\\?\` path, ending in a NUL, for the wide Win32 calls. These take such paths past
+    /// MAX_PATH (260 characters) without the system-wide LongPathsEnabled setting, but skip all normalization, so the
+    /// path is made absolute and normalized (`.`, `..`, `/`) first by `GetFullPathNameW`, which has no length limit.
+    fn win32_path(path: &Path) -> io::Result<Vec<u16>> {
+        let raw: Vec<u16> = path.as_os_str().encode_wide().collect();
+        let verbatim = |prefix: &str| raw.starts_with(&wide(prefix));
+        let mut full = if verbatim(r"\\?\") || verbatim(r"\\.\") {
+            raw
+        } else {
+            let absolute = std::path::absolute(path)
+                .map_err(|error| failure(&format!("Can't resolve '{}'", path.display()), &error))?;
+            let absolute: Vec<u16> = absolute.as_os_str().encode_wide().collect();
+            if let Some(share) = absolute.strip_prefix(wide(r"\\").as_slice()) {
+                [wide(r"\\?\UNC\").as_slice(), share].concat()
+            } else {
+                [wide(r"\\?\").as_slice(), &absolute].concat()
+            }
+        };
+        full.push(0);
+        Ok(full)
+    }
+
+    fn wide(text: &str) -> Vec<u16> {
+        OsStr::new(text).encode_wide().collect()
+    }
+
+    /// The attributes of the entry at [path] itself, not following a link, or `None` if there is none.
+    fn entry_attributes(path: &Path) -> io::Result<Option<u32>> {
+        let win32 = win32_path(path)?;
+        // SAFETY: the path is a NUL-terminated wide string that lives through the call.
+        let attributes = unsafe { GetFileAttributesW(win32.as_ptr()) };
+        if attributes != INVALID_FILE_ATTRIBUTES {
+            return Ok(Some(attributes));
+        }
+        let error = io::Error::last_os_error();
+        match code(&error) {
+            Some(ERROR_FILE_NOT_FOUND | ERROR_PATH_NOT_FOUND) => Ok(None),
+            _ => Err(read_error(path)(&error)),
+        }
+    }
+
+    /// The reparse tag of the entry at [path], without following it, or 0 if it isn't a reparse point.
+    fn reparse_tag(path: &Path) -> io::Result<u32> {
+        let win32 = win32_path(path)?;
+        // SAFETY: the path is a NUL-terminated wide string, and the structure is the one the call writes; the search
+        // handle is closed right away.
+        let data = unsafe {
+            let mut data: WIN32_FIND_DATAW = std::mem::zeroed();
+            let handle = FindFirstFileW(win32.as_ptr(), &mut data);
+            if handle == INVALID_HANDLE_VALUE {
+                return Err(read_error(path)(&io::Error::last_os_error()));
+            }
+            FindClose(handle);
+            data
+        };
+        Ok(
+            if data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+                data.dwReserved0
             } else {
                 0
-            };
+            },
+        )
+    }
+
+    /// Opens [path], following a link, for its information only: no access rights are needed, and backup semantics
+    /// also opens directories.
+    fn open(path: &Path) -> io::Result<File> {
         OpenOptions::new()
             .access_mode(0)
             .share_mode(FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
-            .custom_flags(flags)
+            .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
             .open(path)
     }
 
-    pub fn identity(path: &Path) -> Option<FileIdentity> {
-        let file = open(path, false).ok()?;
-        // SAFETY: the handle is open for the call, and the structure is the size the call writes.
-        let info = unsafe {
+    fn information(path: &Path) -> io::Result<BY_HANDLE_FILE_INFORMATION> {
+        let file = open(path)?;
+        // SAFETY: the handle is open for the call, and the structure is the one the call writes.
+        unsafe {
             let mut info: BY_HANDLE_FILE_INFORMATION = std::mem::zeroed();
-            (GetFileInformationByHandle(file.as_raw_handle() as HANDLE, &mut info) != 0)
-                .then_some(info)
-        }?;
+            if GetFileInformationByHandle(file.as_raw_handle() as HANDLE, &mut info) == 0 {
+                return Err(io::Error::last_os_error());
+            }
+            Ok(info)
+        }
+    }
+
+    pub fn identity(path: &Path) -> Option<FileIdentity> {
+        let info = information(path).ok()?;
         Some(FileIdentity {
             volume: u64::from(info.dwVolumeSerialNumber),
             file: (u64::from(info.nFileIndexHigh) << 32) | u64::from(info.nFileIndexLow),
         })
     }
 
+    /// The entry's own attributes, but a symlink's or junction's are its target's, as `stat` follows a link on Linux.
+    /// Other reparse points (OneDrive placeholders, deduplicated files, the symlinks WSL makes) are read as they are.
+    pub fn kind(path: &Path) -> io::Result<Option<FileKind>> {
+        let Some(mut attributes) = entry_attributes(path)? else {
+            return Ok(None);
+        };
+        if attributes & FILE_ATTRIBUTE_REPARSE_POINT != 0
+            && matches!(
+                reparse_tag(path)?,
+                IO_REPARSE_TAG_SYMLINK | IO_REPARSE_TAG_MOUNT_POINT
+            )
+        {
+            match information(path) {
+                Ok(info) => attributes = info.dwFileAttributes,
+                Err(error) if is_unreachable(&error) => return Ok(Some(FileKind::DanglingLink)),
+                Err(error) => return Err(read_error(path)(&error)),
+            }
+        }
+        Ok(Some(if attributes & FILE_ATTRIBUTE_DIRECTORY != 0 {
+            FileKind::Directory
+        } else {
+            FileKind::RegularFile
+        }))
+    }
+
+    /// Creates the missing folders from the top down, naming the one that fails, as Kotlin does.
+    pub fn create_directories(path: &Path) -> io::Result<()> {
+        let context = || format!("Can't create directory '{}'", path.display());
+        match kind(path)? {
+            Some(FileKind::Directory) => return Ok(()),
+            None => {
+                if let Some(parent) = path
+                    .parent()
+                    .filter(|parent| !parent.as_os_str().is_empty())
+                {
+                    create_directories(parent)?;
+                }
+            }
+            Some(FileKind::DanglingLink) => {
+                return Err(io::Error::other(format!(
+                    "{}: it is a broken symlink",
+                    context()
+                )));
+            }
+            Some(_) => {
+                return Err(io::Error::other(format!(
+                    "{}: a file with that name exists",
+                    context()
+                )));
+            }
+        }
+        let win32 = win32_path(path)?;
+        // SAFETY: the path is a NUL-terminated wide string that lives through the call.
+        if unsafe { CreateDirectoryW(win32.as_ptr(), std::ptr::null()) } != 0 {
+            return Ok(());
+        }
+        let error = io::Error::last_os_error();
+        // Another process may have created it in the meantime.
+        if code(&error) == Some(ERROR_ALREADY_EXISTS)
+            && matches!(kind(path), Ok(Some(FileKind::Directory)))
+        {
+            return Ok(());
+        }
+        Err(failure(&context(), &error))
+    }
+
+    /// `MoveFileExW`, which fails on a target another program has open, where `std::fs::rename` would replace it.
+    pub fn rename(source: &Path, destination: &Path) -> io::Result<()> {
+        let source = win32_path(source)?;
+        let destination = win32_path(destination)?;
+        // SAFETY: both paths are NUL-terminated wide strings that live through the call.
+        let moved = unsafe {
+            MoveFileExW(
+                source.as_ptr(),
+                destination.as_ptr(),
+                MOVEFILE_REPLACE_EXISTING,
+            )
+        };
+        if moved == 0 {
+            return Err(io::Error::last_os_error());
+        }
+        Ok(())
+    }
+
+    /// Deletes the entry itself, a link rather than what it points at: a directory symlink or junction, dangling or
+    /// not, is removed as a directory. `DeleteFileW` fails on a read-only file, where `std::fs::remove_file` would
+    /// clear the flag and delete it.
+    pub fn delete(path: &Path) -> io::Result<()> {
+        let Some(attributes) = entry_attributes(path)? else {
+            return Ok(());
+        };
+        let win32 = win32_path(path)?;
+        // SAFETY: the path is a NUL-terminated wide string that lives through the call.
+        let removed = unsafe {
+            if attributes & FILE_ATTRIBUTE_DIRECTORY != 0 {
+                RemoveDirectoryW(win32.as_ptr())
+            } else {
+                DeleteFileW(win32.as_ptr())
+            }
+        };
+        if removed == 0 {
+            return Err(last_error(&format!("Can't delete '{}'", path.display())));
+        }
+        Ok(())
+    }
+
     /// Whether [path] is a symlink itself. Other reparse points (junctions, OneDrive placeholders, deduplicated files)
     /// aren't links to a file.
     pub fn is_symbolic_link(path: &Path) -> io::Result<bool> {
-        let read_error =
-            |error: &io::Error| failure(&format!("Can't read '{}'", path.display()), error);
-        let file = open(path, true).map_err(|error| read_error(&error))?;
-        // SAFETY: the handle is open for the call, and the buffer is the size passed.
-        let tag = unsafe {
-            let mut info: FILE_ATTRIBUTE_TAG_INFO = std::mem::zeroed();
-            let read = GetFileInformationByHandleEx(
-                file.as_raw_handle() as HANDLE,
-                FileAttributeTagInfo,
-                (&raw mut info).cast(),
-                size_of::<FILE_ATTRIBUTE_TAG_INFO>() as u32,
-            );
-            if read == 0 {
-                return Err(read_error(&io::Error::last_os_error()));
-            }
-            info
-        };
-        Ok(tag.FileAttributes & FILE_ATTRIBUTE_REPARSE_POINT != 0
-            && tag.ReparseTag == IO_REPARSE_TAG_SYMLINK)
-    }
-
-    /// A directory entry, a directory symlink or junction included: those are removed as directories.
-    pub fn is_directory_entry(entry: &fs::Metadata) -> bool {
-        entry.file_attributes() & FILE_ATTRIBUTE_DIRECTORY != 0
+        Ok(reparse_tag(path)? == IO_REPARSE_TAG_SYMLINK)
     }
 
     /// [path] without the `\\?\` prefix `canonicalize` gives it.
