@@ -34,6 +34,7 @@ Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `ming
 | HTTP below the TMDB client: redirects, proxies from the environment, compression, request headers, how a `Content-Type` is parsed, a `Content-Length` that doesn't fit, a body cut off mid-transfer | Rust uses its HTTP clients' own behavior (curl on Windows, ureq on Linux) instead of copying Ktor's. What TMDB is asked, the retries, timeouts and unreachable counter, the results and errors, and how JSON is read must still match. |
 | On Linux, the connect timeout of a TMDB request | curl's covers the name lookup and the connection together; ureq gives each the full timeout, so a stalled lookup followed by a stalled connection can wait up to twice as long. |
 | On Linux, the text of a failed folder listing or folder creation | Kotlin goes through kotlinx-io there, whose messages have their own form ("mkdir failed: …"). Rust prints "Can't list '…': <reason>" or "Can't create directory '…': <reason>". The kind of failure and how the file is counted must still match. On Windows, Rust prints Kotlin's text. |
+| In verbose mode, what a file that failed to be organized prints to standard error | Kotlin prints the exception's stack trace. Rust has no stack trace, so it prints the error and then each cause on a `Caused by:` line. The status line and everything on standard output must still match. |
 
 ## Branches and PRs
 
@@ -201,6 +202,7 @@ Done before Phase 4, whose gate needs the organizer.
 | 2026-12-18 | Accepted difference added: a number with an unsigned exponent read as text. |
 | 2026-12-19 | Phase 5 (files) comes before Phase 4 (pipeline), whose gate needs the organizer. |
 | 2026-12-19 | Accepted difference added: the text of a failed folder listing or creation on Linux, where Kotlin uses kotlinx-io's wording. |
+| 2026-12-20 | Accepted difference added: in verbose mode, a file that failed to be organized prints its error and causes to standard error, not a stack trace. |
 | 2026-12-18 | The HTTP layer doesn't copy Ktor: it uses the Rust clients' own behavior, and HTTP errors are handled apart if any show up. Only the TMDB client above it must match Kotlin. |
 
 ## Kotlin bugs found

@@ -424,7 +424,7 @@ impl MediaProcessor {
             FileOutcome::Failed { reason, error } => {
                 log.status(&format!("✗ {file} — {reason}"));
                 // Kotlin prints the exception's stack trace to standard error here; Rust has none to print, so it
-                // prints the error and its causes.
+                // prints the error and its causes (an accepted difference, see MIGRATION.md).
                 if let Some(error) = error
                     && log.is_verbose()
                 {
