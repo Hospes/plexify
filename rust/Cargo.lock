@@ -274,6 +274,7 @@ dependencies = [
  "rustls-pki-types",
  "serde_json",
  "ureq",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
