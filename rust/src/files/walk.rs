@@ -84,7 +84,9 @@ impl Walk<'_> {
     }
 }
 
-/// The last part of [path], as Kotlin's `Path.name` gives it.
+/// The last part of [path], as Kotlin's `Path.name` gives it. Kotlin reads it through a UTF-8 C string (`basename`),
+/// so a part that isn't valid Unicode (an unpaired UTF-16 surrogate on Windows, bytes that aren't UTF-8 on Linux) has
+/// U+FFFD in its place there too.
 pub fn name(path: &Path) -> String {
     path.file_name()
         .map(|name| name.to_string_lossy().into_owned())

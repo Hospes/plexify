@@ -33,7 +33,7 @@ Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `ming
 | A TMDB body in a charset other than UTF-8 | Kotlin decodes it in the charset of its `Content-Type`; Rust reads it as UTF-8. TMDB sends UTF-8. |
 | HTTP below the TMDB client: redirects, proxies from the environment, compression, request headers, how a `Content-Type` is parsed, a `Content-Length` that doesn't fit, a body cut off mid-transfer | Rust uses its HTTP clients' own behavior (curl on Windows, ureq on Linux) instead of copying Ktor's. What TMDB is asked, the retries, timeouts and unreachable counter, the results and errors, and how JSON is read must still match. |
 | On Linux, the connect timeout of a TMDB request | curl's covers the name lookup and the connection together; ureq gives each the full timeout, so a stalled lookup followed by a stalled connection can wait up to twice as long. |
-| The system's message in a file error where Kotlin takes its wording from kotlinx-io or its own checks (listing a folder, creating one) | Rust prints the system's own text there. The message keeps Kotlin's form ("Can't list '…': <reason>"), and the kind of failure and how the file is counted must still match. |
+| On Linux, the text of a failed folder listing or folder creation | Kotlin goes through kotlinx-io there, whose messages have their own form ("mkdir failed: …"). Rust prints "Can't list '…': <reason>" or "Can't create directory '…': <reason>". The kind of failure and how the file is counted must still match. On Windows, Rust prints Kotlin's text. |
 
 ## Branches and PRs
 
@@ -78,6 +78,8 @@ Exported sets:
 - **Comparing doubles.** `maxBy`, `maxByOrNull` and `sortedBy` compare through `Double.compareTo`, where NaN is above every number and -0.0 is below 0.0; `maxOf` and `maxOfOrNull` give NaN when any value is NaN. Rust's `<` and `f64::max` don't: `rust/src/kotlin/double.rs` holds Kotlin's rules.
 - **Numbers.** Scores print as `25.00`. Rounding of halves must match Kotlin's (`roundToInt` is `floor(x + 0.5)`, and the fraction is taken with `mod`). `String.toIntOrNull()` reads digits of any script (`٢٠١٠` is 2010), and lengths, edit distances and padding count UTF-16 units.
 - **Sorting.** `FileNameOrder` (case-insensitive, numbers by value) decides which file wins a target. Rust must sort exactly the same, including ties.
+- **Path text.** kotlinx-io joins a path's parts with `/` on every platform, Windows included, and drops the separators a path ends with. Rust's `PathBuf::join` uses `\` on Windows, so every printed path would differ. Build paths with `files::path` (`path`, `join`, `join_all`), never with `join` or `push`; a path from the command line goes through `files::path::path`.
+- **Windows file calls.** Some `std::fs` calls on Windows do more than the Win32 call Kotlin makes: `rename` also replaces a file another program has open, `remove_file` also deletes a read-only file, and `metadata` fails on a reparse point it can't follow (such as a symlink WSL made), which Kotlin reads as a file. `files::fs` makes Kotlin's calls there.
 
 ## Technical choices (proposed)
 
@@ -88,7 +90,7 @@ Exported sets:
 | Regex | Kotlin `Regex` | `regex`, plus `fancy-regex` for lookarounds |
 | HTTP | Ktor + curl, coroutines | blocking, no async runtime (files are processed one at a time): libcurl with Schannel on Windows (the `curl` crate, built in statically), `ureq` with `rustls` and `ring` on Linux |
 | HTTPS certificates | Schannel on Windows (the Windows certificate store, with Schannel's default revocation check); on Linux, `SSL_CERT_FILE`, then `CURL_CA_BUNDLE`, then the first CA bundle found in a list of distro paths | the same: Schannel through libcurl on Windows; on Linux, rustls trusting only the bundle Kotlin picks, with no revocation check, as curl with OpenSSL does by default |
-| Files | kotlinx-io + Win32 wrappers in C | `std::fs`, which handles long Windows paths itself, plus `windows-sys` for file identities and symlink tags |
+| Files | kotlinx-io + Win32 wrappers in C | `std::fs`, which handles long Windows paths itself; on Windows, `windows-sys` for the calls Kotlin makes itself (attributes, reparse tags, creating folders, moving, deleting) and for file identities |
 | Built-in TMDB key, version | `buildconfig` plugin, `git describe` in Gradle | a `build.rs` script that reads the same sources |
 
 Each choice is confirmed when its phase starts, against the crate's own docs.
@@ -157,7 +159,7 @@ Done before Phase 4, whose gate needs the organizer.
 `FileSystemUtils`, `walkFiles` with `FileNameOrder`, `DefaultFileOrganizer` (hardlink, move, overwrite, claimed targets, same-volume check), Windows long paths and symlinks.
 
 - [x] Export the name order (`testdata/files/`, written by `FilesExportTest`): the corpus's folders and files, the parsed titles and edge cases, sorted, and 3,000 compared pairs
-- [x] Port the code (`rust/src/files/`) on `std::fs`, which handles Windows paths past MAX_PATH itself, with `windows-sys` for file identities and symlink tags on Windows
+- [x] Port the code (`rust/src/files/`) on `std::fs`, which handles Windows paths past MAX_PATH itself; on Windows, Kotlin's own Win32 calls through `windows-sys` with `\\?\` paths. Paths are joined with `/`, as kotlinx-io joins them (`files::path`)
 - [x] Port `DefaultFileOrganizerTest` and `FileSystemUtilsTest`, scenario for scenario (`tests/organizer.rs`, `tests/file_system.rs`), and the Windows test of unreachable link targets. The test of a walk iterated twice became one that two walks record their folders apart: the Rust walk returns a list. The Linux `UnsupportedSourceTest` runs the processor, so it moves to Phase 4.
 
 **Gate:** the tests pass on Linux and Windows CI.
@@ -198,7 +200,7 @@ Done before Phase 4, whose gate needs the organizer.
 | 2026-12-18 | Accepted differences added: TMDB's JSON error text, non-standard JSON, non-UTF-8 bodies, and the Linux connect timeout. |
 | 2026-12-18 | Accepted difference added: a number with an unsigned exponent read as text. |
 | 2026-12-19 | Phase 5 (files) comes before Phase 4 (pipeline), whose gate needs the organizer. |
-| 2026-12-19 | Accepted difference added: the system's message in file errors where Kotlin uses kotlinx-io's wording. |
+| 2026-12-19 | Accepted difference added: the text of a failed folder listing or creation on Linux, where Kotlin uses kotlinx-io's wording. |
 | 2026-12-18 | The HTTP layer doesn't copy Ktor: it uses the Rust clients' own behavior, and HTTP errors are handled apart if any show up. Only the TMDB client above it must match Kotlin. |
 
 ## Kotlin bugs found

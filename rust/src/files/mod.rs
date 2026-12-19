@@ -4,4 +4,5 @@
 pub mod fs;
 pub mod name_order;
 pub mod organizer;
+pub mod path;
 pub mod walk;
