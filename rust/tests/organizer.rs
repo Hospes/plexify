@@ -432,14 +432,37 @@ fn hardlink_failure_carries_the_platform_error() {
             false,
         )
         .expect_err("nothing to link");
-    let message = error.to_string();
-    let cause = message
-        .strip_prefix("Hardlink failed: ")
-        .unwrap_or_default();
-    assert!(
-        !cause.trim().is_empty(),
-        "expected a platform error, got {message}"
+    // The source is examined first, for a symlink to follow, and that is what fails.
+    assert_eq!(
+        error.to_string(),
+        format!(
+            "Hardlink failed: Can't read '{}': {}",
+            missing.display(),
+            plexify::files::fs::os_message(&io::Error::from_raw_os_error(2))
+        )
     );
+}
+
+#[test]
+fn the_library_path_is_joined_with_a_slash_as_kotlin_does() {
+    for mode in MODES {
+        let f = Fixture::new();
+        let source = write(&f.at("Inception.2010.1080p.mkv"), "x");
+        let outcome = organizer(false)
+            .organize(&source, &f.library, &movie(), &parsed(), mode, false)
+            .expect("organized");
+        let OrganizeOutcome::Organized(path) = outcome else {
+            panic!("{outcome:?}")
+        };
+        assert_eq!(
+            path.to_string_lossy(),
+            format!(
+                "{}/Inception (2010) [tmdbid-27205]/Inception (2010) [tmdbid-27205].mkv",
+                f.library.display()
+            )
+        );
+        assert_eq!(read(&path), "x");
+    }
 }
 
 /// A library folder (not created) on another volume than the temporary folder, or `None` where there is none, and the
@@ -1196,4 +1219,86 @@ fn keeps_a_file_whose_own_name_carries_its_release_group() {
         fs::remove_dir_all(&f.library).unwrap();
         let _ = fs::remove_file(&source);
     }
+}
+
+/// Fails every move onto [target] and every delete, as when the library is locked.
+struct LockedTarget {
+    target: PathBuf,
+}
+
+impl MediaFileSystem for LockedTarget {
+    fn kind(&self, path: &Path) -> io::Result<Option<FileKind>> {
+        PlatformFileSystem.kind(path)
+    }
+    fn identity(&self, path: &Path) -> Option<FileIdentity> {
+        PlatformFileSystem.identity(path)
+    }
+    fn list(&self, directory: &Path) -> io::Result<Vec<PathBuf>> {
+        PlatformFileSystem.list(directory)
+    }
+    fn create_directories(&self, path: &Path) -> io::Result<()> {
+        PlatformFileSystem.create_directories(path)
+    }
+    fn atomic_move(&self, source: &Path, destination: &Path) -> io::Result<()> {
+        if destination == self.target {
+            return Err(io::Error::other("the move is refused"));
+        }
+        PlatformFileSystem.atomic_move(source, destination)
+    }
+    fn delete(&self, _path: &Path) -> io::Result<()> {
+        Err(io::Error::other("the delete is refused"))
+    }
+}
+
+#[test]
+fn when_replacing_fails_and_its_temporary_file_cant_be_deleted_that_error_is_reported() {
+    let f = Fixture::new();
+    let source = write(&f.at("Inception.2010.1080p.mkv"), "new");
+    let target = write(&f.target(), "old");
+    let mut organizer = DefaultFileOrganizer::new(
+        NamingStrategy::Jellyfin,
+        true,
+        Box::new(LockedTarget {
+            target: target.clone(),
+        }),
+    );
+    let error = organizer
+        .organize(
+            &source,
+            &f.library,
+            &movie(),
+            &parsed(),
+            OperationMode::Hardlink,
+            false,
+        )
+        .expect_err("the replace fails");
+    // As in Kotlin, the delete's own error replaces "Replacing … failed".
+    assert_eq!(error.to_string(), "the delete is refused");
+    assert_eq!(read(&target), "old");
+}
+
+#[cfg(windows)]
+#[test]
+fn a_folder_that_cant_be_created_is_named_in_the_error_as_kotlin_names_it() {
+    let f = Fixture::new();
+    let source = write(&f.at("Inception.2010.1080p.mkv"), "x");
+    // A file where the library folder should be.
+    write(&f.library, "not a folder");
+    let error = organizer(false)
+        .organize(
+            &source,
+            &f.library,
+            &movie(),
+            &parsed(),
+            OperationMode::Hardlink,
+            false,
+        )
+        .expect_err("the library is a file");
+    assert_eq!(
+        error.to_string(),
+        format!(
+            "Can't create directory '{}': a file with that name exists",
+            f.library.display()
+        )
+    );
 }

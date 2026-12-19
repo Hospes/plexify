@@ -20,6 +20,10 @@ ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-pro
 rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 rustls-pki-types = { version = "1.16.0", features = ["std"] }
 
+[target.'cfg(windows)'.dev-dependencies]
+# The tests also make a WSL symlink, which needs the reparse-point control call.
+windows-sys = { version = "0.61.2", features = ["Win32_System_IO", "Win32_System_Ioctl"] }
+
 [profile.release]
 opt-level = "z"     # optimize for size
 lto = true          # link-time optimization across all crates
