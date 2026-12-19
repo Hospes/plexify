@@ -33,6 +33,7 @@ Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `ming
 | A TMDB body in a charset other than UTF-8 | Kotlin decodes it in the charset of its `Content-Type`; Rust reads it as UTF-8. TMDB sends UTF-8. |
 | HTTP below the TMDB client: redirects, proxies from the environment, compression, request headers, how a `Content-Type` is parsed, a `Content-Length` that doesn't fit, a body cut off mid-transfer | Rust uses its HTTP clients' own behavior (curl on Windows, ureq on Linux) instead of copying Ktor's. What TMDB is asked, the retries, timeouts and unreachable counter, the results and errors, and how JSON is read must still match. |
 | On Linux, the connect timeout of a TMDB request | curl's covers the name lookup and the connection together; ureq gives each the full timeout, so a stalled lookup followed by a stalled connection can wait up to twice as long. |
+| The system's message in a file error where Kotlin takes its wording from kotlinx-io or its own checks (listing a folder, creating one) | Rust prints the system's own text there. The message keeps Kotlin's form ("Can't list '…': <reason>"), and the kind of failure and how the file is counted must still match. |
 
 ## Branches and PRs
 
@@ -197,6 +198,7 @@ Done before Phase 4, whose gate needs the organizer.
 | 2026-12-18 | Accepted differences added: TMDB's JSON error text, non-standard JSON, non-UTF-8 bodies, and the Linux connect timeout. |
 | 2026-12-18 | Accepted difference added: a number with an unsigned exponent read as text. |
 | 2026-12-19 | Phase 5 (files) comes before Phase 4 (pipeline), whose gate needs the organizer. |
+| 2026-12-19 | Accepted difference added: the system's message in file errors where Kotlin uses kotlinx-io's wording. |
 | 2026-12-18 | The HTTP layer doesn't copy Ktor: it uses the Rust clients' own behavior, and HTTP errors are handled apart if any show up. Only the TMDB client above it must match Kotlin. |
 
 ## Kotlin bugs found
