@@ -60,10 +60,11 @@ fn is_separator(byte: u8) -> bool {
 }
 
 /// How much of a Windows path no trimming removes, in bytes: a drive and its root (`C:\`), the `\\` of a network path,
-/// or else the first character.
+/// or else the first character. Kotlin looks for the colon in the second UTF-16 unit, so a first character outside
+/// the BMP (two units) is never a drive.
 fn windows_limit(bytes: &[u8]) -> usize {
     let first = bytes.first().map_or(1, |&byte| utf8_length(byte));
-    if bytes.get(first) == Some(&b':') {
+    if first < 4 && bytes.get(first) == Some(&b':') {
         // The drive letter, the colon and a separator after them; anything else there isn't trimmed anyway.
         first + 2
     } else if bytes.len() >= 2 && is_separator(bytes[0]) && bytes[1] == bytes[0] {
@@ -124,6 +125,7 @@ mod tests {
         assert_eq!(text(path(r"\\server\share\")), r"\\server\share");
         assert_eq!(text(path(r"\\")), r"\\");
         assert_eq!(text(path(r"é:\\")), r"é:\");
+        assert_eq!(text(path("\u{1D538}:\\\\")), "\u{1D538}:");
         // Kotlin joins after a backslash too: only a slash ends a path for joining.
         assert_eq!(text(join(Path::new(r"D:\"), "lib")), r"D:\/lib");
         assert_eq!(text(join(Path::new(r"D:\lib"), "Show")), r"D:\lib/Show");

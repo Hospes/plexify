@@ -88,16 +88,7 @@ impl MediaFileSystem for PlatformFileSystem {
     }
 
     fn atomic_move(&self, source: &Path, destination: &Path) -> io::Result<()> {
-        platform::rename(source, destination).map_err(|error| {
-            failure(
-                &format!(
-                    "Can't move '{}' to '{}'",
-                    source.display(),
-                    destination.display()
-                ),
-                &error,
-            )
-        })
+        platform::rename(source, destination)
     }
 
     fn delete(&self, path: &Path) -> io::Result<()> {
@@ -146,6 +137,18 @@ pub fn create_hard_link(source: &Path, destination: &Path) -> io::Result<()> {
     })
 }
 
+/// A failed move, retold as "Can't move '[source]' to '[destination]': [the platform's message]".
+fn move_failure(source: &Path, destination: &Path, error: &io::Error) -> io::Error {
+    failure(
+        &format!(
+            "Can't move '{}' to '{}'",
+            source.display(),
+            destination.display()
+        ),
+        error,
+    )
+}
+
 /// [error] retold as "[context]: [the platform's message]".
 pub fn failure(context: &str, error: &io::Error) -> io::Error {
     io::Error::new(error.kind(), format!("{context}: {}", os_message(error)))
@@ -183,7 +186,7 @@ mod platform {
     use std::os::unix::fs::MetadataExt;
     use std::path::{Path, PathBuf};
 
-    use super::{FileIdentity, FileKind, failure};
+    use super::{FileIdentity, FileKind, failure, move_failure};
 
     const ENOENT: i32 = 2;
     const ENOTDIR: i32 = 20;
@@ -220,7 +223,7 @@ mod platform {
     }
 
     pub fn rename(source: &Path, destination: &Path) -> io::Result<()> {
-        fs::rename(source, destination)
+        fs::rename(source, destination).map_err(|error| move_failure(source, destination, &error))
     }
 
     /// Deletes the entry itself, as `remove()` does: a link, not what it points at.
@@ -288,7 +291,7 @@ mod platform {
         IO_REPARSE_TAG_MOUNT_POINT, IO_REPARSE_TAG_SYMLINK,
     };
 
-    use super::{FileIdentity, FileKind, failure};
+    use super::{FileIdentity, FileKind, failure, move_failure};
 
     /// The errors opening a link's target fails with when it can't be reached: it doesn't exist, or it is on a
     /// network share whose host doesn't resolve, is offline or doesn't answer in time. Access denied or a failed logon
@@ -487,29 +490,32 @@ mod platform {
             return Ok(());
         }
         let error = io::Error::last_os_error();
-        // Another process may have created it in the meantime.
-        if code(&error) == Some(ERROR_ALREADY_EXISTS)
-            && matches!(kind(path), Ok(Some(FileKind::Directory)))
-        {
+        // Another process may have created it in the meantime. As in Kotlin, a failure to read it then is the error.
+        if code(&error) == Some(ERROR_ALREADY_EXISTS) && kind(path)? == Some(FileKind::Directory) {
             return Ok(());
         }
         Err(failure(&context(), &error))
     }
 
     /// `MoveFileExW`, which fails on a target another program has open, where `std::fs::rename` would replace it.
+    /// A path that can't be made absolute fails with its own error, as in Kotlin.
     pub fn rename(source: &Path, destination: &Path) -> io::Result<()> {
-        let source = win32_path(source)?;
-        let destination = win32_path(destination)?;
+        let source_win32 = win32_path(source)?;
+        let destination_win32 = win32_path(destination)?;
         // SAFETY: both paths are NUL-terminated wide strings that live through the call.
         let moved = unsafe {
             MoveFileExW(
-                source.as_ptr(),
-                destination.as_ptr(),
+                source_win32.as_ptr(),
+                destination_win32.as_ptr(),
                 MOVEFILE_REPLACE_EXISTING,
             )
         };
         if moved == 0 {
-            return Err(io::Error::last_os_error());
+            return Err(move_failure(
+                source,
+                destination,
+                &io::Error::last_os_error(),
+            ));
         }
         Ok(())
     }
