@@ -423,11 +423,17 @@ impl MediaProcessor {
             FileOutcome::Skipped(reason) => log.status(&format!("✗ {file} — {reason}")),
             FileOutcome::Failed { reason, error } => {
                 log.status(&format!("✗ {file} — {reason}"));
-                // Kotlin prints the exception's stack trace to standard error here.
+                // Kotlin prints the exception's stack trace to standard error here; Rust has none to print, so it
+                // prints the error and its causes.
                 if let Some(error) = error
                     && log.is_verbose()
                 {
-                    eprintln!("{error:?}");
+                    eprintln!("{error}");
+                    let mut cause = std::error::Error::source(error);
+                    while let Some(found) = cause {
+                        eprintln!("Caused by: {found}");
+                        cause = found.source();
+                    }
                 }
             }
         }
