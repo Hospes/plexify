@@ -1288,6 +1288,206 @@
       "exit": 1,
       "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
       "stderr": ""
+    },
+    {
+      "name": "long overwrite and jellyfin names",
+      "args": [
+        "--overwrite",
+        "--template-jellyfin",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK (overwrite) | template: Jellyfin | destination: missing-dest\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "tab after an emoji that can start a sequence",
+      "args": [
+        "-s",
+        "\ud83d\udc4d\tx",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \ud83d\udc4d   x is not a valid integer\n"
+    },
+    {
+      "name": "tab after a skin-tone sequence",
+      "args": [
+        "-s",
+        "\u261d\ud83c\udffb\tx",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \u261d\ud83c\udffb x is not a valid integer\n"
+    },
+    {
+      "name": "tab after a heart with a variation selector",
+      "args": [
+        "-s",
+        "\u2764\ufe0f\t|",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \u2764\ufe0f   | is not a valid integer\n"
+    },
+    {
+      "name": "tab after a bare heart",
+      "args": [
+        "-s",
+        "\u2764\t|",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \u2764   | is not a valid integer\n"
+    },
+    {
+      "name": "tab after an emoji and a space",
+      "args": [
+        "-s",
+        "a\ud83d\udc4d b\t|",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: a\ud83d\udc4d b        | is not a valid integer\n"
+    },
+    {
+      "name": "tab after a ZWJ family",
+      "args": [
+        "-s",
+        "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\t|",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 | is not a valid integer\n"
+    },
+    {
+      "name": "tab after a flag",
+      "args": [
+        "-s",
+        "\ud83c\uddfa\ud83c\uddf8\t|",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \ud83c\uddfa\ud83c\uddf8 | is not a valid integer\n"
+    },
+    {
+      "name": "tab after an emoji split by an escape",
+      "args": [
+        "-s",
+        "\u261d\u001b[31m\ud83c\udffb\t|",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \u261d\ud83c\udffb | is not a valid integer\n"
+    },
+    {
+      "name": "emoji sequence in the title",
+      "args": [
+        "-t",
+        "\u261d\ud83c\udffb\tx",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: title='\u261d\ud83c\udffb    x'\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "wildcard in a value",
+      "raw": "-s ../testdata/cli/files/b*.txt s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: ../testdata/cli/files/backslash.txt is not a valid integer\n"
+    },
+    {
+      "name": "quoted wildcard is expanded too",
+      "raw": "-s \"../testdata/cli/files/goo?.txt\" s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: ../testdata/cli/files/good.txt is not a valid integer\n"
+    },
+    {
+      "name": "wildcard with several matches",
+      "raw": "-m ../testdata/cli/files/e*.txt",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: missing argument <destination>\nError: invalid value for -m: invalid choice: ../testdata/cli/files/empty.txt. (choose from MOVE, HARDLINK)\n"
+    },
+    {
+      "name": "wildcard with backslashes",
+      "raw": "-s ..\\testdata\\cli\\files\\n*.txt s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: ..\\testdata\\cli\\files\\nested.txt is not a valid integer\n"
+    },
+    {
+      "name": "wildcard that matches nothing stays",
+      "raw": "-s ../testdata/cli/files/zz*.txt s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: ../testdata/cli/files/zz*.txt is not a valid integer\n"
+    },
+    {
+      "name": "two quotes inside quotes",
+      "raw": "-s \"a\"\"b c\" s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: missing argument <destination>\nError: invalid value for -s: a\"b is not a valid integer\n"
+    },
+    {
+      "name": "three quotes",
+      "raw": "-s \"\"\" s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \" is not a valid integer\n"
+    },
+    {
+      "name": "escaped quote",
+      "raw": "-s \"a\\\"b\" s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: a\"b is not a valid integer\n"
+    },
+    {
+      "name": "backslashes before a quote",
+      "raw": "-s a\\\\\"b c\" s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: a\\b c is not a valid integer\n"
+    },
+    {
+      "name": "tab between arguments",
+      "raw": "-s\tx s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: x is not a valid integer\n"
     }
   ]
 }

@@ -1,6 +1,6 @@
 //! The help Clikt prints for `-h` and `--help` when the output isn't a console: its 79-column layout, the one the
-//! Kotlin binary printed (rust/MIGRATION.md, accepted differences: there Clikt lays the help out for the
-//! console's width, in color).
+//! Kotlin binary printed (rust/MIGRATION.md, accepted differences: on a console Clikt lays the help out for its
+//! width, and it adds colors where Mordant decides the output takes them).
 
 /// Without its final line break.
 pub const HELP: &str = concat!(

@@ -12,6 +12,8 @@ sources) mean the same in both. Cases that get past the command line make one TM
 recording needs the network and a binary built with a TMDB key (local.properties). Nothing else reaches TMDB: the
 sources don't exist.
 
+A case with "raw" is a Windows command line as it is typed: the binary's C runtime splits it.
+
 Windows writes every line break as CRLF; this script checks that and stores LF. The binary's version is stored with
 the cases: the test gives the Rust command the same one, since its length moves the tabs of a line that prints it.
 """
@@ -29,10 +31,12 @@ CLEARED = ["TMDB_API_KEY", "TMDB_API_ACCESS_TOKEN", "_PLEXIFY_COMPLETE", "TERM_P
            "COLUMNS", "TERM", "WT_SESSION", "HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY"]
 
 
-def run(binary, args, extra_env):
+def run(binary, args, extra_env, raw=None):
     env = {key: value for key, value in os.environ.items() if key.upper() not in CLEARED}
     env.update(extra_env)
-    done = subprocess.run([binary] + args, cwd=RUST, env=env, capture_output=True, timeout=120)
+    # A raw case is a Windows command line as it is typed, for the C runtime to split.
+    command = f'"{binary}" {raw}' if raw is not None else [binary] + args
+    done = subprocess.run(command, cwd=RUST, env=env, capture_output=True, timeout=120)
     return done.returncode, text(done.stdout), text(done.stderr)
 
 
@@ -50,7 +54,7 @@ def main():
     cases = json.load(open(os.path.join(HERE, "cases.json"), encoding="utf-8"))
     recorded = []
     for case in cases:
-        status, out, err = run(binary, case["args"], case.get("env", {}))
+        status, out, err = run(binary, case.get("args"), case.get("env", {}), case.get("raw"))
         for name, value in [("stdout", out), ("stderr", err)]:
             if "TMDB request failed" in value or "unreachable" in value:
                 raise SystemExit(f"{case['name']}: TMDB didn't answer the credential check: {value!r}")

@@ -25,10 +25,9 @@ Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `ming
 
 | What | Why |
 |---|---|
-| The `--help` layout on a console | Clikt lays the help out for the console's width, and in color where the console takes it; Rust always prints the 79-column layout Clikt prints when the output isn't a console. Redirected, the help is the same, the TMDB attribution included. |
-| Colors on a console | Clikt colors its help and errors, and the text an `echo` prints keeps the colors of the escape sequences in it, where the console takes colors. Rust prints no colors; it drops escape sequences as Clikt does when the output isn't a console. On a console narrower than 53 columns, Clikt also wraps the `Usage:` line of an error. |
+| The `--help` layout on a console | Clikt lays the help out for the console's width; Rust always prints the 79-column layout Clikt prints when the output isn't a console. Redirected, the help has the same text, the TMDB attribution included (without colors: see the next row). |
+| Colors | Clikt colors its help and errors, and a line it echoes keeps the styles of the escape sequences in it (a `-t` title, the destination), wherever Mordant decides the output takes colors: on a console that does, and also when the output is redirected if `TERM_PROGRAM=vscode` (VS Code's terminal sets it) or `FORCE_COLOR` is set. Rust never prints colors: it drops escape sequences as Clikt does when it prints none. On a console narrower than 53 columns, Clikt also wraps the `Usage:` line of an error. |
 | The shell-completion script | With `_PLEXIFY_COMPLETE` set, Clikt prints a completion script for bash, zsh or fish and exits. Rust ignores the variable. |
-| A tab after an emoji sequence joined by U+200D (ZWJ) in a line the command echoes (a `-t` title, the destination, an error) | Mordant counts the sequence as one 2-cell glyph when it expands the tab; Rust counts its characters one by one, as Mordant counts everything else. |
 | The wording of network errors (connection, TLS, DNS) | Kotlin prints curl's reason. Rust's HTTP client has its own messages. The kind of failure and how the file is counted must still match. |
 | The error text for a TMDB body that isn't valid JSON, or has a value of the wrong type | Kotlin prints kotlinx's message, with the offset and the input. The kind of failure must still match, and a missing required field gives kotlinx's exact message. |
 | Non-standard JSON from TMDB (unquoted keys or values, numbers with a leading zero) | Kotlin's lenient parser reads it; Rust's fails, as for a body that isn't JSON. TMDB sends standard JSON. |
@@ -66,7 +65,7 @@ Exported sets:
 - the TMDB client's behavior against a fake TMDB (requests, retry waits, results, errors, log lines)
 - the corpus: what the hand-written TMDB of `CorpusTmdb.kt` answers, and each run of `CorpusTest`, `RequestBudgetTest` and `ImdbIdFromAliasLookupTest` with its output (concise and verbose), requests, counts and library paths (Phase 4)
 - the transcripts of `TranscriptTest` (concise and verbose), read from its source, which `TranscriptTest` checks against Kotlin (Phase 4)
-- the command line: what the Kotlin binary prints, and its exit status, for 111 command lines (`testdata/cli/`, Phase 6). `App` reads its options as a Kotlin object that also runs the command, which can't be tested without TMDB, so a script records the binary itself instead of an export test.
+- the command line: what the Kotlin binary prints, and its exit status, for 131 command lines (`testdata/cli/`, Phase 6). `App` reads its options as a Kotlin object that also runs the command, which can't be tested without TMDB, so a script records the binary itself instead of an export test.
 - a long list of real filenames for differential runs (the corpus names; a listing of a real library isn't available, see Phase 1)
 - edge cases where Kotlin/Native's rules and Rust's differ, each with its reason
 - Kotlin's Unicode data (categories, case mappings, the final-sigma sets), which the Rust port builds into the binary
@@ -174,7 +173,7 @@ Done before Phase 4, whose gate needs the organizer.
 `App`: the options with the same names and defaults, the credential check, `--test`, `--version`, the TMDB attribution, the built-in key.
 
 - [x] Port the code (`src/app.rs`, `src/cli/`, `build.rs`): Clikt's reading of the command line (tokens, `@file` argument files, environment variables, value conversions, the errors and their order, `-v` and `-h` first), what Mordant does to a printed line (escape sequences, tabs, NEL), and Windows' line endings (CRLF on both streams, as the C runtime writes them). `build.rs` bakes in the version and the built-in TMDB key from Gradle's sources.
-- [x] Record the Kotlin binary on 111 command lines (`testdata/cli/`): usage errors, help, version, argument files, echoed text, runs and credentials. `tests/cli_parity.rs` checks each, and the two release binaries printed the same bytes for each (but the version, whose length moves a tab in one case).
+- [x] Record the Kotlin binary on 131 command lines (`testdata/cli/`): usage errors, help, version, argument files, echoed text (emoji before a tab included), runs and credentials, and Windows command lines as typed (msvcrt's quoting rules and wildcards, which the Kotlin binary's C runtime expands: `src/kotlin/args.rs` asks msvcrt.dll for the same split). `tests/cli_parity.rs` checks each, and the two release binaries printed the same bytes for the first 111 (but the version, whose length moves a tab in one case). The run's own errors (no key, a rejected key, no answer) can't be recorded, since the binary has a key and TMDB answers: tests check them against App.kt's text.
 - [x] Side-by-side run: both release binaries ran with `--test` on 315 empty files with the corpus's real release names, against the real TMDB, at the same moment, with each template, concise and verbose. The outputs were the same, byte for byte, but the version. Real files aren't at hand (the maintainer's library folders are empty since October 2026).
 - [ ] The maintainer checks the matches on real releases
 
@@ -209,7 +208,7 @@ Done before Phase 4, whose gate needs the organizer.
 | 2026-12-19 | Accepted difference added: the text of a failed folder listing or creation on Linux, where Kotlin uses kotlinx-io's wording. |
 | 2026-12-20 | Accepted difference added: in verbose mode, a file that failed to be organized prints its error and causes to standard error, not a stack trace. |
 | 2026-12-20 | Rust PRs into `rust/main` are squash-merged; `main` stays rebase-only. |
-| 2026-12-20 | The CLI copies Clikt's reading of the command line, errors included, with a parser of its own instead of clap (which also can't name an option `-tp`). Not copied: colors, the console-width help layout, the shell-completion script. Accepted differences added for those and for a tab after a ZWJ emoji sequence. |
+| 2026-12-20 | The CLI copies Clikt's reading of the command line, errors included, with a parser of its own instead of clap (which also can't name an option `-tp`). Not copied: colors, the console-width help layout, the shell-completion script. Accepted differences added for those. |
 | 2026-12-18 | The HTTP layer doesn't copy Ktor: it uses the Rust clients' own behavior, and HTTP errors are handled apart if any show up. Only the TMDB client above it must match Kotlin. |
 
 ## Kotlin bugs found

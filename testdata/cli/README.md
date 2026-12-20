@@ -2,11 +2,11 @@
 
 What the Kotlin binary prints for a set of command lines (rust/MIGRATION.md, Phase 6). `App` reads its options in a Kotlin object that also runs the command, so a Kotlin test can't read them without reaching TMDB. These cases come from the binary itself instead.
 
-- `cases.json`: the command lines. Each has a name, its arguments, the environment variables it adds (`env`), and `os` when only one system reads it that way (an argument file that is a folder, or one with a Ctrl-Z).
+- `cases.json`: the command lines. Each has a name, its arguments, the environment variables it adds (`env`), and `os` when only one system reads it that way (an argument file that is a folder, or one with a Ctrl-Z). A `raw` case is a Windows command line as it is typed instead of a list of arguments: the C runtime splits it and expands wildcards in it.
 - `kotlin.json`: written by `record.py`. The binary's version, and for each case its exit status and what it printed on each stream, with LF line breaks (on Windows it wrote CRLF, which `record.py` checks).
 - `files/`: the argument files the cases read (`@../testdata/cli/files/…`), kept byte for byte (see `.gitattributes`).
 
-`rust/tests/cli_parity.rs` runs each case through the Rust command, in `rust/` as the recording did, with the recorded version and a fake TMDB that accepts only the test build's built-in key. The sources don't exist, so a run asks TMDB nothing but the credential check.
+`rust/tests/cli_parity.rs` runs each case through the Rust command, in `rust/` as the recording did, with the recorded version and a fake TMDB that accepts only the test build's built-in key. The sources don't exist, so a run asks TMDB nothing but the credential check. A raw case runs the built Rust binary itself, on Windows only; each is a usage error, so it needs no TMDB.
 
 ## Adding a case and recording again
 

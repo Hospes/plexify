@@ -953,5 +953,145 @@
       "TMDB_API_KEY": " ",
       "TMDB_API_ACCESS_TOKEN": ""
     }
+  },
+  {
+    "name": "long overwrite and jellyfin names",
+    "args": [
+      "--overwrite",
+      "--template-jellyfin",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "tab after an emoji that can start a sequence",
+    "args": [
+      "-s",
+      "\ud83d\udc4d\tx",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "tab after a skin-tone sequence",
+    "args": [
+      "-s",
+      "\u261d\ud83c\udffb\tx",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "tab after a heart with a variation selector",
+    "args": [
+      "-s",
+      "\u2764\ufe0f\t|",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "tab after a bare heart",
+    "args": [
+      "-s",
+      "\u2764\t|",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "tab after an emoji and a space",
+    "args": [
+      "-s",
+      "a\ud83d\udc4d b\t|",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "tab after a ZWJ family",
+    "args": [
+      "-s",
+      "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\t|",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "tab after a flag",
+    "args": [
+      "-s",
+      "\ud83c\uddfa\ud83c\uddf8\t|",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "tab after an emoji split by an escape",
+    "args": [
+      "-s",
+      "\u261d\u001b[31m\ud83c\udffb\t|",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "emoji sequence in the title",
+    "args": [
+      "-t",
+      "\u261d\ud83c\udffb\tx",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "wildcard in a value",
+    "raw": "-s ../testdata/cli/files/b*.txt s d",
+    "os": "windows"
+  },
+  {
+    "name": "quoted wildcard is expanded too",
+    "raw": "-s \"../testdata/cli/files/goo?.txt\" s d",
+    "os": "windows"
+  },
+  {
+    "name": "wildcard with several matches",
+    "raw": "-m ../testdata/cli/files/e*.txt",
+    "os": "windows"
+  },
+  {
+    "name": "wildcard with backslashes",
+    "raw": "-s ..\\testdata\\cli\\files\\n*.txt s d",
+    "os": "windows"
+  },
+  {
+    "name": "wildcard that matches nothing stays",
+    "raw": "-s ../testdata/cli/files/zz*.txt s d",
+    "os": "windows"
+  },
+  {
+    "name": "two quotes inside quotes",
+    "raw": "-s \"a\"\"b c\" s d",
+    "os": "windows"
+  },
+  {
+    "name": "three quotes",
+    "raw": "-s \"\"\" s d",
+    "os": "windows"
+  },
+  {
+    "name": "escaped quote",
+    "raw": "-s \"a\\\"b\" s d",
+    "os": "windows"
+  },
+  {
+    "name": "backslashes before a quote",
+    "raw": "-s a\\\\\"b c\" s d",
+    "os": "windows"
+  },
+  {
+    "name": "tab between arguments",
+    "raw": "-s\tx s d",
+    "os": "windows"
   }
 ]
