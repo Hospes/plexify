@@ -464,11 +464,8 @@ mod platform {
         match kind(path)? {
             Some(FileKind::Directory) => return Ok(()),
             None => {
-                if let Some(parent) = path
-                    .parent()
-                    .filter(|parent| !parent.as_os_str().is_empty())
-                {
-                    create_directories(parent)?;
+                if let Some(parent) = crate::files::path::parent(path) {
+                    create_directories(&parent)?;
                 }
             }
             Some(FileKind::DanglingLink) => {

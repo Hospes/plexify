@@ -1,0 +1,206 @@
+//! The movie a movie file is, with its external IDs: the movie the ID in its path names, else the best its title
+//! matches (Kotlin: `MovieMatcher.kt`).
+
+use std::cmp::Ordering;
+
+use super::describe_movie;
+use super::match_search::{Found, Kind, MatchSearch, unless_failed_after};
+use super::repository::MetadataRepository;
+use crate::data::MetadataResult;
+use crate::domain::matching::ranker::RankedMatch;
+use crate::domain::model::{CanonicalMedia, CanonicalMovie, MediaSearchResult, Movie};
+use crate::kotlin::double;
+use crate::logging::Log;
+
+/// The movie a file is, or why it has none.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MovieMatch {
+    Found(CanonicalMovie),
+    /// The searches found no movie at all.
+    NoResults,
+    /// No movie found matches confidently.
+    NoConfidentMatch,
+}
+
+pub struct MovieMatcher<'a> {
+    pub metadata: &'a MetadataRepository,
+    pub search: &'a MatchSearch,
+    pub title_override: Option<&'a str>,
+    pub year_override: Option<&'a str>,
+}
+
+impl MovieMatcher<'_> {
+    /// The [`MovieMatch`] for [parsed]. Fails when a lookup failed: that says nothing about the movie, so the file is a
+    /// failure.
+    pub fn find(&self, log: &Log, parsed: &Movie) -> MetadataResult<MovieMatch> {
+        if let Some(movie) = self.find_movie_by_id(&log.indent(), parsed)? {
+            return Ok(MovieMatch::Found(movie));
+        }
+        let (results, ranking) = self.look_up_movie(log, &parsed.title, parsed.year.as_deref())?;
+        if results.is_empty() {
+            return Ok(MovieMatch::NoResults);
+        }
+        let Some(CanonicalMedia::Movie(best)) = ranking.into_iter().next().map(|best| best.media)
+        else {
+            return Ok(MovieMatch::NoConfidentMatch);
+        };
+        self.metadata
+            .movie_with_imdb_id(log, best)
+            .map(MovieMatch::Found)
+    }
+
+    /// The movie the ID in the path names, with its external IDs; `None` when the path names none or it isn't this
+    /// file's movie, so the title is searched. Fails when the lookup failed.
+    fn find_movie_by_id(
+        &self,
+        log: &Log,
+        parsed: &Movie,
+    ) -> MetadataResult<Option<CanonicalMovie>> {
+        let Some(id) = &parsed.media_id else {
+            return Ok(None);
+        };
+        log.debug(&format!("Looking up the movie {id} in the path"));
+        let record = self.metadata.find_movie(log, id)?;
+        let ranked = self.search.rank_by_id(
+            log,
+            id,
+            record.as_ref(),
+            "movie",
+            &parsed.title,
+            parsed.year.as_deref(),
+        );
+        let movie = match ranked.map(|ranked| ranked.media) {
+            Some(CanonicalMedia::Movie(movie)) => {
+                Some(self.metadata.movie_with_imdb_id(log, movie)?)
+            }
+            _ => None,
+        };
+        if let Some(movie) = &movie {
+            log.status(&format!(
+                "Matched movie by the ID in its path: {}",
+                describe_movie(movie)
+            ));
+        }
+        Ok(movie)
+    }
+
+    /// Every movie result found for [title] and [year], with the ranked candidates. Fails when a search failed and
+    /// nothing else found a candidate.
+    ///
+    /// The general search returns one page and ignores the year, so when its best match is not from the filename
+    /// year, two more searches follow: the same title with the year, which finds a remade film missing from that
+    /// page, then, unless the user set the title or the year, the year read as part of the title.
+    fn look_up_movie(&self, log: &Log, title: &str, year: Option<&str>) -> MetadataResult<Found> {
+        let all = |_: &CanonicalMedia| true;
+        let first =
+            self.search
+                .search_for(log, self.metadata, Kind::Movie, title, year, &all, || {
+                    self.metadata.search(log, title, year)
+                })?;
+        let first_ranking = self
+            .search
+            .rank(log, &first, title, year, year.is_none())
+            .matches;
+        let Some(year) = year else {
+            return Ok((first, first_ranking));
+        };
+        if best_year(&first_ranking).as_deref() == Some(year) {
+            return Ok((first, first_ranking));
+        }
+
+        log.debug(&format!(
+            "No match from {year} among the first results; searching again with the year"
+        ));
+        let by_year = unless_failed_after(
+            log,
+            self.search.search_for(
+                log,
+                self.metadata,
+                Kind::Movie,
+                title,
+                Some(year),
+                &all,
+                || self.metadata.search_movies(log, title, year),
+            ),
+            &first_ranking,
+        )?;
+        let merged = merged_with(first, by_year);
+        let ranking = self.search.rank(log, &merged, title, Some(year), false);
+
+        if best_year(&ranking.matches).as_deref() != Some(year)
+            && self.title_override.is_none()
+            && self.year_override.is_none()
+        {
+            return self.search.with_year_in_title(
+                log,
+                self.metadata,
+                Kind::Movie,
+                title,
+                year,
+                merged,
+                ranking,
+                &format!("Still no match from {year}"),
+            );
+        }
+        if ranking.matches.is_empty() {
+            self.search.report_miss(log, &ranking, title);
+        }
+        Ok((merged, ranking.matches))
+    }
+}
+
+/// These results and [later] ones, each record once, in the order first found (it breaks ties). A record both
+/// searches found keeps the copy with the most aliases, then the higher confidence, else the first: each search looks
+/// up the aliases of a few results only, and the other copy may lack the alias that names the film.
+fn merged_with(
+    first: Vec<MediaSearchResult>,
+    later: Vec<MediaSearchResult>,
+) -> Vec<MediaSearchResult> {
+    let mut groups: Vec<((String, String), Vec<MediaSearchResult>)> = Vec::new();
+    for result in first.into_iter().chain(later) {
+        let common = result.common();
+        let key = (
+            common.provider.clone(),
+            common.tmdb_id.clone().unwrap_or_else(|| {
+                format!(
+                    "{}:{}",
+                    common.title,
+                    common.year.as_deref().unwrap_or("null")
+                )
+            }),
+        );
+        match groups.iter_mut().find(|(existing, _)| *existing == key) {
+            Some((_, copies)) => copies.push(result),
+            None => groups.push((key, vec![result])),
+        }
+    }
+    groups
+        .into_iter()
+        .map(|(_, copies)| {
+            // `maxWith` keeps the first of equal copies.
+            let mut copies = copies.into_iter();
+            let mut best = copies.next().expect("a group has a copy");
+            for copy in copies {
+                if compare_copies(&best, &copy) == Ordering::Less {
+                    best = copy;
+                }
+            }
+            best
+        })
+        .collect()
+}
+
+fn compare_copies(a: &MediaSearchResult, b: &MediaSearchResult) -> Ordering {
+    let (a, b) = (a.common(), b.common());
+    a.alternative_titles
+        .len()
+        .cmp(&b.alternative_titles.len())
+        .then_with(|| double::compare(a.match_confidence, b.match_confidence))
+}
+
+fn best_year(ranking: &[RankedMatch]) -> Option<String> {
+    match ranking.first().map(|best| &best.media) {
+        Some(CanonicalMedia::Movie(movie)) => movie.year.map(|year| year.to_string()),
+        _ => None,
+    }
+}

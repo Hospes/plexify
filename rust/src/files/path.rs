@@ -55,6 +55,49 @@ where
     parts.fold(path(first.as_ref()), |joined, part| join(&joined, part))
 }
 
+/// The folder [of] is in, as kotlinx-io's `Path.parent` gives it; `None` for a bare name or a root. Kotlin cuts the text
+/// with C's `dirname` ([`super::libgen`]), so a `.` part stays (`a/./b` is in `a/.`), and mingw-w64's collapses a run
+/// of separators (`a//b/c` is in `a/b`).
+pub fn parent(of: &Path) -> Option<PathBuf> {
+    let of = path(of.as_os_str());
+    let text = of.as_os_str().as_encoded_bytes();
+    if !text.iter().any(|&byte| is_separator(byte)) {
+        return None;
+    }
+    #[cfg(windows)]
+    let parent = super::libgen::mingw_dirname(text);
+    #[cfg(not(windows))]
+    let parent = super::libgen::glibc_dirname(text).to_vec();
+    if parent.is_empty() || parent == text {
+        return None;
+    }
+    // SAFETY: `dirname` cuts the text only next to an ASCII separator and adds only ASCII, so the bytes still split at
+    // a character boundary of the encoding they came from.
+    Some(path(unsafe {
+        OsString::from_encoded_bytes_unchecked(parent)
+    }))
+}
+
+/// The last part of [of], as kotlinx-io's `Path.name` gives it: C's `basename` ([`super::libgen`]), so `.` and `..`
+/// are names too, and empty for an empty path or `/`. On Windows a drive root (`C:/`) is named `/`. Kotlin reads it
+/// through a UTF-8 C string, so a part that isn't valid Unicode (an unpaired UTF-16 surrogate on Windows, bytes that
+/// aren't UTF-8 on Linux) has U+FFFD in its place there too.
+pub fn name(of: &Path) -> String {
+    let of = path(of.as_os_str());
+    let text = of.as_os_str().as_encoded_bytes();
+    if text.is_empty() || text == b"/" {
+        return String::new();
+    }
+    #[cfg(windows)]
+    let name = super::libgen::mingw_basename(text);
+    #[cfg(not(windows))]
+    let name = super::libgen::glibc_basename(text);
+    // SAFETY: as for `parent`; `basename` only cuts next to ASCII separators or returns ASCII.
+    unsafe { OsStr::from_encoded_bytes_unchecked(name) }
+        .to_string_lossy()
+        .into_owned()
+}
+
 fn is_separator(byte: u8) -> bool {
     byte == b'/' || (cfg!(windows) && byte == b'\\')
 }
@@ -112,6 +155,45 @@ mod tests {
         assert_eq!(text(path("/")), "/");
         assert_eq!(text(path("//")), if cfg!(windows) { "//" } else { "/" });
         assert_eq!(text(path("")), "");
+    }
+
+    fn parent_text(of: &str) -> Option<String> {
+        parent(Path::new(of)).map(text)
+    }
+
+    #[test]
+    fn a_parent_and_a_name_are_cut_from_the_text_as_kotlin_cuts_them() {
+        // The case the review of PR #172 found: Rust's `Path::parent` drops the dot, Kotlin keeps it.
+        assert_eq!(parent_text("a/S01/./ep.mkv").as_deref(), Some("a/S01/."));
+        assert_eq!(name(Path::new("a/S01/.")), ".");
+        assert_eq!(parent_text("a/S01/.").as_deref(), Some("a/S01"));
+        assert_eq!(parent_text("a/./S01").as_deref(), Some("a/."));
+        assert_eq!(name(Path::new("a/..")), "..");
+        // A trailing separator is dropped first, as Kotlin's `Path` drops it.
+        assert_eq!(parent_text("lib/Show/").as_deref(), Some("lib"));
+        assert_eq!(name(Path::new("lib/Show/")), "Show");
+        // No parent for a bare name, a root or an empty path; no name for an empty path or "/".
+        assert_eq!(parent_text("Show"), None);
+        assert_eq!(parent_text("/"), None);
+        assert_eq!(parent_text(""), None);
+        assert_eq!(parent_text("/lib").as_deref(), Some("/"));
+        assert_eq!(name(Path::new("")), "");
+        assert_eq!(name(Path::new("/")), "");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn on_windows_a_parent_is_cut_at_either_separator_and_a_drive_root_is_named_slash() {
+        assert_eq!(parent_text(r"D:\lib\Show").as_deref(), Some(r"D:\lib"));
+        assert_eq!(parent_text("D:/lib").as_deref(), Some("D:/"));
+        assert_eq!(parent_text("D:/"), None);
+        // mingw-w64 7 collapses the separators in the folder it returns.
+        assert_eq!(
+            parent_text("D://lib//Show//x").as_deref(),
+            Some("D:/lib/Show")
+        );
+        assert_eq!(name(Path::new("D:/")), "/");
+        assert_eq!(name(Path::new(r"\\server\share")), "share");
     }
 
     #[cfg(windows)]
