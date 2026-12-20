@@ -4,8 +4,9 @@
 //! drops a `.` in the middle of a path.
 //!
 //! mingw-w64 7 decodes the path in the system's code page and encodes the result back. Kotlin hands it UTF-8, and this
-//! port reads it byte by byte, as a single-byte code page (Windows-1252 and the like) does. In a double-byte code page
-//! (Japanese, Chinese, Korean) or UTF-8, mingw-w64 reads some characters as one, which this port doesn't.
+//! port reads it byte by byte, as mingw-w64 does in a single-byte code page (Windows-1252 and the like) and in UTF-8
+//! (65001), where msvcrt passes the bytes through. A double-byte code page (Japanese, Chinese, Korean) is a Kotlin bug
+//! that isn't ported (MIGRATION.md, "Kotlin bugs found").
 
 /// mingw-w64 7's `dirname` of a non-empty [path]. Unlike POSIX's, it also collapses each run of separators in the
 /// result into its first one, except a pair of equal ones that starts it.
