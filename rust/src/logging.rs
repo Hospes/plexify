@@ -23,9 +23,9 @@ impl Log {
         }
     }
 
-    /// Prints to standard output.
+    /// Prints to standard output, as Kotlin's `println` does.
     pub fn stdout(verbose: bool) -> Log {
-        Log::new(verbose, |line| println!("{line}"))
+        Log::new(verbose, crate::kotlin::console::println)
     }
 
     pub fn is_verbose(&self) -> bool {

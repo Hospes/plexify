@@ -1,0 +1,1493 @@
+{
+  "version": "0.6.8",
+  "cases": [
+    {
+      "name": "no arguments",
+      "args": [],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: missing argument <source>\nError: missing argument <destination>\n"
+    },
+    {
+      "name": "one argument",
+      "args": [
+        "missing-source"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: missing argument <destination>\n"
+    },
+    {
+      "name": "bad int",
+      "args": [
+        "-s",
+        "x",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: x is not a valid integer\n"
+    },
+    {
+      "name": "equals after a short name is the value",
+      "args": [
+        "-s=5",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: =5 is not a valid integer\n"
+    },
+    {
+      "name": "value attached to a short name",
+      "args": [
+        "-s5",
+        "-y1999",
+        "-tTitle",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: title='Title', season=5, year=1999\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "missing value at the end",
+      "args": [
+        "missing-source",
+        "missing-dest",
+        "-s"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: option -s requires a value\n"
+    },
+    {
+      "name": "bad first of two values",
+      "args": [
+        "-s",
+        "x",
+        "-s",
+        "1",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: x is not a valid integer\n"
+    },
+    {
+      "name": "bad last of two values",
+      "args": [
+        "-s",
+        "1",
+        "-s",
+        "x",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: x is not a valid integer\n"
+    },
+    {
+      "name": "count error before a conversion error",
+      "args": [
+        "-s",
+        "x",
+        "missing-source",
+        "missing-dest",
+        "-s"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: option -s requires a value\n"
+    },
+    {
+      "name": "bad mode",
+      "args": [
+        "-m",
+        "copy",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -m: invalid choice: copy. (choose from MOVE, HARDLINK)\n"
+    },
+    {
+      "name": "dotted capital I is no i",
+      "args": [
+        "-m",
+        "hardl\u0130nk",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -m: invalid choice: hardl\u0130nk. (choose from MOVE, HARDLINK)\n"
+    },
+    {
+      "name": "fullwidth mode",
+      "args": [
+        "-m",
+        "\uff2d\uff2f\uff36\uff25",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -m: invalid choice: \uff2d\uff2f\uff36\uff25. (choose from MOVE, HARDLINK)\n"
+    },
+    {
+      "name": "bad episode offset",
+      "args": [
+        "--episode-offset",
+        "q",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for --episode-offset: q is not a valid integer\n"
+    },
+    {
+      "name": "year overflow",
+      "args": [
+        "-y",
+        "99999999999",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -y: 99999999999 is not a valid integer\n"
+    },
+    {
+      "name": "int limits",
+      "args": [
+        "-y",
+        "2147483648",
+        "-s",
+        "-2147483649",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -y: 2147483648 is not a valid integer\nError: invalid value for -s: -2147483649 is not a valid integer\n"
+    },
+    {
+      "name": "empty int",
+      "args": [
+        "-s",
+        "",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s:  is not a valid integer\n"
+    },
+    {
+      "name": "spaces around an int",
+      "args": [
+        "-s",
+        " 5",
+        "-y",
+        "5 ",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s:  5 is not a valid integer\nError: invalid value for -y: 5  is not a valid integer\n"
+    },
+    {
+      "name": "hex int",
+      "args": [
+        "-s",
+        "0x10",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: 0x10 is not a valid integer\n"
+    },
+    {
+      "name": "digit outside the BMP",
+      "args": [
+        "-s",
+        "\ud835\udfd3",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \ud835\udfd3 is not a valid integer\n"
+    },
+    {
+      "name": "unknown short option",
+      "args": [
+        "-x",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option -x\n"
+    },
+    {
+      "name": "unknown letter drops the flags before it",
+      "args": [
+        "-verbose",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option -e. Did you mean --verbose?\n"
+    },
+    {
+      "name": "single-dash help",
+      "args": [
+        "-help"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option -e. Did you mean --help?\nError: missing argument <source>\nError: missing argument <destination>\n"
+    },
+    {
+      "name": "single-dash overwrite",
+      "args": [
+        "-overwrite",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option -e. Did you mean --overwrite?\n"
+    },
+    {
+      "name": "number as an option",
+      "args": [
+        "-5",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option -5\n"
+    },
+    {
+      "name": "typo suggestions",
+      "args": [
+        "--verbos",
+        "--tmdb-key",
+        "--templte-plex",
+        "--vers",
+        "--nope",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option --verbos. (Possible options: --verbose, --version)\nError: no such option --tmdb-key. (Possible options: --tmdb-api-key, --tmdb-access-token, --mode)\nError: no such option --templte-plex. (Possible options: --template-plex, --template-jellyfin, --test)\nError: no such option --vers. (Possible options: --version, --verbose, --test, --year, --overwrite)\nError: no such option --nope. Did you mean --mode?\n"
+    },
+    {
+      "name": "prefix of a long name is unknown",
+      "args": [
+        "--verb",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option --verb. (Possible options: --verbose, --version, --year, --overwrite)\n"
+    },
+    {
+      "name": "equals with an empty name",
+      "args": [
+        "-=x",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option -. (Possible options: -m, -o, -t, -s, -y, -v, -h)\n"
+    },
+    {
+      "name": "three dashes",
+      "args": [
+        "---",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option ---\n"
+    },
+    {
+      "name": "flag with a value",
+      "args": [
+        "--test=true",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: option --test does not take a value\n"
+    },
+    {
+      "name": "multi-letter flag with a value",
+      "args": [
+        "-tp=1",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: option -tp does not take a value\n"
+    },
+    {
+      "name": "both template flags with values",
+      "args": [
+        "-tj=2",
+        "-tp=1",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: option -tj does not take a value\nError: option -tp does not take a value\n"
+    },
+    {
+      "name": "help with a value",
+      "args": [
+        "--help=x"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: option --help does not take a value\n"
+    },
+    {
+      "name": "help with a value beats version",
+      "args": [
+        "-v",
+        "--help=x"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: option --help does not take a value\n"
+    },
+    {
+      "name": "unknown option with equals and a value",
+      "args": [
+        "--foo=bar",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option --foo\n"
+    },
+    {
+      "name": "slash option with equals",
+      "args": [
+        "/x=y",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option /x\n"
+    },
+    {
+      "name": "plus option with equals",
+      "args": [
+        "+a=b",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option +a\n"
+    },
+    {
+      "name": "character outside the BMP after a dash",
+      "args": [
+        "-\ud83d\ude00",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option -\ufffd\n"
+    },
+    {
+      "name": "character outside the BMP after two dashes",
+      "args": [
+        "--\ud83d\ude00",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option --\ud83d\ude00\n"
+    },
+    {
+      "name": "many errors in order",
+      "args": [
+        "-m",
+        "bad",
+        "--episode-offset",
+        "q",
+        "-x",
+        "-tp=1",
+        "missing-source"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: no such option -x\nError: missing argument <destination>\nError: invalid value for -m: invalid choice: bad. (choose from MOVE, HARDLINK)\nError: invalid value for --episode-offset: q is not a valid integer\nError: option -tp does not take a value\n"
+    },
+    {
+      "name": "custom template",
+      "args": [
+        "-tc",
+        "x",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for --template-custom: custom templates were removed; use --template-jellyfin (the default) or --template-plex\n"
+    },
+    {
+      "name": "custom template after other errors",
+      "args": [
+        "-tc",
+        "x",
+        "-s",
+        "y",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: y is not a valid integer\n"
+    },
+    {
+      "name": "custom template with a missing argument",
+      "args": [
+        "-tc",
+        "x",
+        "missing-source"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: missing argument <destination>\n"
+    },
+    {
+      "name": "custom template without a value",
+      "args": [
+        "-tc"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: missing argument <source>\nError: missing argument <destination>\nError: option -tc requires a value\n"
+    },
+    {
+      "name": "custom template with an empty value",
+      "args": [
+        "--template-custom",
+        "",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for --template-custom: custom templates were removed; use --template-jellyfin (the default) or --template-plex\n"
+    },
+    {
+      "name": "custom template cluster is a title",
+      "args": [
+        "-tcx",
+        "-s",
+        "z",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: z is not a valid integer\n"
+    },
+    {
+      "name": "version",
+      "args": [
+        "-v"
+      ],
+      "exit": 0,
+      "stdout": "Plexify version 0.6.8\n",
+      "stderr": ""
+    },
+    {
+      "name": "long version",
+      "args": [
+        "--version"
+      ],
+      "exit": 0,
+      "stdout": "Plexify version 0.6.8\n",
+      "stderr": ""
+    },
+    {
+      "name": "help",
+      "args": [
+        "-h"
+      ],
+      "exit": 0,
+      "stdout": "Usage: plexify [<options>] <source>... <destination>\n\nOptions:\n  --tmdb-api-key=<text>       Your TMDB API key (v3). Overrides the built-in\n                              key. Env: TMDB_API_KEY\n  --tmdb-access-token=<text>  Your TMDB API Read Access Token. Overrides the\n                              built-in key; preferred over --tmdb-api-key. Env:\n                              TMDB_API_ACCESS_TOKEN\n  -m, --mode=(MOVE|HARDLINK)  Operation mode: MOVE or HARDLINK\n  -o, --overwrite             Replace a different file already at the target\n                              path instead of skipping it. A file that already\n                              is the target (or a hardlink to it) is never\n                              touched.\n  --test                      Perform a dry run without any actual file\n                              operations.\n  --verbose                   Show detailed pipeline logs (parsing, cache,\n                              providers, match scoring).\n  -t, --title=<text>          Override the title parsed from filenames. Applies\n                              to every file in this run; use when release names\n                              are too cryptic to detect the correct title.\n  -s, --season=<int>          Override the season number parsed from filenames.\n                              Applies to every TV episode in this run (ignored\n                              for movies); use when the season only appears as\n                              a bare folder name like '2'.\n  --episode-offset=<int>      Add N to every episode number parsed from\n                              filenames (negative values subtract). Applies to\n                              every TV episode in this run; combine with -s for\n                              releases split differently from TMDB, e.g. '-s 1\n                              --episode-offset 12' files 'Show S2 [01]' as\n                              S01E13.\n  -y, --year=<int>            Override the release year parsed from filenames.\n                              Applies to every file in this run; use when\n                              metadata search matches the wrong year.\n  -tp, --template-plex        Use a predefined naming template - Plex.\n  -tj, --template-jellyfin    Use a predefined naming template - Jellyfin.\n  -v, --version               Show the version and exit\n  -h, --help                  Show this message and exit\n\nArguments:\n  <source>       The source path for the media to be managed. This can be a\n                 path to a single file, a directory, or multiple paths to\n                 various files and directories.\n  <destination>  The root directory where the organized library will be\n                 created.\n\nThis product uses TMDB and the TMDB APIs but is not endorsed, certified, or\notherwise approved by TMDB.\n",
+      "stderr": ""
+    },
+    {
+      "name": "long help",
+      "args": [
+        "--help"
+      ],
+      "exit": 0,
+      "stdout": "Usage: plexify [<options>] <source>... <destination>\n\nOptions:\n  --tmdb-api-key=<text>       Your TMDB API key (v3). Overrides the built-in\n                              key. Env: TMDB_API_KEY\n  --tmdb-access-token=<text>  Your TMDB API Read Access Token. Overrides the\n                              built-in key; preferred over --tmdb-api-key. Env:\n                              TMDB_API_ACCESS_TOKEN\n  -m, --mode=(MOVE|HARDLINK)  Operation mode: MOVE or HARDLINK\n  -o, --overwrite             Replace a different file already at the target\n                              path instead of skipping it. A file that already\n                              is the target (or a hardlink to it) is never\n                              touched.\n  --test                      Perform a dry run without any actual file\n                              operations.\n  --verbose                   Show detailed pipeline logs (parsing, cache,\n                              providers, match scoring).\n  -t, --title=<text>          Override the title parsed from filenames. Applies\n                              to every file in this run; use when release names\n                              are too cryptic to detect the correct title.\n  -s, --season=<int>          Override the season number parsed from filenames.\n                              Applies to every TV episode in this run (ignored\n                              for movies); use when the season only appears as\n                              a bare folder name like '2'.\n  --episode-offset=<int>      Add N to every episode number parsed from\n                              filenames (negative values subtract). Applies to\n                              every TV episode in this run; combine with -s for\n                              releases split differently from TMDB, e.g. '-s 1\n                              --episode-offset 12' files 'Show S2 [01]' as\n                              S01E13.\n  -y, --year=<int>            Override the release year parsed from filenames.\n                              Applies to every file in this run; use when\n                              metadata search matches the wrong year.\n  -tp, --template-plex        Use a predefined naming template - Plex.\n  -tj, --template-jellyfin    Use a predefined naming template - Jellyfin.\n  -v, --version               Show the version and exit\n  -h, --help                  Show this message and exit\n\nArguments:\n  <source>       The source path for the media to be managed. This can be a\n                 path to a single file, a directory, or multiple paths to\n                 various files and directories.\n  <destination>  The root directory where the organized library will be\n                 created.\n\nThis product uses TMDB and the TMDB APIs but is not endorsed, certified, or\notherwise approved by TMDB.\n",
+      "stderr": ""
+    },
+    {
+      "name": "version before help",
+      "args": [
+        "-v",
+        "-h"
+      ],
+      "exit": 0,
+      "stdout": "Plexify version 0.6.8\n",
+      "stderr": ""
+    },
+    {
+      "name": "help before version",
+      "args": [
+        "-h",
+        "-v"
+      ],
+      "exit": 0,
+      "stdout": "Usage: plexify [<options>] <source>... <destination>\n\nOptions:\n  --tmdb-api-key=<text>       Your TMDB API key (v3). Overrides the built-in\n                              key. Env: TMDB_API_KEY\n  --tmdb-access-token=<text>  Your TMDB API Read Access Token. Overrides the\n                              built-in key; preferred over --tmdb-api-key. Env:\n                              TMDB_API_ACCESS_TOKEN\n  -m, --mode=(MOVE|HARDLINK)  Operation mode: MOVE or HARDLINK\n  -o, --overwrite             Replace a different file already at the target\n                              path instead of skipping it. A file that already\n                              is the target (or a hardlink to it) is never\n                              touched.\n  --test                      Perform a dry run without any actual file\n                              operations.\n  --verbose                   Show detailed pipeline logs (parsing, cache,\n                              providers, match scoring).\n  -t, --title=<text>          Override the title parsed from filenames. Applies\n                              to every file in this run; use when release names\n                              are too cryptic to detect the correct title.\n  -s, --season=<int>          Override the season number parsed from filenames.\n                              Applies to every TV episode in this run (ignored\n                              for movies); use when the season only appears as\n                              a bare folder name like '2'.\n  --episode-offset=<int>      Add N to every episode number parsed from\n                              filenames (negative values subtract). Applies to\n                              every TV episode in this run; combine with -s for\n                              releases split differently from TMDB, e.g. '-s 1\n                              --episode-offset 12' files 'Show S2 [01]' as\n                              S01E13.\n  -y, --year=<int>            Override the release year parsed from filenames.\n                              Applies to every file in this run; use when\n                              metadata search matches the wrong year.\n  -tp, --template-plex        Use a predefined naming template - Plex.\n  -tj, --template-jellyfin    Use a predefined naming template - Jellyfin.\n  -v, --version               Show the version and exit\n  -h, --help                  Show this message and exit\n\nArguments:\n  <source>       The source path for the media to be managed. This can be a\n                 path to a single file, a directory, or multiple paths to\n                 various files and directories.\n  <destination>  The root directory where the organized library will be\n                 created.\n\nThis product uses TMDB and the TMDB APIs but is not endorsed, certified, or\notherwise approved by TMDB.\n",
+      "stderr": ""
+    },
+    {
+      "name": "help cluster",
+      "args": [
+        "-hv"
+      ],
+      "exit": 0,
+      "stdout": "Usage: plexify [<options>] <source>... <destination>\n\nOptions:\n  --tmdb-api-key=<text>       Your TMDB API key (v3). Overrides the built-in\n                              key. Env: TMDB_API_KEY\n  --tmdb-access-token=<text>  Your TMDB API Read Access Token. Overrides the\n                              built-in key; preferred over --tmdb-api-key. Env:\n                              TMDB_API_ACCESS_TOKEN\n  -m, --mode=(MOVE|HARDLINK)  Operation mode: MOVE or HARDLINK\n  -o, --overwrite             Replace a different file already at the target\n                              path instead of skipping it. A file that already\n                              is the target (or a hardlink to it) is never\n                              touched.\n  --test                      Perform a dry run without any actual file\n                              operations.\n  --verbose                   Show detailed pipeline logs (parsing, cache,\n                              providers, match scoring).\n  -t, --title=<text>          Override the title parsed from filenames. Applies\n                              to every file in this run; use when release names\n                              are too cryptic to detect the correct title.\n  -s, --season=<int>          Override the season number parsed from filenames.\n                              Applies to every TV episode in this run (ignored\n                              for movies); use when the season only appears as\n                              a bare folder name like '2'.\n  --episode-offset=<int>      Add N to every episode number parsed from\n                              filenames (negative values subtract). Applies to\n                              every TV episode in this run; combine with -s for\n                              releases split differently from TMDB, e.g. '-s 1\n                              --episode-offset 12' files 'Show S2 [01]' as\n                              S01E13.\n  -y, --year=<int>            Override the release year parsed from filenames.\n                              Applies to every file in this run; use when\n                              metadata search matches the wrong year.\n  -tp, --template-plex        Use a predefined naming template - Plex.\n  -tj, --template-jellyfin    Use a predefined naming template - Jellyfin.\n  -v, --version               Show the version and exit\n  -h, --help                  Show this message and exit\n\nArguments:\n  <source>       The source path for the media to be managed. This can be a\n                 path to a single file, a directory, or multiple paths to\n                 various files and directories.\n  <destination>  The root directory where the organized library will be\n                 created.\n\nThis product uses TMDB and the TMDB APIs but is not endorsed, certified, or\notherwise approved by TMDB.\n",
+      "stderr": ""
+    },
+    {
+      "name": "version in a flag cluster",
+      "args": [
+        "-ov"
+      ],
+      "exit": 0,
+      "stdout": "Plexify version 0.6.8\n",
+      "stderr": ""
+    },
+    {
+      "name": "version wins over an unknown option",
+      "args": [
+        "-x",
+        "-v"
+      ],
+      "exit": 0,
+      "stdout": "Plexify version 0.6.8\n",
+      "stderr": ""
+    },
+    {
+      "name": "help wins over a bad value",
+      "args": [
+        "-s",
+        "x",
+        "--help"
+      ],
+      "exit": 0,
+      "stdout": "Usage: plexify [<options>] <source>... <destination>\n\nOptions:\n  --tmdb-api-key=<text>       Your TMDB API key (v3). Overrides the built-in\n                              key. Env: TMDB_API_KEY\n  --tmdb-access-token=<text>  Your TMDB API Read Access Token. Overrides the\n                              built-in key; preferred over --tmdb-api-key. Env:\n                              TMDB_API_ACCESS_TOKEN\n  -m, --mode=(MOVE|HARDLINK)  Operation mode: MOVE or HARDLINK\n  -o, --overwrite             Replace a different file already at the target\n                              path instead of skipping it. A file that already\n                              is the target (or a hardlink to it) is never\n                              touched.\n  --test                      Perform a dry run without any actual file\n                              operations.\n  --verbose                   Show detailed pipeline logs (parsing, cache,\n                              providers, match scoring).\n  -t, --title=<text>          Override the title parsed from filenames. Applies\n                              to every file in this run; use when release names\n                              are too cryptic to detect the correct title.\n  -s, --season=<int>          Override the season number parsed from filenames.\n                              Applies to every TV episode in this run (ignored\n                              for movies); use when the season only appears as\n                              a bare folder name like '2'.\n  --episode-offset=<int>      Add N to every episode number parsed from\n                              filenames (negative values subtract). Applies to\n                              every TV episode in this run; combine with -s for\n                              releases split differently from TMDB, e.g. '-s 1\n                              --episode-offset 12' files 'Show S2 [01]' as\n                              S01E13.\n  -y, --year=<int>            Override the release year parsed from filenames.\n                              Applies to every file in this run; use when\n                              metadata search matches the wrong year.\n  -tp, --template-plex        Use a predefined naming template - Plex.\n  -tj, --template-jellyfin    Use a predefined naming template - Jellyfin.\n  -v, --version               Show the version and exit\n  -h, --help                  Show this message and exit\n\nArguments:\n  <source>       The source path for the media to be managed. This can be a\n                 path to a single file, a directory, or multiple paths to\n                 various files and directories.\n  <destination>  The root directory where the organized library will be\n                 created.\n\nThis product uses TMDB and the TMDB APIs but is not endorsed, certified, or\notherwise approved by TMDB.\n",
+      "stderr": ""
+    },
+    {
+      "name": "title takes --help as its value",
+      "args": [
+        "-t",
+        "--help",
+        "-s",
+        "x",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: x is not a valid integer\n"
+    },
+    {
+      "name": "argument file not found",
+      "args": [
+        "@nosuch"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: nosuch not found\n"
+    },
+    {
+      "name": "argument file with an empty name",
+      "args": [
+        "@"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError:  not found\n"
+    },
+    {
+      "name": "argument file error beats version",
+      "args": [
+        "@nosuch",
+        "-v"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: nosuch not found\n"
+    },
+    {
+      "name": "argument file that is a folder",
+      "args": [
+        "@.",
+        "missing-source",
+        "missing-dest"
+      ],
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: . not found\n"
+    },
+    {
+      "name": "unclosed quote in an argument file",
+      "args": [
+        "@../testdata/cli/files/unclosed.txt"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: incorrect format in file ../testdata/cli/files/unclosed.txt line 2: unclosed quote\n"
+    },
+    {
+      "name": "argument file ending in a backslash",
+      "args": [
+        "@../testdata/cli/files/backslash.txt"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: incorrect format in file ../testdata/cli/files/backslash.txt line 0: file ends with \\\n"
+    },
+    {
+      "name": "argument file with escapes",
+      "args": [
+        "@../testdata/cli/files/escapes.txt",
+        "-s",
+        "q",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: incorrect format in file ../testdata/cli/files/escapes.txt line 2: unclosed quote\n"
+    },
+    {
+      "name": "argument file with a NUL",
+      "args": [
+        "@../testdata/cli/files/nul-byte.txt",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: title='a-s'\n---\nError: Source path does not exist: 3\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 2 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "argument file with Ctrl-Z",
+      "args": [
+        "@../testdata/cli/files/ctrlz.txt",
+        "missing-source",
+        "missing-dest"
+      ],
+      "os": "windows",
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: season=4\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "empty argument file",
+      "args": [
+        "@../testdata/cli/files/empty.txt",
+        "-s",
+        "q",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: q is not a valid integer\n"
+    },
+    {
+      "name": "double at is a literal argument",
+      "args": [
+        "@@x",
+        "-s",
+        "q",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: q is not a valid integer\n"
+    },
+    {
+      "name": "no argument files after --",
+      "args": [
+        "-s",
+        "q",
+        "missing-source",
+        "--",
+        "@nosuch"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: q is not a valid integer\n"
+    },
+    {
+      "name": "title value is no argument file",
+      "args": [
+        "-t",
+        "@nosuch",
+        "-s",
+        "q",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: q is not a valid integer\n"
+    },
+    {
+      "name": "tab in an echoed error",
+      "args": [
+        "-s",
+        "a\tb",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: a  b is not a valid integer\n"
+    },
+    {
+      "name": "tab after a wide character",
+      "args": [
+        "-s",
+        "\u65e5\t|",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \u65e5 | is not a valid integer\n"
+    },
+    {
+      "name": "tab after a combining mark",
+      "args": [
+        "-s",
+        "e\u0301\t|",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: e\u0301  | is not a valid integer\n"
+    },
+    {
+      "name": "ansi escape dropped",
+      "args": [
+        "-s",
+        "x\u001b[31my\u001b[0m",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: xy is not a valid integer\n"
+    },
+    {
+      "name": "unfinished osc",
+      "args": [
+        "-s",
+        "a\u001b]8;;b",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: a8;;b is not a valid integer\n"
+    },
+    {
+      "name": "nel and line separator",
+      "args": [
+        "-s",
+        "a\u0085b\u2028c\td",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: a\nb\nc       d is not a valid integer\n"
+    },
+    {
+      "name": "line feed in a value",
+      "args": [
+        "-s",
+        "a\nb\tc",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: a\nb       c is not a valid integer\n"
+    },
+    {
+      "name": "plain run",
+      "args": [
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "every override",
+      "args": [
+        "--test",
+        "-o",
+        "-m",
+        "move",
+        "-t",
+        "T",
+        "-s",
+        "1",
+        "--episode-offset",
+        "-3",
+        "-y",
+        "2020",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: MOVE (overwrite) | template: Jellyfin | destination: missing-dest\nOverrides: title='T', season=1, episode-offset=-3, year=2020\n!!! RUNNING IN TEST MODE (DRY RUN) - NO FILES WILL BE MODIFIED !!!\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "long names with equals",
+      "args": [
+        "--mode=MOVE",
+        "--title=Some Title",
+        "--season=+2",
+        "--year=007",
+        "--episode-offset=-0",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: MOVE | template: Jellyfin | destination: missing-dest\nOverrides: title='Some Title', season=2, episode-offset=0, year=7\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "mode in other cases",
+      "args": [
+        "-m",
+        "Hardlink",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "kelvin sign in the mode",
+      "args": [
+        "-m",
+        "HARDLIN\u212a",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "digits of other scripts",
+      "args": [
+        "-s",
+        "\u0662",
+        "-y",
+        "\uff12\uff10\uff10\uff10",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: season=2, year=2000\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "int limits that fit",
+      "args": [
+        "-y",
+        "2147483647",
+        "--episode-offset",
+        "-2147483648",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: episode-offset=-2147483648, year=2147483647\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "plex template",
+      "args": [
+        "-tp",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Plex | destination: missing-dest\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "plex then jellyfin",
+      "args": [
+        "-tp",
+        "-tj",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "jellyfin then plex",
+      "args": [
+        "-tj",
+        "-tp",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "plex twice",
+      "args": [
+        "--template-plex",
+        "-tp",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Plex | destination: missing-dest\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "cluster starting with t is a title",
+      "args": [
+        "-tpo",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: title='po'\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "cluster -test is a title",
+      "args": [
+        "-test",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: title='est'\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "flag cluster with a value",
+      "args": [
+        "-ot",
+        "x y",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK (overwrite) | template: Jellyfin | destination: missing-dest\nOverrides: title='x y'\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "verbose prints the template",
+      "args": [
+        "--verbose",
+        "-tp",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Plex | destination: missing-dest\nTemplate: Plex [\n    movieFolderTemplate='{CleanTitle} ({year}) {imdb-{imdbid}}',\n    movieFileTemplate='{CleanTitle} ({year}){version}.{ext}',\n    tvShowFolderTemplate='{CleanTitle} ({year}) {imdb-{imdbid}}',\n    seasonFolderTemplate='Season {season:2}',\n    episodeFileTemplate='{CleanTitle} ({year}) - S{season:2}E{episode:2}{multiEpisode} - {episodeTitle}{version}.{ext}'\n]\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "verbose jellyfin template",
+      "args": [
+        "--verbose",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nTemplate: Jellyfin [\n    movieFolderTemplate='{CleanTitle} ({year}) [tmdbid-{tmdbid}]',\n    movieFileTemplate='{CleanTitle} ({year}) [tmdbid-{tmdbid}]{version}.{ext}',\n    tvShowFolderTemplate='{CleanTitle} ({year}) [tmdbid-{tmdbid}]',\n    seasonFolderTemplate='Season {season:2}',\n    episodeFileTemplate='{CleanTitle} ({year}) - S{season:2}E{episode:2}{multiEpisode} - {episodeTitle}{version}.{ext}'\n]\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "several sources",
+      "args": [
+        "a-missing",
+        "--test",
+        "b-missing",
+        "c-missing",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\n!!! RUNNING IN TEST MODE (DRY RUN) - NO FILES WILL BE MODIFIED !!!\n---\nError: Source path does not exist: a-missing\nError: Source path does not exist: b-missing\nError: Source path does not exist: c-missing\n---\nDone: 0 organized, 0 skipped, 3 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "trailing quote of the destination",
+      "args": [
+        "missing-source",
+        "dest\""
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: dest\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "only one quote is dropped",
+      "args": [
+        "missing-source",
+        "dest\"\""
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: dest\"\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "destination with trailing slashes",
+      "args": [
+        "missing-source",
+        "dest//sub//"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: dest//sub\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "dash is an argument",
+      "args": [
+        "missing-source",
+        "-",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\n---\nError: Source path does not exist: missing-source\nError: Source path does not exist: -\n---\nDone: 0 organized, 0 skipped, 2 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "double dash",
+      "args": [
+        "missing-source",
+        "--",
+        "--test"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: --test\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "options after arguments",
+      "args": [
+        "missing-source",
+        "-s",
+        "3",
+        "missing-dest",
+        "--test"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: season=3\n!!! RUNNING IN TEST MODE (DRY RUN) - NO FILES WILL BE MODIFIED !!!\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "last title wins",
+      "args": [
+        "-t",
+        "first",
+        "-t",
+        "second",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: title='second'\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "empty title",
+      "args": [
+        "-t",
+        "",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: title=''\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "tab in the title",
+      "args": [
+        "-t",
+        "a\tb",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: title='a     b'\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "tab in the destination",
+      "args": [
+        "missing-source",
+        "d\te\tst"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: d    e       st\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "argument file",
+      "args": [
+        "@../testdata/cli/files/good.txt",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: title='My Title', season=2\n!!! RUNNING IN TEST MODE (DRY RUN) - NO FILES WILL BE MODIFIED !!!\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "nested argument file",
+      "args": [
+        "@../testdata/cli/files/nested.txt",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK (overwrite) | template: Jellyfin | destination: missing-dest\nOverrides: title='My Title', season=2\n!!! RUNNING IN TEST MODE (DRY RUN) - NO FILES WILL BE MODIFIED !!!\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "argument file with CRLF",
+      "args": [
+        "@../testdata/cli/files/crlf.txt",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK (overwrite) | template: Jellyfin | destination: missing-dest\nOverrides: title='CRLF'\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "empty title equals",
+      "args": [
+        "--title=",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: title=''\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "user key rejected",
+      "args": [
+        "missing-source",
+        "missing-dest"
+      ],
+      "env": {
+        "TMDB_API_KEY": "not-a-real-key"
+      },
+      "exit": 1,
+      "stdout": "",
+      "stderr": "TMDB rejected your credentials (HTTP 401). Check --tmdb-access-token / TMDB_API_ACCESS_TOKEN and --tmdb-api-key / TMDB_API_KEY, or unset them to use the built-in key.\n"
+    },
+    {
+      "name": "user token rejected",
+      "args": [
+        "--tmdb-access-token",
+        "not-a-real-token",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "TMDB rejected your credentials (HTTP 401). Check --tmdb-access-token / TMDB_API_ACCESS_TOKEN and --tmdb-api-key / TMDB_API_KEY, or unset them to use the built-in key.\n"
+    },
+    {
+      "name": "empty key on the command line beats the environment",
+      "args": [
+        "--tmdb-api-key=",
+        "missing-source",
+        "missing-dest"
+      ],
+      "env": {
+        "TMDB_API_KEY": "not-a-real-key"
+      },
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "blank environment key falls back to the built-in one",
+      "args": [
+        "missing-source",
+        "missing-dest"
+      ],
+      "env": {
+        "TMDB_API_KEY": " ",
+        "TMDB_API_ACCESS_TOKEN": ""
+      },
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "long overwrite and jellyfin names",
+      "args": [
+        "--overwrite",
+        "--template-jellyfin",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK (overwrite) | template: Jellyfin | destination: missing-dest\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "tab after an emoji that can start a sequence",
+      "args": [
+        "-s",
+        "\ud83d\udc4d\tx",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \ud83d\udc4d   x is not a valid integer\n"
+    },
+    {
+      "name": "tab after a skin-tone sequence",
+      "args": [
+        "-s",
+        "\u261d\ud83c\udffb\tx",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \u261d\ud83c\udffb x is not a valid integer\n"
+    },
+    {
+      "name": "tab after a heart with a variation selector",
+      "args": [
+        "-s",
+        "\u2764\ufe0f\t|",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \u2764\ufe0f   | is not a valid integer\n"
+    },
+    {
+      "name": "tab after a bare heart",
+      "args": [
+        "-s",
+        "\u2764\t|",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \u2764   | is not a valid integer\n"
+    },
+    {
+      "name": "tab after an emoji and a space",
+      "args": [
+        "-s",
+        "a\ud83d\udc4d b\t|",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: a\ud83d\udc4d b        | is not a valid integer\n"
+    },
+    {
+      "name": "tab after a ZWJ family",
+      "args": [
+        "-s",
+        "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\t|",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 | is not a valid integer\n"
+    },
+    {
+      "name": "tab after a flag",
+      "args": [
+        "-s",
+        "\ud83c\uddfa\ud83c\uddf8\t|",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \ud83c\uddfa\ud83c\uddf8 | is not a valid integer\n"
+    },
+    {
+      "name": "tab after an emoji split by an escape",
+      "args": [
+        "-s",
+        "\u261d\u001b[31m\ud83c\udffb\t|",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \u261d\ud83c\udffb | is not a valid integer\n"
+    },
+    {
+      "name": "emoji sequence in the title",
+      "args": [
+        "-t",
+        "\u261d\ud83c\udffb\tx",
+        "missing-source",
+        "missing-dest"
+      ],
+      "exit": 1,
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: title='\u261d\ud83c\udffb    x'\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stderr": ""
+    },
+    {
+      "name": "wildcard in a value",
+      "raw": "-s ../testdata/cli/files/b*.txt s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: ../testdata/cli/files/backslash.txt is not a valid integer\n"
+    },
+    {
+      "name": "quoted wildcard is expanded too",
+      "raw": "-s \"../testdata/cli/files/goo?.txt\" s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: ../testdata/cli/files/good.txt is not a valid integer\n"
+    },
+    {
+      "name": "wildcard with several matches",
+      "raw": "-m ../testdata/cli/files/e*.txt",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: missing argument <destination>\nError: invalid value for -m: invalid choice: ../testdata/cli/files/empty.txt. (choose from MOVE, HARDLINK)\n"
+    },
+    {
+      "name": "wildcard with backslashes",
+      "raw": "-s ..\\testdata\\cli\\files\\n*.txt s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: ..\\testdata\\cli\\files\\nested.txt is not a valid integer\n"
+    },
+    {
+      "name": "wildcard that matches nothing stays",
+      "raw": "-s ../testdata/cli/files/zz*.txt s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: ../testdata/cli/files/zz*.txt is not a valid integer\n"
+    },
+    {
+      "name": "two quotes inside quotes",
+      "raw": "-s \"a\"\"b c\" s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: missing argument <destination>\nError: invalid value for -s: a\"b is not a valid integer\n"
+    },
+    {
+      "name": "three quotes",
+      "raw": "-s \"\"\" s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: \" is not a valid integer\n"
+    },
+    {
+      "name": "escaped quote",
+      "raw": "-s \"a\\\"b\" s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: a\"b is not a valid integer\n"
+    },
+    {
+      "name": "backslashes before a quote",
+      "raw": "-s a\\\\\"b c\" s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: a\\b c is not a valid integer\n"
+    },
+    {
+      "name": "tab between arguments",
+      "raw": "-s\tx s d",
+      "os": "windows",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Usage: plexify [<options>] <source>... <destination>\n\nError: invalid value for -s: x is not a valid integer\n"
+    }
+  ]
+}

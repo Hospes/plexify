@@ -17,7 +17,7 @@ mod linux;
 mod windows;
 
 /// Sent with every request.
-pub const USER_AGENT: &str = concat!("plexify/", env!("CARGO_PKG_VERSION"));
+pub const USER_AGENT: &str = concat!("plexify/", env!("PLEXIFY_VERSION"));
 
 /// Redirects a request follows before it fails.
 pub const MAX_REDIRECTS: u32 = 10;
