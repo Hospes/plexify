@@ -25,7 +25,10 @@ Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `ming
 
 | What | Why |
 |---|---|
-| The `--help` layout | Clikt and clap lay out help differently. The option names, defaults and the TMDB attribution must still match. |
+| The `--help` layout on a console | Clikt lays the help out for the console's width, and in color where the console takes it; Rust always prints the 79-column layout Clikt prints when the output isn't a console. Redirected, the help is the same, the TMDB attribution included. |
+| Colors on a console | Clikt colors its help and errors, and the text an `echo` prints keeps the colors of the escape sequences in it, where the console takes colors. Rust prints no colors; it drops escape sequences as Clikt does when the output isn't a console. On a console narrower than 53 columns, Clikt also wraps the `Usage:` line of an error. |
+| The shell-completion script | With `_PLEXIFY_COMPLETE` set, Clikt prints a completion script for bash, zsh or fish and exits. Rust ignores the variable. |
+| A tab after an emoji sequence joined by U+200D (ZWJ) in a line the command echoes (a `-t` title, the destination, an error) | Mordant counts the sequence as one 2-cell glyph when it expands the tab; Rust counts its characters one by one, as Mordant counts everything else. |
 | The wording of network errors (connection, TLS, DNS) | Kotlin prints curl's reason. Rust's HTTP client has its own messages. The kind of failure and how the file is counted must still match. |
 | The error text for a TMDB body that isn't valid JSON, or has a value of the wrong type | Kotlin prints kotlinx's message, with the offset and the input. The kind of failure must still match, and a missing required field gives kotlinx's exact message. |
 | Non-standard JSON from TMDB (unquoted keys or values, numbers with a leading zero) | Kotlin's lenient parser reads it; Rust's fails, as for a body that isn't JSON. TMDB sends standard JSON. |
@@ -40,7 +43,7 @@ Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `ming
 
 - `main` stays Kotlin-only until the switch.
 - `rust/main` is the integration branch. It starts at the `main` commit the migration began from.
-- Each step, feature or fix gets its own branch from `rust/main`, named `rust/<topic>` (for example `rust/phase-1-parser`), and a PR into `rust/main`. The PR is merged with rebase, like on `main`.
+- Each step, feature or fix gets its own branch from `rust/main`, named `rust/<topic>` (for example `rust/phase-1-parser`), and a PR into `rust/main`. The PR is squash-merged (the `rust/main` ruleset allows only that, since 2026-12-20), so its title follows Conventional Commits: it becomes the commit's.
 - Rulesets protect `rust/main` like `main`: changes land only through a PR, and the branch can't be deleted or force-pushed. The PR must pass `Rust (Linux)` and `Rust (Windows)`, and also the Kotlin checks `Build & test (Linux)` and `Build & test (Windows)`, because the test exports on `rust/main` are Kotlin tests.
 - At the switch, one PR merges `rust/main` into `main`.
 - Commits follow the Conventional Commits rules in CLAUDE.md. Porting existing behavior is `refactor` (no behavior change). Tests are `test`, CI is `ci`, and dependencies and project setup are `build`.
@@ -63,6 +66,7 @@ Exported sets:
 - the TMDB client's behavior against a fake TMDB (requests, retry waits, results, errors, log lines)
 - the corpus: what the hand-written TMDB of `CorpusTmdb.kt` answers, and each run of `CorpusTest`, `RequestBudgetTest` and `ImdbIdFromAliasLookupTest` with its output (concise and verbose), requests, counts and library paths (Phase 4)
 - the transcripts of `TranscriptTest` (concise and verbose), read from its source, which `TranscriptTest` checks against Kotlin (Phase 4)
+- the command line: what the Kotlin binary prints, and its exit status, for 111 command lines (`testdata/cli/`, Phase 6). `App` reads its options as a Kotlin object that also runs the command, which can't be tested without TMDB, so a script records the binary itself instead of an export test.
 - a long list of real filenames for differential runs (the corpus names; a listing of a real library isn't available, see Phase 1)
 - edge cases where Kotlin/Native's rules and Rust's differ, each with its reason
 - Kotlin's Unicode data (categories, case mappings, the final-sigma sets), which the Rust port builds into the binary
@@ -86,7 +90,7 @@ Exported sets:
 
 | Need | Kotlin today | Rust (proposed) |
 |---|---|---|
-| CLI | Clikt | `clap` (derive) |
+| CLI | Clikt (with Mordant for its output) | a parser of its own that follows Clikt's rules for Plexify's options, and Mordant's rendering of what it prints (`src/cli/`; decision of 2026-12-20) |
 | JSON | kotlinx.serialization | `serde_json`, keeping the keys' order and the numbers' text, read field by field with kotlinx's lenient rules (`src/data/json.rs`) |
 | Regex | Kotlin `Regex` | `regex`, plus `fancy-regex` for lookarounds |
 | HTTP | Ktor + curl, coroutines | blocking, no async runtime (files are processed one at a time): libcurl with Schannel on Windows (the `curl` crate, built in statically), `ureq` with `rustls` and `ring` on Linux |
@@ -169,15 +173,16 @@ Done before Phase 4, whose gate needs the organizer.
 
 `App`: the options with the same names and defaults, the credential check, `--test`, `--version`, the TMDB attribution, the built-in key.
 
-- [ ] Port the code
-- [ ] Side-by-side run: both binaries run with `--test` on a real library at the same moment, and the outputs are compared (only the accepted differences may remain)
+- [x] Port the code (`src/app.rs`, `src/cli/`, `build.rs`): Clikt's reading of the command line (tokens, `@file` argument files, environment variables, value conversions, the errors and their order, `-v` and `-h` first), what Mordant does to a printed line (escape sequences, tabs, NEL), and Windows' line endings (CRLF on both streams, as the C runtime writes them). `build.rs` bakes in the version and the built-in TMDB key from Gradle's sources.
+- [x] Record the Kotlin binary on 111 command lines (`testdata/cli/`): usage errors, help, version, argument files, echoed text, runs and credentials. `tests/cli_parity.rs` checks each, and the two release binaries printed the same bytes for each (but the version, whose length moves a tab in one case).
+- [x] Side-by-side run: both release binaries ran with `--test` on 315 empty files with the corpus's real release names, against the real TMDB, at the same moment, with each template, concise and verbose. The outputs were the same, byte for byte, but the version. Real files aren't at hand (the maintainer's library folders are empty since October 2026).
 - [ ] The maintainer checks the matches on real releases
 
 **Gate:** the side-by-side run and the maintainer's check.
 
 ### Phase 7: switch
 
-- [ ] Release workflow builds the Rust binaries (Linux x64, Linux arm64 on a native arm64 runner, Windows x64), with the version from `git describe`. The TMDB requests' `User-Agent` (`plexify/<version>`) takes it too: until then it says `0.1.0`, from `Cargo.toml`.
+- [ ] Release workflow builds the Rust binaries (Linux x64, Linux arm64 on a native arm64 runner, Windows x64). `build.rs` takes the version from `git describe`, as Gradle does, so the checkout needs the tags (`fetch-depth: 0`); the TMDB requests' `User-Agent` (`plexify/<version>`) takes it too. The built-in key comes from the `TMDB_API_KEY`/`TMDB_API_ACCESS_TOKEN` secrets in the environment.
 - [ ] Decide: static Linux binary (musl) or glibc as today
 - [ ] Decide: link the C runtime statically on Windows (`-C target-feature=+crt-static`). By default an MSVC build needs `vcruntime140.dll`, which a clean Windows may not have; the Kotlin exe doesn't need it. Check the exe on a clean Windows.
 - [ ] Measure the binary size with and without the size settings in `[profile.release]`, keep what helps, and compare with the last Kotlin release
@@ -203,6 +208,8 @@ Done before Phase 4, whose gate needs the organizer.
 | 2026-12-19 | Phase 5 (files) comes before Phase 4 (pipeline), whose gate needs the organizer. |
 | 2026-12-19 | Accepted difference added: the text of a failed folder listing or creation on Linux, where Kotlin uses kotlinx-io's wording. |
 | 2026-12-20 | Accepted difference added: in verbose mode, a file that failed to be organized prints its error and causes to standard error, not a stack trace. |
+| 2026-12-20 | Rust PRs into `rust/main` are squash-merged; `main` stays rebase-only. |
+| 2026-12-20 | The CLI copies Clikt's reading of the command line, errors included, with a parser of its own instead of clap (which also can't name an option `-tp`). Not copied: colors, the console-width help layout, the shell-completion script. Accepted differences added for those and for a tab after a ZWJ emoji sequence. |
 | 2026-12-18 | The HTTP layer doesn't copy Ktor: it uses the Rust clients' own behavior, and HTTP errors are handled apart if any show up. Only the TMDB client above it must match Kotlin. |
 
 ## Kotlin bugs found
@@ -212,4 +219,7 @@ Bugs found during the port. Each is ported as it is and fixed after the switch, 
 | Bug | Status |
 |---|---|
 | Behind an HTTPS proxy (`HTTPS_PROXY`), every TMDB lookup that reads a body fails as "TMDB sent a response that could not be read". Ktor's curl engine takes the proxy's `CONNECT` reply headers for TMDB's, so the response has no `Content-Type`. The credential check passes, as it reads only the status. Found in the Phase 3 review, on Windows. | Not ported: the HTTP layer doesn't copy Ktor (decision of 2026-12-18), so Rust works behind a proxy. |
+| Mordant writes standard error with `fprintf(stderr, message)`, so a `%` in an error is read as a format: on Windows, `-s 50%` prints "50-32s not a valid integer", and `-s %s` crashes Plexify (segmentation fault). Seen on Windows in the Phase 6 port; Linux runs the same code. | Not ported: Rust prints the message as it is. |
+| An escape sequence that a title or path leaves unfinished (`-t $'x\e['`) crashes Plexify when the run prints its header (`IllegalArgumentException: Spans cannot contain ANSI codes`, exit 3). Seen in the Phase 6 port. | Not ported: Rust prints the text as it is. |
+| Likely, not seen: on Windows with a system code page other than UTF-8 (65001), a non-ASCII command-line argument, environment variable or argument-file name comes out garbled: Kotlin/Native reads the arguments through C's `main` in the system code page and decodes them as UTF-8, and Mordant reads the environment and opens argument files the same way. Found in the Phase 6 port, from the source. | Not ported: Rust reads them as Windows gives them, in UTF-16. |
 | Likely, not yet seen: on Windows with a Chinese, Japanese or Korean system code page (cp932, cp936, cp949, cp950), a file name or folder with characters outside that code page (Cyrillic, U+FFFD, and so on) may crash Plexify or come out garbled. kotlinx-io's `Path.name` and `Path.parent` call mingw-w64's `basename` and `dirname`, which switch the C locale to the system code page and convert the UTF-8 name through `mbstowcs`; that fails there, and the code goes on with an empty buffer. Western and Cyrillic code pages, and UTF-8 (65001), are not affected. Found in the Phase 5 review, from the disassembly and msvcrt's conversions; no such machine was at hand. | Not ported: it is undefined behavior, so it can't be copied, and Rust reads names as they are. |

@@ -125,6 +125,22 @@ Binaries:
 - Debug: `rust/target/debug/plexify.exe` (Windows) or `rust/target/debug/plexify` (macOS, Linux)
 - Release: `rust/target/release/plexify.exe` or `rust/target/release/plexify`
 
+### What the build bakes in
+
+`rust/build.rs` gives the binary what Gradle's `BuildConfig` gives the Kotlin one:
+
+- **The version**, from `git describe --tags --always`, with `-RC` on a `release/…` branch and `-FEATURE` on a `feature/…` one. The build needs git: it fails without it, as Gradle's does.
+- **The built-in TMDB key**: `TMDB_API_KEY` and `TMDB_API_ACCESS_TOKEN` from the environment, else from `gradle.properties` (in the Gradle user home, then in the repository root), else from `local.properties` in the repository root. A build with none of them has no built-in key; the user then passes their own.
+
+The test build bakes in the same values, but the tests give the command their own.
+
+A git worktree made on Windows can't be built from WSL as it is: its `.git` file names a Windows path, which Linux git can't follow. Point git at the worktree's folder first:
+
+```bash
+export GIT_DIR=/mnt/d/workspace/plexify/.git/worktrees/<worktree name>
+export GIT_WORK_TREE=/mnt/d/workspace/plexify/.claude/worktrees/<worktree name>
+```
+
 ## 4. IDE
 
 **RustRover** (JetBrains) is free for non-commercial use. Install it from JetBrains Toolbox and open the `rust/` folder.
