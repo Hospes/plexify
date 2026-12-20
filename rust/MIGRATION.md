@@ -181,13 +181,14 @@ Done before Phase 4, whose gate needs the organizer.
 
 ### Phase 7: switch
 
-- [ ] Release workflow builds the Rust binaries (Linux x64, Linux arm64 on a native arm64 runner, Windows x64). `build.rs` takes the version from `git describe`, as Gradle does, so the checkout needs the tags (`fetch-depth: 0`); the TMDB requests' `User-Agent` (`plexify/<version>`) takes it too. The built-in key comes from the `TMDB_API_KEY`/`TMDB_API_ACCESS_TOKEN` secrets in the environment.
-- [ ] Decide: static Linux binary (musl) or glibc as today
-- [ ] Decide: link the C runtime statically on Windows (`-C target-feature=+crt-static`). By default an MSVC build needs `vcruntime140.dll`, which a clean Windows may not have; the Kotlin exe doesn't need it. Check the exe on a clean Windows.
-- [ ] Measure the binary size with and without the size settings in `[profile.release]`, keep what helps, and compare with the last Kotlin release
-- [ ] Prepare the CI switch on `rust/main`, through a `rust/<topic>` PR (nothing goes to `main` before the switch PR): add `main` to the branches of both triggers in `rust.yml` (`branches: [rust/main, main]`), so the switch PR runs the Rust checks, and put the Rust checks in `REQUIRED_CHECKS` of `scripts/check-ci-passed.sh`. When the switch PR is opened, update the required checks of the `main – safety` ruleset in the repository settings.
+- [x] Release workflow builds the Rust binaries (Linux x64, Linux arm64 on a native arm64 runner, Windows x64), with the same asset names. `build.rs` takes the version from `git describe`, as Gradle does: the tag's checkout has the tag, and the workflow checks that each binary reports it (all three now run on their runner). The TMDB requests' `User-Agent` (`plexify/<version>`) takes it too. The built-in key comes from the `TMDB_API_KEY`/`TMDB_API_ACCESS_TOKEN` secrets in the environment. Rust CI also runs on an arm64 runner (`Rust (Linux arm64)`) and builds the static release binary on both Linux runners, so a problem with either shows before a release.
+- [x] Decide: static Linux binary (musl) or glibc as today. **Static musl** (decision of 2026-12-20). The Kotlin binaries need glibc 2.19 (x64) or 2.25 (arm64), from Kotlin/Native's sysroots; a Rust glibc build on GitHub's Ubuntu runner needs glibc 2.34 (Ubuntu 22.04, Debian 12), so it would stop working on older systems. The musl build needs no library at all, for 3% more size (x64: 3.83 MB against 3.71 MB).
+- [x] Decide: link the C runtime statically on Windows (`-C target-feature=+crt-static`). By default an MSVC build needs `vcruntime140.dll`, which a clean Windows may not have; the Kotlin exe doesn't need it. **Static** (decision of 2026-12-20), set in `rust/.cargo/config.toml`: the exe imports only DLLs that come with Windows (kernel32, ntdll, advapi32, bcrypt, bcryptprimitives, crypt32, secur32, ws2_32, iphlpapi, and the API set `api-ms-win-core-synch-l1-2-0`), for 0.2 MB more. Not run on a clean Windows: no clean machine or Windows Sandbox was at hand.
+- [x] Measure the binary size with and without the size settings in `[profile.release]`, keep what helps, and compare with the last Kotlin release. Every setting helps, so all stay. Windows, with the static C runtime: 2.64 MB with them all; 2.93 MB without LTO, 3.13 MB with unwinding, 3.45 MB at `opt-level = 3`, 4.41 MB with Cargo's defaults. The Kotlin 0.6.8 exe is 10.1 MB. Linux (musl, all settings): 3.83 MB on x64.
+- [x] Prepare the CI switch on `rust/main`, through a `rust/<topic>` PR (nothing goes to `main` before the switch PR): add `main` to the branches of both triggers in `rust.yml` (`branches: [rust/main, main]`), so the switch PR runs the Rust checks, and put the Rust checks in `REQUIRED_CHECKS` of `scripts/check-ci-passed.sh` (next to the Kotlin ones, which stay until the Kotlin code goes).
+- [ ] When the switch PR is opened, add `Rust (Linux)` and `Rust (Windows)` to the required checks of the `main – safety` ruleset in the repository settings.
 - [ ] Merge `rust/main` into `main`, and release with a "What changes for users" note (help layout, error wording). The release workflow publishes the release as usual; then replace its notes by hand or with the `release-notes` skill, since the port's many `refactor` commits say nothing to users.
-- [ ] Add a `cargo` entry to `.github/dependabot.yml`, and drop the `gradle` entry
+- [x] Add a `cargo` entry to `.github/dependabot.yml`, and drop the `gradle` entry. Prepared on `rust/main`: Dependabot reads only `main`, so it takes effect with the switch.
 - [ ] Separate PR: remove the Kotlin code, Gradle and its CI, and update README and CLAUDE.md
 
 ## Decisions
@@ -208,6 +209,7 @@ Done before Phase 4, whose gate needs the organizer.
 | 2026-12-19 | Accepted difference added: the text of a failed folder listing or creation on Linux, where Kotlin uses kotlinx-io's wording. |
 | 2026-12-20 | Accepted difference added: in verbose mode, a file that failed to be organized prints its error and causes to standard error, not a stack trace. |
 | 2026-12-20 | Rust PRs into `rust/main` are squash-merged; `main` stays rebase-only. |
+| 2026-12-20 | Release binaries: static musl on Linux, the C runtime linked statically on Windows, all size settings kept. |
 | 2026-12-20 | The CLI copies Clikt's reading of the command line, errors included, with a parser of its own instead of clap (which also can't name an option `-tp`). Not copied: colors, the console-width help layout, the shell-completion script. Accepted differences added for those. |
 | 2026-12-18 | The HTTP layer doesn't copy Ktor: it uses the Rust clients' own behavior, and HTTP errors are handled apart if any show up. Only the TMDB client above it must match Kotlin. |
 
