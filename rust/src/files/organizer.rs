@@ -94,12 +94,9 @@ fn temporary_path(target: &Path, prefix: &str) -> PathBuf {
     join(&parent(target), format!("{prefix}{}.tmp", random_hex()))
 }
 
-/// The folder [path] is in; "." for a bare name.
+/// The folder [path] is in, as Kotlin's `Path.parent` gives it; "." for a bare name.
 fn parent(path: &Path) -> PathBuf {
-    match path.parent() {
-        Some(parent) if !parent.as_os_str().is_empty() => parent.to_path_buf(),
-        _ => PathBuf::from("."),
-    }
+    super::path::parent(path).unwrap_or_else(|| PathBuf::from("."))
 }
 
 fn other(message: String) -> io::Error {
@@ -209,11 +206,10 @@ impl DefaultFileOrganizer {
         if let Some(volume) = self.folder_volumes.get(&folder) {
             return *volume;
         }
-        let mut ancestors: Vec<PathBuf> = folder
-            .ancestors()
-            .filter(|ancestor| !ancestor.as_os_str().is_empty())
-            .map(Path::to_path_buf)
-            .collect();
+        let mut ancestors: Vec<PathBuf> = std::iter::successors(Some(folder.clone()), |ancestor| {
+            super::path::parent(ancestor)
+        })
+        .collect();
         if !folder.is_absolute() {
             ancestors.push(PathBuf::from("."));
         }

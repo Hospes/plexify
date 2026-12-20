@@ -55,14 +55,14 @@ pub struct NumberedSeason {
 /// A movie or show ID named in a path: an ID tag (`[tmdbid-8864]`, `{imdb-tt0361140}`), or the ID plexify names a
 /// title by when it has nothing usable in a name (`tmdb-1721501 (2026)`). `from_title` marks an ID found where the
 /// name's title is such an ID: the ID holds only when the record's title is one plexify would name so.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct MediaId {
     pub database: Database,
     pub id: String,
     pub from_title: bool,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Database {
     Tmdb,
     Imdb,
@@ -192,6 +192,39 @@ pub struct CanonicalShow {
     pub year: Option<i32>,
     pub imdb_id: Option<String>,
     pub tmdb_id: Option<String>,
+}
+
+impl fmt::Display for CanonicalMovie {
+    /// As Kotlin's data class prints it: `Movie(title=Inception, year=2010, imdbId=null, tmdbId=27205)`.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "Movie(title={}, year={}, imdbId={}, tmdbId={})",
+            self.title,
+            or_null(self.year),
+            or_null(self.imdb_id.as_ref()),
+            or_null(self.tmdb_id.as_ref())
+        )
+    }
+}
+
+impl fmt::Display for CanonicalShow {
+    /// As Kotlin's data class prints it: `TvShow(title=.hack, year=2002, imdbId=null, tmdbId=8864)`.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "TvShow(title={}, year={}, imdbId={}, tmdbId={})",
+            self.title,
+            or_null(self.year),
+            or_null(self.imdb_id.as_ref()),
+            or_null(self.tmdb_id.as_ref())
+        )
+    }
+}
+
+/// A value as Kotlin's string templates print it: "null" when there is none.
+pub fn or_null(value: Option<impl fmt::Display>) -> String {
+    value.map_or_else(|| "null".to_string(), |value| value.to_string())
 }
 
 /// One episode of a show; for a multi-episode file, its first episode, with [last_episode] set.
