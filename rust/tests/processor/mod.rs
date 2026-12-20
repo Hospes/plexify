@@ -8,6 +8,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::fs;
 use std::io;
+use std::iter::successors;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -20,11 +21,11 @@ use plexify::domain::model::{
     ExternalIds, MediaId, MediaSearchResult, ParsedMediaInfo, SearchResult, SeasonTitles,
 };
 use plexify::domain::naming::strategy::NamingStrategy;
-use plexify::files::fs::{PlatformFileSystem, random_hex};
+use plexify::files::fs::{MediaFileSystem, PlatformFileSystem, random_hex};
 use plexify::files::organizer::{
     DefaultFileOrganizer, FileOrganizer, LibraryMedia, OperationMode, OrganizeOutcome,
 };
-use plexify::files::path::{join, path};
+use plexify::files::path::{join, name, parent, path};
 use plexify::logging::Log;
 
 // --- Search results as a provider returns them: a full match unless the confidence says otherwise ---
@@ -547,6 +548,35 @@ pub fn captured(verbose: bool) -> (Log, Rc<RefCell<Vec<String>>>) {
     (log, lines)
 }
 
+/// Deletes the files a run was given, their folders, the source folder and [root], each on its own, as Kotlin does: a
+/// delete removes only a file or an empty folder, so a run in test mode that wrote anything there fails the test.
+fn delete_one_by_one(root: &Path, dir: &Path, files: &[PathBuf]) {
+    let longer_than_dir = |folder: &PathBuf| folder.as_os_str().len() > dir.as_os_str().len();
+    let mut folders: Vec<PathBuf> = files
+        .iter()
+        .flat_map(|file| {
+            successors(parent(file), |folder| parent(folder)).take_while(longer_than_dir)
+        })
+        .collect();
+    folders.sort_by_key(|folder| std::cmp::Reverse(folder.as_os_str().len()));
+    folders.dedup();
+    // The source folder and the folders above it, up to [root]; a folder named "." is the one above it.
+    let source_folders = successors(Some(dir.to_path_buf()), |folder| parent(folder))
+        .take_while(|folder| folder != root)
+        .filter(|folder| name(folder) != ".");
+    for path in files
+        .iter()
+        .chain(&folders)
+        .cloned()
+        .chain(source_folders)
+        .chain([root.to_path_buf()])
+    {
+        PlatformFileSystem
+            .delete(&path)
+            .unwrap_or_else(|error| panic!("deleting {}: {error}", path.display()));
+    }
+}
+
 /// Processes empty files with these names, which may lead through folders ("Show/Season 01/Show - S01E01.mkv"), from a
 /// fresh temporary directory (or a folder [Options::dir_name] in it), with a fresh processor, in test mode, into the
 /// folder "library" of that directory (Kotlin: `runProcessor`).
@@ -561,15 +591,20 @@ pub fn run_processor(
         .as_ref()
         .map_or_else(|| root.clone(), |name| join(&root, name));
     let library = join(&root, "library");
-    fs::create_dir_all(&dir).expect("the source folder");
-    for name in file_names {
-        let file = name
-            .split('/')
-            .fold(dir.clone(), |parent, segment| join(&parent, segment));
+    // Without its `.` parts: on Linux `create_dir_all` can't make "a/b/." when "a/b" doesn't exist yet.
+    fs::create_dir_all(dir.components().collect::<PathBuf>()).expect("the source folder");
+    let files: Vec<PathBuf> = file_names
+        .iter()
+        .map(|name| {
+            name.split('/')
+                .fold(dir.clone(), |parent, segment| join(&parent, segment))
+        })
+        .collect();
+    for file in &files {
         if let Some(parent) = file.parent() {
             fs::create_dir_all(parent).expect("the file's folder");
         }
-        fs::write(&file, "").expect("the file");
+        fs::write(file, "").expect("the file");
     }
     let recorded = Rc::clone(&options.organizer.recorded);
     let mut processor = processor(
@@ -580,7 +615,7 @@ pub fn run_processor(
     );
     let (log, lines) = captured(options.verbose);
     processor.process(&log, &dir, &library, OperationMode::Hardlink, true);
-    let _ = fs::remove_dir_all(&root);
+    delete_one_by_one(&root, &dir, &files);
 
     // The library first: the source folder contains it, or is it (dir_name "library").
     let library_text = library.to_string_lossy().into_owned();

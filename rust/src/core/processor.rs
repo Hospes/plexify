@@ -5,7 +5,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use super::describe_episode;
-use super::episode_resolver::{EpisodeResolver, Resolution, parent};
+use super::episode_resolver::{EpisodeResolver, Resolution};
 use super::match_search::MatchSearch;
 use super::movie_matcher::{MovieMatch, MovieMatcher};
 use super::repository::MetadataRepository;
@@ -17,7 +17,8 @@ use crate::domain::model::{Episode, Movie, ParsedMediaInfo, or_null};
 use crate::domain::parser;
 use crate::files::fs::{FileKind, MediaFileSystem, PlatformFileSystem};
 use crate::files::organizer::{FileOrganizer, LibraryMedia, OperationMode, OrganizeOutcome};
-use crate::files::walk::{name, walk_files};
+use crate::files::path::{name, parent};
+use crate::files::walk::walk_files;
 use crate::kotlin::text;
 use crate::logging::Log;
 
@@ -231,8 +232,8 @@ impl MediaProcessor {
         let log = log.indent();
         log.debug(&format!("Processing: {}", text_of(source)));
         let parent_dir = parent(source);
-        let parent_name = parent_dir.map(name);
-        let grandparent_name = parent_dir.and_then(parent).map(name);
+        let parent_name = parent_dir.as_deref().map(name);
+        let grandparent_name = parent_dir.as_deref().and_then(parent).as_deref().map(name);
         let parsed = parser::parse(
             &name(source),
             parent_name.as_deref(),

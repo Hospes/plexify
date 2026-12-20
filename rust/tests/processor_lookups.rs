@@ -235,6 +235,37 @@ fn a_show_found_by_id_has_no_runner_up_for_a_season_it_lacks() {
 }
 
 #[test]
+fn a_dot_closing_the_source_folder_is_the_folder_name_the_file_is_read_with() {
+    // Kotlin cuts a path's text for its parent, so the file's folder is `Season 01/.`, named ".", and the folder above
+    // it is `Season 01`: neither gives the season or the show's ID, so the title is searched (found in the review of
+    // PR #172; Rust's own `Path::parent` would drop the dot and read both).
+    let (run, fake) = run(
+        hack_tmdb(),
+        &["hack (2002) - 01.mkv"],
+        Options {
+            dir_name: Some("hack (2002) [tmdbid-8864]/Season 01/.".to_string()),
+            ..Options::default()
+        },
+    );
+
+    let calls = fake.calls();
+    assert!(
+        calls.id_lookups.is_empty(),
+        "{:?}\n{}",
+        calls.id_lookups,
+        run.output.join("\n")
+    );
+    assert_eq!(calls.searched_titles, strings(&["hack"]));
+    assert!(
+        run.output
+            .iter()
+            .any(|line| line.contains("No season number found in filenames")),
+        "{}",
+        run.output.join("\n")
+    );
+}
+
+#[test]
 fn a_movie_named_by_its_id_reads_back_to_that_movie() {
     let name = "tmdb-1721501 (2026) - [1080p] [WEB-DL].mkv";
     let fake = FakeTmdb {

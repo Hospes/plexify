@@ -17,7 +17,7 @@ use crate::domain::episode_group::{self, Resolution as GroupResolution};
 use crate::domain::matching::ranker::RankedMatch;
 use crate::domain::matching::scoring::MAX_FALLBACK_SHOWS;
 use crate::domain::model::{CanonicalEpisode, CanonicalShow, Episode};
-use crate::files::walk::name;
+use crate::files::path::{name, parent};
 use crate::logging::Log;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,12 +34,6 @@ pub struct EpisodeResolver {
     season_warned_dirs: HashSet<String>,
     // Provider shows (by identity) and seasons already reported as mapped (or unmappable) through episode groups.
     episode_group_notices: HashSet<(ShowIdentity, i32)>,
-}
-
-/// The folder [path] is in, as kotlinx-io's `Path.parent` gives it: `None` for a bare name or a root.
-pub fn parent(path: &Path) -> Option<&Path> {
-    path.parent()
-        .filter(|parent| !parent.as_os_str().is_empty())
 }
 
 impl EpisodeResolver {
@@ -151,7 +145,9 @@ impl Lookup<'_> {
         let season = season_key.season;
         let mut episodes = vec![first.clone()];
         let mut episode = first_episode.wrapping_add(1);
-        // Kotlin's `(first + 1)..last`, which is empty when `first + 1` overflows past `last`.
+        // Kotlin's `(first + 1)..last`. `first + 1` wraps as Kotlin's `Int` does, so for `first` = `Int.MAX_VALUE` the
+        // range starts at `Int.MIN_VALUE` and isn't empty: its first episode isn't the one after `first`, so the file is
+        // filed as `first` alone. The loop stops at `Int.MAX_VALUE`, where Kotlin's range ends.
         while episode <= last_episode {
             let found = self.find_episode(log, candidates, season_key, episode)?;
             let previous = episodes.last().expect("the first episode");

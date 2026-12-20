@@ -2,6 +2,7 @@
 //! `core/`).
 
 pub mod fs;
+mod libgen;
 pub mod name_order;
 pub mod organizer;
 pub mod path;
