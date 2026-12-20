@@ -429,10 +429,10 @@ impl MediaProcessor {
                 if let Some(error) = error
                     && log.is_verbose()
                 {
-                    eprintln!("{error}");
+                    crate::kotlin::console::eprintln(&error.to_string());
                     let mut cause = std::error::Error::source(error);
                     while let Some(found) = cause {
-                        eprintln!("Caused by: {found}");
+                        crate::kotlin::console::eprintln(&format!("Caused by: {found}"));
                         cause = found.source();
                     }
                 }
