@@ -4,6 +4,7 @@
 pub mod argfile;
 mod cell_width_table;
 pub mod echo;
+mod emoji_sequences;
 pub mod help;
 pub mod parser;
 pub mod suggest;
