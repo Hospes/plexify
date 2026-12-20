@@ -7,11 +7,7 @@ use plexify::data::tmdb::net::system_transport;
 use plexify::kotlin::console;
 
 fn main() {
-    // Arguments and environment variables that aren't valid Unicode get U+FFFD where they break it.
-    let args: Vec<String> = std::env::args_os()
-        .skip(1)
-        .map(|arg| arg.to_string_lossy().into_owned())
-        .collect();
+    let args = plexify::kotlin::args::args();
     let io = Io {
         env: Box::new(|name| {
             std::env::var_os(name).map(|value| value.to_string_lossy().into_owned())
