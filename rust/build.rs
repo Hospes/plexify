@@ -47,7 +47,7 @@ fn main() {
     gradle_files.push(repository.join("gradle.properties"));
     let local = repository.join("local.properties");
     for file in gradle_files.iter().chain([&local]) {
-        println!("cargo:rerun-if-changed={}", file.display());
+        watch(file);
     }
     let gradle: Vec<HashMap<String, String>> =
         gradle_files.iter().map(|file| properties(file)).collect();
@@ -113,6 +113,14 @@ fn watch_git(repository: &Path) {
         common.join("refs"),
         common.join("packed-refs"),
     ] {
+        watch(&path);
+    }
+}
+
+/// Builds again when [path] changes. Cargo counts a watched file that doesn't exist as changed on every build, so a
+/// missing one isn't watched: a key file created later needs `touch build.rs` (rust/SETUP.md).
+fn watch(path: &Path) {
+    if path.exists() {
         println!("cargo:rerun-if-changed={}", path.display());
     }
 }

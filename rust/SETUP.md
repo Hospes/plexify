@@ -132,7 +132,7 @@ Binaries:
 - **The version**, from `git describe --tags --always`, with `-RC` on a `release/…` branch and `-FEATURE` on a `feature/…` one. The build needs git: it fails without it, as Gradle's does.
 - **The built-in TMDB key**: `TMDB_API_KEY` and `TMDB_API_ACCESS_TOKEN` from the environment, else from `gradle.properties` (in the Gradle user home, then in the repository root), else from `local.properties` in the repository root. A build with none of them has no built-in key; the user then passes their own.
 
-The test build bakes in the same values, but the tests give the command their own.
+The test build bakes in the same values, but the tests give the command their own. Cargo builds again when one of these files changes, or a variable, but it doesn't notice a file that didn't exist at the last build: after creating one, run `touch build.rs` (PowerShell: `(Get-Item build.rs).LastWriteTime = Get-Date`) in `rust/`.
 
 A git worktree made on Windows can't be built from WSL as it is: its `.git` file names a Windows path, which Linux git can't follow. Point git at the worktree's folder first:
 
