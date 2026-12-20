@@ -1,0 +1,1 @@
+@../testdata/cli/files/good.txt -o
