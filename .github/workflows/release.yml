@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  GRADLE_OPTS: -Dorg.gradle.jvmargs="-XX:MaxMetaspaceSize=2g -Xmx6g"
+  CARGO_TERM_COLOR: always
 
 jobs:
   # Releases only a commit that CI tested: the tagged commit must be on main, and the
@@ -57,51 +57,62 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Linux binaries are static (musl): they need no library, so they run on any
+          # Linux, old NAS systems included (rust/MIGRATION.md, Phase 7).
           - name: Linux x64
             os: ubuntu-latest
-            gradlew: ./gradlew
-            task: linkReleaseExecutableLinuxX64
-            binary: build/bin/linuxX64/releaseExecutable/plexify.kexe
+            target: x86_64-unknown-linux-musl
+            binary: rust/target/x86_64-unknown-linux-musl/release/plexify
             asset: linux-x64
-            runnable: true
-          # Cross-compiled on x64: the binary cannot be run here, only built.
+          # Built on an arm64 runner, so the binary is checked like the others.
           - name: Linux arm64
-            os: ubuntu-latest
-            gradlew: ./gradlew
-            task: linkReleaseExecutableLinuxArm64
-            binary: build/bin/linuxArm64/releaseExecutable/plexify.kexe
+            os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-musl
+            binary: rust/target/aarch64-unknown-linux-musl/release/plexify
             asset: linux-arm64
-            runnable: false
+          # The C runtime is linked statically (rust/.cargo/config.toml).
           - name: Windows x64
             os: windows-latest
-            gradlew: ./gradlew.bat
-            task: linkReleaseExecutableWindows
-            binary: build/bin/windows/releaseExecutable/plexify.exe
+            target: x86_64-pc-windows-msvc
+            binary: rust/target/x86_64-pc-windows-msvc/release/plexify.exe
             asset: windows-x64
-            runnable: true
+    defaults:
+      run:
+        working-directory: rust
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Set up build
-        uses: ./.github/actions/setup-build
+      # The runner image has rustup. With no arguments it installs the toolchain
+      # rust/rust-toolchain.toml pins; then the release target is added to it.
+      - name: Install the pinned Rust toolchain
+        run: |
+          rustup toolchain install
+          rustup target add ${{ matrix.target }}
+
+      # ring, under rustls, compiles C code, which a musl target builds with musl-gcc.
+      - name: Install musl-gcc
+        if: runner.os == 'Linux'
+        working-directory: .
+        run: sudo apt-get update -q && sudo apt-get install -y -q musl-tools
 
       # The TMDB credentials are built into release binaries as the fallback key, used
       # when the user sets none of their own (see TmdbCredentials). Anyone can extract a
       # key from a binary, so this is a shared key that TMDB may revoke: users can always
       # override it with TMDB_API_ACCESS_TOKEN. Empty secrets build a binary without one.
+      # build.rs reads them, and the version from `git describe`.
       - name: Build
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           TMDB_API_ACCESS_TOKEN: ${{ secrets.TMDB_API_ACCESS_TOKEN }}
-        run: ${{ matrix.gradlew }} ${{ matrix.task }} --no-daemon --no-parallel --stacktrace
+        run: cargo build --release --locked --target ${{ matrix.target }}
 
       # The version is baked in from `git describe`; a binary that does not report
       # exactly this tag was built from the wrong commit or without the tag. Only the
       # first line is compared.
       - name: Check the binary reports the tag version
-        if: matrix.runnable
         shell: bash
+        working-directory: .
         run: |
           version="$("${{ matrix.binary }}" --version | head -n1 | tr -d '\r')"
           echo "$version"
@@ -112,6 +123,7 @@ jobs:
 
       - name: Package (Linux)
         if: runner.os == 'Linux'
+        working-directory: .
         run: |
           mkdir -p dist
           cp "${{ matrix.binary }}" dist/plexify
@@ -120,6 +132,7 @@ jobs:
       - name: Package (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
+        working-directory: .
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item "${{ matrix.binary }}" dist/plexify.exe

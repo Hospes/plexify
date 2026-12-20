@@ -1,12 +1,13 @@
 name: Rust
 
-# The Rust rewrite (rust/MIGRATION.md) lives on rust/main until the switch, so this
-# workflow runs only for that branch and the PRs into it.
+# The Rust rewrite (rust/MIGRATION.md) lives on rust/main until the switch. This
+# workflow runs for that branch, for main (from the switch on), and for the PRs into
+# either, so the switch PR from rust/main into main runs it too.
 on:
   push:
-    branches: [rust/main]
+    branches: [rust/main, main]
   pull_request:
-    branches: [rust/main]
+    branches: [rust/main, main]
 
 permissions:
   contents: read
@@ -36,6 +37,9 @@ jobs:
         include:
           - name: Linux
             os: ubuntu-latest
+          # Release binaries are built for arm64 too, on this runner (release.yml).
+          - name: Linux arm64
+            os: ubuntu-24.04-arm
           - name: Windows
             os: windows-latest
     defaults:
@@ -58,3 +62,14 @@ jobs:
 
       - name: Run tests
         run: cargo test --locked
+
+      # Release binaries for Linux are static (musl), which the tests above don't build:
+      # build one here so a problem shows before a release does (release.yml).
+      - name: Build the static release binary (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q musl-tools
+          target="$(uname -m)-unknown-linux-musl"
+          rustup target add "$target"
+          cargo build --release --locked --target "$target"
+          "target/$target/release/plexify" --version

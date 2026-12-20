@@ -21,9 +21,10 @@
 # ==============================================================================
 set -euo pipefail
 
-# The job names in .github/workflows/ci.yml, which are the required status checks of
-# the "main – safety" ruleset. Renaming a job there means renaming it here too.
-readonly REQUIRED_CHECKS=("Build & test (Linux)" "Build & test (Windows)")
+# The job names in .github/workflows/ci.yml (Kotlin) and rust.yml (Rust), which are the
+# required status checks of the "main – safety" ruleset. Renaming a job there means
+# renaming it here too.
+readonly REQUIRED_CHECKS=("Build & test (Linux)" "Build & test (Windows)" "Rust (Linux)" "Rust (Windows)")
 # CI jobs time out after 30 minutes; the rest is margin for a busy runner queue.
 readonly WAIT_SECONDS="${CI_WAIT_SECONDS:-2400}"
 # GitHub creates the check runs, queued, within seconds of the push that starts CI.
