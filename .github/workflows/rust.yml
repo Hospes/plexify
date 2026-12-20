@@ -25,8 +25,8 @@ env:
   CARGO_BUILD_WARNINGS: deny
 
 jobs:
-  # Job names may become required status checks in a ruleset for rust/main:
-  # renaming one means updating the ruleset too.
+  # Job names are required status checks of the rust/main rulesets, and of the
+  # release gate (scripts/check-ci-passed.sh): renaming one means updating both.
   build:
     name: Rust (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
@@ -64,12 +64,14 @@ jobs:
         run: cargo test --locked
 
       # Release binaries for Linux are static (musl), which the tests above don't build:
-      # build one here so a problem shows before a release does (release.yml).
-      - name: Build the static release binary (Linux)
+      # test that target too, and build its release binary, so a problem shows before a
+      # release does (release.yml).
+      - name: Test and build the static release binary (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q musl-tools
           target="$(uname -m)-unknown-linux-musl"
           rustup target add "$target"
+          cargo test --locked --target "$target"
           cargo build --release --locked --target "$target"
           "target/$target/release/plexify" --version

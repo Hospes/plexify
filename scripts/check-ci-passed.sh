@@ -24,7 +24,7 @@ set -euo pipefail
 # The job names in .github/workflows/ci.yml (Kotlin) and rust.yml (Rust), which are the
 # required status checks of the "main – safety" ruleset. Renaming a job there means
 # renaming it here too.
-readonly REQUIRED_CHECKS=("Build & test (Linux)" "Build & test (Windows)" "Rust (Linux)" "Rust (Windows)")
+readonly REQUIRED_CHECKS=("Build & test (Linux)" "Build & test (Windows)" "Rust (Linux)" "Rust (Linux arm64)" "Rust (Windows)")
 # CI jobs time out after 30 minutes; the rest is margin for a busy runner queue.
 readonly WAIT_SECONDS="${CI_WAIT_SECONDS:-2400}"
 # GitHub creates the check runs, queued, within seconds of the push that starts CI.
@@ -59,14 +59,14 @@ latest_runs() {
     END { for (name in last) print last[name] }'
 }
 
-# Whether a CI run for a push of the commit exists and hasn't finished. Its check
-# runs can be missing until it starts: ci.yml's concurrency group holds the run of a
-# second, quick push to main as pending until the first one finishes. An API error
-# counts as no, which leaves the APPEAR_SECONDS limit in charge.
+# Whether a CI run (ci.yml or rust.yml) for a push of the commit exists and hasn't
+# finished. Its check runs can be missing until it starts: each workflow's concurrency
+# group holds the run of a second, quick push to main as pending until the first one
+# finishes. An API error counts as no, which leaves the APPEAR_SECONDS limit in charge.
 ci_run_pending() {
   local count
   count="$(gh api "repos/$GH_REPO/actions/runs?head_sha=$sha&event=push&per_page=100" \
-    --jq '[.workflow_runs[] | select(.path == ".github/workflows/ci.yml" and .status != "completed")]
+    --jq '[.workflow_runs[] | select((.path == ".github/workflows/ci.yml" or .path == ".github/workflows/rust.yml") and .status != "completed")]
           | length')" || return 1
   [ "$count" -gt 0 ]
 }
