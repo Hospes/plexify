@@ -1,12 +1,13 @@
 name: Rust
 
-# The Rust rewrite (rust/MIGRATION.md) lives on rust/main until the switch, so this
-# workflow runs only for that branch and the PRs into it.
+# The Rust rewrite (rust/MIGRATION.md) lives on rust/main until the switch. This
+# workflow runs for that branch, for main (from the switch on), and for the PRs into
+# either, so the switch PR from rust/main into main runs it too.
 on:
   push:
-    branches: [rust/main]
+    branches: [rust/main, main]
   pull_request:
-    branches: [rust/main]
+    branches: [rust/main, main]
 
 permissions:
   contents: read
@@ -24,8 +25,8 @@ env:
   CARGO_BUILD_WARNINGS: deny
 
 jobs:
-  # Job names may become required status checks in a ruleset for rust/main:
-  # renaming one means updating the ruleset too.
+  # Job names are required status checks of the rust/main rulesets, and of the
+  # release gate (scripts/check-ci-passed.sh): renaming one means updating both.
   build:
     name: Rust (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
@@ -36,6 +37,9 @@ jobs:
         include:
           - name: Linux
             os: ubuntu-latest
+          # Release binaries are built for arm64 too, on this runner (release.yml).
+          - name: Linux arm64
+            os: ubuntu-24.04-arm
           - name: Windows
             os: windows-latest
     defaults:
@@ -58,3 +62,16 @@ jobs:
 
       - name: Run tests
         run: cargo test --locked
+
+      # Release binaries for Linux are static (musl), which the tests above don't build:
+      # test that target too, and build its release binary, so a problem shows before a
+      # release does (release.yml).
+      - name: Test and build the static release binary (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q musl-tools
+          target="$(uname -m)-unknown-linux-musl"
+          rustup target add "$target"
+          cargo test --locked --target "$target"
+          cargo build --release --locked --target "$target"
+          "target/$target/release/plexify" --version

@@ -154,21 +154,21 @@ pub fn failure(context: &str, error: &io::Error) -> io::Error {
     io::Error::new(error.kind(), format!("{context}: {}", os_message(error)))
 }
 
-/// The platform's description of [error]: `strerror`'s text on Linux, and on Windows the system message with its code
-/// ("Access is denied. (error 5)"), whose text alone is localized and hard to look up.
+/// The platform's description of [error]: glibc's `strerror` text on Linux, whichever C library this build uses, and on
+/// Windows the system message with its code ("Access is denied. (error 5)"), whose text alone is localized and hard to
+/// look up.
 pub fn os_message(error: &io::Error) -> String {
     let Some(code) = error.raw_os_error() else {
         return error.to_string();
     };
-    let text = error.to_string();
-    let text = text
-        .strip_suffix(&format!(" (os error {code})"))
-        .unwrap_or(&text)
-        .to_string();
     if cfg!(windows) {
+        let text = error.to_string();
+        let text = text
+            .strip_suffix(&format!(" (os error {code})"))
+            .unwrap_or(&text);
         format!("{text} (error {code})")
     } else {
-        text
+        super::glibc_errors::message(code)
     }
 }
 

@@ -125,6 +125,21 @@ Binaries:
 - Debug: `rust/target/debug/plexify.exe` (Windows) or `rust/target/debug/plexify` (macOS, Linux)
 - Release: `rust/target/release/plexify.exe` or `rust/target/release/plexify`
 
+### Release binaries
+
+The release workflow (`.github/workflows/release.yml`) builds them as Phase 7 of the plan decided:
+
+- **Windows:** the C runtime is linked statically, set in `rust/.cargo/config.toml`, so the exe doesn't need the Visual C++ Redistributable. Every Windows build uses it, tests included. A `RUSTFLAGS` variable replaces that setting: if you set one, add `-C target-feature=+crt-static` to it.
+- **Linux:** a static musl binary, which runs on any Linux. To build one yourself (Ubuntu; `musl-tools` gives `musl-gcc`, which compiles `ring`'s C code):
+
+  ```bash
+  sudo apt install musl-tools
+  rustup target add x86_64-unknown-linux-musl    # aarch64-unknown-linux-musl on arm64
+  cargo build --release --target x86_64-unknown-linux-musl
+  ```
+
+  The binary is `rust/target/x86_64-unknown-linux-musl/release/plexify`.
+
 ### What the build bakes in
 
 `rust/build.rs` gives the binary what Gradle's `BuildConfig` gives the Kotlin one:
