@@ -4,45 +4,43 @@
 
 use std::sync::LazyLock;
 
+use regex::Regex;
+
 use super::release_tags;
-use crate::kotlin::pattern::KotlinRegex;
-use crate::kotlin::text;
 
 /// Release group tags leading the name, as fansubs write them: "[SubsPlease] Show - 01".
-pub static LEADING_GROUPS: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r"^(?:\s*\[[^\[\]]*])+", false));
-static LEADING_GROUP: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r"^\s*\[([^\[\]]+)]", false));
-static BRACKET_TAG: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r"\[([^\[\]]+)]", false));
+pub static LEADING_GROUPS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^(?:[[:space:]]*\[[^\[\]]*])+").unwrap());
+static LEADING_GROUP: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^[[:space:]]*\[([^\[\]]+)]").unwrap());
+static BRACKET_TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[([^\[\]]+)]").unwrap());
 /// A site advertising itself in the leading tag ("[ www.Torrenting.com ] - Show"), not a group.
-static WEBSITE: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r"^www\.|\.(?:com|net|org|info|io|to|cc|cd|me|ws)$", true));
+static WEBSITE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)^www\.|\.(?:com|net|org|info|io|to|cc|cd|me|ws)$").unwrap());
 
 /// Groups that sign anywhere in the name ("The.Boys.S03E01.LostFilm.TV"), read in this spelling, so a library gets
 /// one tag per group.
 const RELEASE_GROUP_TAGS: [&str; 3] = ["LostFilm", "AniLibria", "AniLiberty"];
-static RELEASE_GROUP: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(&format!(r"\b({})\b", RELEASE_GROUP_TAGS.join("|")), true));
+static RELEASE_GROUP: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"(?i)\b({})\b", RELEASE_GROUP_TAGS.join("|"))).unwrap());
 
 /// A known group signing [text], in its own spelling.
 pub fn known_group(text: &str) -> Option<String> {
     let found = RELEASE_GROUP.find(text)?;
     let group = RELEASE_GROUP_TAGS
         .iter()
-        .find(|tag| text::equals_ignore_case(tag, found.as_str()))
-        .expect("the regex only matches a listed group");
+        .find(|tag| tag.eq_ignore_ascii_case(found.as_str()))?;
     Some(group.to_string())
 }
 
 /// A scene release group closing the name: "x264-YTS", "x264-YTS.MX", "x264-[YTS.MX]", "x265-GalaxyRG[TGx]", and
 /// Radarr's "[x264]-GROUP". The hyphen must follow a letter, digit or ']', which rules out " - " in titles and
 /// plexify's own " - [1080p]" suffix.
-static SCENE_GROUP: LazyLock<KotlinRegex> = LazyLock::new(|| {
-    KotlinRegex::new(
+static SCENE_GROUP: LazyLock<fancy_regex::Regex> = LazyLock::new(|| {
+    fancy_regex::Regex::new(
         r"(?<=[A-Za-z0-9\]])-(?:\[([A-Za-z0-9][A-Za-z0-9.]*)]|([A-Za-z0-9]+(?:\.[A-Z]{2})?)(?:\[[A-Za-z0-9]+])?)$",
-        false,
     )
+    .unwrap()
 });
 /// Words that end a hyphenated tag, close a name as a tag, or are no group at all. Not stop words: those would
 /// change titles.
@@ -52,20 +50,19 @@ const NOT_SCENE_GROUPS: &[&str] = &[
     "ita", "fre", "french", "ger", "german", "spa", "pol", "jpn", "kor",
 ];
 /// Usenet reposts append their own word after the group: "x264-SPARKS-Obfuscated", "h264-NTb-postbot".
-static REPOST_SUFFIX: LazyLock<KotlinRegex> = LazyLock::new(|| {
-    KotlinRegex::new(
-        r"-(?:Obfuscated|Scrambled|postbot|xpost|Rakuv\w*|AsRequested|AlternativeToRequested|WhiteRev|BUYMORE|RePACKPOST|sample)$",
-        true,
+static REPOST_SUFFIX: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)-(?:Obfuscated|Scrambled|postbot|xpost|Rakuv[[:word:]]*|AsRequested|AlternativeToRequested|WhiteRev|BUYMORE|RePACKPOST|sample)$",
     )
+    .unwrap()
 });
 
 /// The group in the tag leading [name] (no extension, delimiters still in place). A bracketed number leading the
 /// name ("[01].mkv") is an episode, not a group.
 pub fn leading_group(name: &str) -> Option<String> {
-    let found = LEADING_GROUP.find(name)?;
-    let tag = text::trim(found.group(1));
+    let tag = LEADING_GROUP.captures(name)?.get(1)?.as_str().trim();
     let is_group =
-        tag.chars().any(text::is_letter) && !WEBSITE.contains_match_in(tag) && !looks_like_tag(tag);
+        tag.chars().any(char::is_alphabetic) && !WEBSITE.is_match(tag) && !looks_like_tag(tag);
     is_group.then(|| tag.to_string())
 }
 
@@ -80,23 +77,20 @@ pub fn folder_group(folder_name: &str) -> Option<String> {
 /// the first tag is the tag's own ("Movie.2019.WEB-DL").
 pub fn scene_group_of(full_name: &str, after_bracket_only: bool) -> Option<String> {
     let name = REPOST_SUFFIX.replace(full_name, "");
-    let found = SCENE_GROUP.find(&name)?;
-    if after_bracket_only && !name[..found.start()].ends_with(']') {
+    let found = SCENE_GROUP.captures(name.as_ref()).ok()??;
+    let hyphen = found.get(0)?.start();
+    let group = found.get(1).or(found.get(2))?.as_str();
+    if after_bracket_only && !name[..hyphen].ends_with(']') {
         return None;
     }
-    let group = if found.group(1).is_empty() {
-        found.group(2)
-    } else {
-        found.group(1)
-    };
     let words = name.replace(['.', '_'], " ");
     let first_tag = release_tags::STOP_WORD.find(&words)?;
-    if found.start() < first_tag.end() {
+    if hyphen < first_tag.end() {
         return None;
     }
     // A second hyphen in the segment before it: a hyphenated group ("x264-D-Z0N3") we would cut in half, unless the
     // segment is a tag itself ("WEB-DL-GROUP").
-    let before = &name[..found.start()];
+    let before = &name[..hyphen];
     let segment_start = before
         .char_indices()
         .rev()
@@ -107,10 +101,10 @@ pub fn scene_group_of(full_name: &str, after_bracket_only: bool) -> Option<Strin
         return None;
     }
     // "x264-2020" ends in a year, not a group
-    if !group.chars().any(text::is_letter) {
+    if !group.chars().any(char::is_alphabetic) {
         return None;
     }
-    let word = text::lowercase(text::substring_before(group, '.'));
+    let word = group.split('.').next()?.to_lowercase();
     if NOT_SCENE_GROUPS.contains(&word.as_str()) {
         return None;
     }
@@ -120,22 +114,23 @@ pub fn scene_group_of(full_name: &str, after_bracket_only: bool) -> Option<Strin
 /// A would-be group holding release metadata rather than a name: "-x264", "-2020", "[1080p HEVC]", "[Extended]".
 fn looks_like_tag(text: &str) -> bool {
     let words = text.replace(['.', '_'], " ");
-    release_tags::STOP_WORD.contains_match_in(&words)
-        || release_tags::YEAR.contains_match_in(&words)
-        || release_tags::HDR.contains_match_in(&words)
-        || release_tags::EDITION.contains_match_in(&words)
+    release_tags::STOP_WORD.is_match(&words)
+        || release_tags::YEAR.is_match(&words)
+        || release_tags::HDR.is_match(&words).unwrap_or(false)
+        || release_tags::EDITION.is_match(&words)
 }
 
 /// The release group closing plexify's own {version} suffix (" - [1080p] [BluRay] [YTS]"): its last tag, unless that
 /// is one of the tags written before the group, as in names without one (" - [1080p] [Directors Cut]").
 pub fn version_suffix_group(version_suffix: &str) -> Option<String> {
-    let tags = BRACKET_TAG.find_all(version_suffix);
-    let last = text::trim(tags.last()?.group(1));
-    let is_tag = release_tags::RESOLUTION.matches(last)
-        || release_tags::QUALITY.matches(last)
-        || release_tags::HDR.matches(last)
-        || release_tags::EDITION.matches(last);
-    (!is_tag && last.chars().any(text::is_letter_or_digit)).then(|| last.to_string())
+    let last = BRACKET_TAG.captures_iter(version_suffix).last()?;
+    let last = last.get(1)?.as_str().trim();
+    let is_whole = |found: Option<regex::Match>| found.is_some_and(|tag| tag.as_str() == last);
+    let is_tag = is_whole(release_tags::RESOLUTION.find(last))
+        || is_whole(release_tags::QUALITY.find(last))
+        || is_whole(release_tags::EDITION.find(last))
+        || matches!(release_tags::HDR.find(last), Ok(Some(tag)) if tag.as_str() == last);
+    (!is_tag && last.chars().any(char::is_alphanumeric)).then(|| last.to_string())
 }
 
 #[cfg(test)]

@@ -12,7 +12,6 @@ use crate::domain::metadata_service::MetadataService;
 use crate::domain::naming::strategy::NamingStrategy;
 use crate::files::fs::PlatformFileSystem;
 use crate::files::organizer::{DefaultFileOrganizer, OperationMode};
-use crate::kotlin::text;
 use crate::logging::Log;
 
 /// Required by the TMDB API terms of use, section 3.
@@ -47,7 +46,7 @@ impl Build {
 }
 
 fn is_blank(value: &str) -> bool {
-    text::trim(value).is_empty()
+    value.trim().is_empty()
 }
 
 /// The command line, read (Kotlin: `App`'s options and arguments).

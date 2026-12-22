@@ -1,29 +1,25 @@
 //! The release tags a media file name carries (resolution, quality, HDR, edition), the stop words that end its title,
 //! its years, and the delimiters between them (Kotlin: `ReleaseTags`).
+//!
+//! Digits, word characters and spaces in the patterns of this module and its siblings are ASCII (`[0-9]`,
+//! `[[:word:]]`, `[[:space:]]`): release tags are, and `\d` would let a digit of another script into a number. `\b`
+//! goes by letters of any script, so a tag glued to a Cyrillic or Japanese title isn't one.
 
 use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::kotlin::pattern::{KotlinMatch, KotlinRegex};
-use crate::kotlin::text;
-
-fn regex(pattern: &str) -> KotlinRegex {
-    KotlinRegex::new(pattern, false)
-}
-
-fn regex_ignoring_case(pattern: &str) -> KotlinRegex {
-    KotlinRegex::new(pattern, true)
-}
+use regex::Regex;
 
 // --- Years ---
-pub static YEAR: LazyLock<KotlinRegex> = LazyLock::new(|| regex(r"\b(19\d{2}|20\d{2})\b"));
+pub static YEAR: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\b(19[0-9]{2}|20[0-9]{2})\b").unwrap());
 /// "Show (2015)": a parenthesized year closing the show title, as in plexify's own episode names.
-pub static TRAILING_YEAR: LazyLock<KotlinRegex> =
-    LazyLock::new(|| regex(r"\((19\d{2}|20\d{2})\)$"));
+pub static TRAILING_YEAR: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\((19[0-9]{2}|20[0-9]{2})\)$").unwrap());
 
 /// The latest year a release can carry: next year's films already circulate as festival copies and screeners. A
-/// later one is a title word, as in "Blade.Runner.2049.1080p". Read once per run, as Kotlin reads it once when
-/// `ReleaseTags` loads, so a run that crosses New Year keeps one rule.
+/// later one is a title word, as in "Blade.Runner.2049.1080p". Read once per run, so a run that crosses New Year keeps
+/// one rule.
 pub fn latest_release_year() -> i32 {
     *LATEST_RELEASE_YEAR
 }
@@ -55,16 +51,16 @@ pub fn is_release_year(year: &str, latest: i32) -> bool {
 
 // --- Tags plexify itself writes ---
 /// Plex's edition tag: "Blade Runner (1982) {edition-Final Cut}".
-pub static PLEX_EDITION_TAG: LazyLock<KotlinRegex> =
-    LazyLock::new(|| regex_ignoring_case(r"\{edition-[^}]*}"));
+pub static PLEX_EDITION_TAG: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\{edition-[^}]*}").unwrap());
 /// The {version} suffix PathFormatter appends: " - [1080p] [BluRay] [Extended]".
-pub static VERSION_SUFFIX: LazyLock<KotlinRegex> =
-    LazyLock::new(|| regex(r"\s-\s(?:\[[^\[\]]+]\s*)+$"));
+pub static VERSION_SUFFIX: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"[[:space:]]-[[:space:]](?:\[[^\[\]]+][[:space:]]*)+$").unwrap());
 
 // --- Specific information to extract ---
 const RESOLUTION_TAGS: [&str; 5] = ["480p", "720p", "1080p", "2160p", "4k"];
-pub static RESOLUTION: LazyLock<KotlinRegex> =
-    LazyLock::new(|| regex_ignoring_case(&format!(r"\b({})\b", RESOLUTION_TAGS.join("|"))));
+pub static RESOLUTION: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"(?i)\b({})\b", RESOLUTION_TAGS.join("|"))).unwrap());
 
 const QUALITY_TAGS: [&str; 13] = [
     "bluray",
@@ -81,18 +77,22 @@ const QUALITY_TAGS: [&str; 13] = [
     "hdrip",
     "web-dlrip",
 ];
-pub static QUALITY: LazyLock<KotlinRegex> =
-    LazyLock::new(|| regex_ignoring_case(&format!(r"\b({})\b", QUALITY_TAGS.join("|"))));
+pub static QUALITY: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"(?i)\b({})\b", QUALITY_TAGS.join("|"))).unwrap());
 
 /// Order matters: more specific variants come before shorter ones (HDR10+ before HDR10 before HDR).
 const HDR_CANONICAL: [&str; 7] = ["HDR10+", "HDR10", "HDR", "DV", "DoVi", "HLG", "SDR"];
-/// A trailing `\b` can't follow '+' (a non-word character), so `(?!\w)` ends it instead.
-pub static HDR: LazyLock<KotlinRegex> = LazyLock::new(|| {
+/// A trailing `\b` can't follow '+' (a non-word character), so `(?![[:word:]])` ends it instead.
+pub static HDR: LazyLock<fancy_regex::Regex> = LazyLock::new(|| {
     let alternatives: Vec<String> = HDR_CANONICAL
         .iter()
         .map(|tag| tag.replace('+', r"\+"))
         .collect();
-    regex_ignoring_case(&format!(r"\b({})(?!\w)", alternatives.join("|")))
+    fancy_regex::Regex::new(&format!(
+        r"(?i)\b({})(?![[:word:]])",
+        alternatives.join("|")
+    ))
+    .unwrap()
 });
 
 /// Multi-word patterns use spaces: the parsers normalize dots and underscores to spaces before running them.
@@ -110,10 +110,8 @@ const EDITION_PATTERNS: [&str; 12] = [
     "anniversary edition",
     "final cut",
 ];
-pub static EDITION: LazyLock<KotlinRegex> =
-    LazyLock::new(|| regex_ignoring_case(&format!(r"\b({})\b", EDITION_PATTERNS.join("|"))));
-/// The apostrophes an edition name drops: "Director's Cut" → "Directors Cut".
-static EDITION_APOSTROPHE: LazyLock<KotlinRegex> = LazyLock::new(|| regex("['\u{2019}]"));
+pub static EDITION: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"(?i)\b({})\b", EDITION_PATTERNS.join("|"))).unwrap());
 
 /// Stop words other than resolutions and qualities: they reliably appear after the title. DV and HLG are left out
 /// (too short).
@@ -133,19 +131,25 @@ fn stop_words() -> String {
 }
 
 /// All the tags that end a title.
-pub static STOP_WORD: LazyLock<KotlinRegex> =
-    LazyLock::new(|| regex_ignoring_case(&format!(r"\b({})\b", stop_words())));
+pub static STOP_WORD: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"(?i)\b({})\b", stop_words())).unwrap());
 /// A name segment that is a release tag as a whole, hyphen included ("WEB-DL", "Blu-ray", "DTS-HD").
-static WHOLE_TAG: LazyLock<KotlinRegex> =
-    LazyLock::new(|| regex_ignoring_case(&format!("^({})$", stop_words())));
+static WHOLE_TAG: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"(?i)^({})$", stop_words())).unwrap());
 
 pub fn is_whole_tag(segment: &str) -> bool {
-    WHOLE_TAG.matches(segment)
+    WHOLE_TAG.is_match(segment)
 }
 
 /// The delimiters a title is cleaned of.
-pub static DELIMITER: LazyLock<KotlinRegex> = LazyLock::new(|| regex(r"[._\[\]()-]+"));
-pub static CLEANUP: LazyLock<KotlinRegex> = LazyLock::new(|| regex(r"\s+"));
+pub static DELIMITER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[._\[\]()-]+").unwrap());
+pub static CLEANUP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[[:space:]]+").unwrap());
+
+/// [text] with its delimiters and runs of spaces as single spaces, and none at the ends.
+pub fn without_delimiters(text: &str) -> String {
+    let spaced = DELIMITER.replace_all(text, " ");
+    CLEANUP.replace_all(&spaced, " ").trim().to_string()
+}
 
 pub fn resolution_in(normalized_text: &str) -> Option<String> {
     RESOLUTION
@@ -160,23 +164,30 @@ pub fn quality_in(normalized_text: &str) -> Option<String> {
 }
 
 pub fn hdr_in(normalized_text: &str) -> Option<String> {
-    let found = HDR.find(normalized_text)?;
-    let key = text::lowercase(found.as_str());
+    let found = HDR.find(normalized_text).ok()??;
     HDR_CANONICAL
         .iter()
-        .find(|tag| text::lowercase(tag) == key)
+        .find(|tag| tag.eq_ignore_ascii_case(found.as_str()))
         .map(|tag| tag.to_string())
 }
 
+/// The edition, as a name writes it: without apostrophes ("director's cut" → "Directors Cut").
 pub fn edition_in(normalized_text: &str) -> Option<String> {
-    let found: KotlinMatch<'_> = EDITION.find(normalized_text)?;
-    let without_apostrophes = EDITION_APOSTROPHE.replace(found.as_str(), "");
-    let spaced = CLEANUP.replace(&without_apostrophes, " ");
-    let words: Vec<String> = text::trim(&spaced)
-        .split(' ')
-        .map(text::capitalize)
+    let found = EDITION.find(normalized_text)?;
+    let without_apostrophes = found.as_str().replace(['\'', '\u{2019}'], "");
+    let words: Vec<String> = without_apostrophes
+        .split_whitespace()
+        .map(capitalize)
         .collect();
     Some(words.join(" "))
+}
+
+/// The word with its first letter in upper case: "cut" → "Cut".
+fn capitalize(word: &str) -> String {
+    let mut chars = word.chars();
+    chars.next().map_or(String::new(), |first| {
+        first.to_uppercase().chain(chars).collect()
+    })
 }
 
 #[cfg(test)]
@@ -198,7 +209,7 @@ mod tests {
     }
 
     #[test]
-    fn tags_are_read_as_kotlin_reads_them() {
+    fn tags_are_read_in_their_own_spelling() {
         assert_eq!(hdr_in("Movie 2010 HDR10+ 2160p").as_deref(), Some("HDR10+"));
         assert_eq!(hdr_in("Movie 2010 dovi").as_deref(), Some("DoVi"));
         assert_eq!(

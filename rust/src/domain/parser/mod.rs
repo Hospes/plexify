@@ -9,7 +9,6 @@ pub mod release_group;
 pub mod release_tags;
 
 use crate::domain::model::ParsedMediaInfo;
-use crate::kotlin::text;
 
 /// Reads a media file's name. [parent] is the name of its folder, and [grandparent] of the folder above, where a
 /// library keeps the show's ID tag when the file is in a season folder.
@@ -22,6 +21,11 @@ pub fn parse(filename: &str, parent: Option<&str>, grandparent: Option<&str>) ->
     )
 }
 
+/// [filename] without its extension: what comes before its last dot.
+fn without_extension(filename: &str) -> &str {
+    filename.rsplit_once('.').map_or(filename, |(name, _)| name)
+}
+
 /// [`parse`], with the latest year a release can carry given (it follows the clock): for tests.
 pub fn parse_with_latest_year(
     filename: &str,
@@ -29,7 +33,7 @@ pub fn parse_with_latest_year(
     grandparent: Option<&str>,
     latest_year: i32,
 ) -> ParsedMediaInfo {
-    let working_filename = path_id::without_id_tags(text::substring_before_last(filename, '.'));
+    let working_filename = path_id::without_id_tags(without_extension(filename));
     let parsed = match episode::parse(&working_filename, parent, latest_year) {
         Some(episode) => ParsedMediaInfo::Episode(episode),
         None => ParsedMediaInfo::Movie(movie::parse(&working_filename, latest_year)),

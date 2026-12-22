@@ -16,7 +16,6 @@ use std::sync::LazyLock;
 
 use super::cell_width_table::CELL_WIDTH_TABLE;
 use super::emoji_sequences::EMOJI_SEQUENCES;
-use crate::kotlin::text;
 
 const ESC: char = '\u{1b}';
 const NEL: &str = "\u{85}";
@@ -105,7 +104,7 @@ fn split_words(chunk: &str) -> Vec<String> {
     let kind = |c: char| match c {
         '\r' => 0,
         '\n' | '\t' | '\u{85}' | '\u{2028}' => 1,
-        c if text::is_whitespace(c) => 2,
+        c if c.is_whitespace() => 2,
         _ => 3,
     };
     let mut words = Vec::new();

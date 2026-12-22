@@ -41,7 +41,7 @@ pub fn ca_bundle(
     ["SSL_CERT_FILE", "CURL_CA_BUNDLE"]
         .into_iter()
         .filter_map(&env)
-        .find(|value| !crate::kotlin::text::trim(value).is_empty())
+        .find(|value| !value.trim().is_empty())
         .or_else(|| {
             CA_BUNDLE_PATHS
                 .into_iter()
@@ -93,8 +93,6 @@ mod tests {
             ),
             Some("/ssl.pem".to_string())
         );
-        // U+001C is blank to Kotlin.
-        assert_eq!(ca_bundle(env(&[("SSL_CERT_FILE", "\u{1C}")]), none), None);
         let fedora =
             |path: &str| path == "/etc/pki/tls/certs/ca-bundle.crt" || path == "/etc/ssl/cert.pem";
         assert_eq!(

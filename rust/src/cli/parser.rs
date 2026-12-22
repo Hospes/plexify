@@ -13,7 +13,6 @@ use crate::app::Options;
 use crate::domain::naming::strategy::NamingStrategy;
 use crate::files::organizer::OperationMode;
 use crate::files::path::path;
-use crate::kotlin::text;
 
 /// What the command line asks for.
 #[derive(Debug, Clone, PartialEq)]
@@ -124,9 +123,9 @@ fn spec_of(param: Param) -> &'static Spec {
     SPECS.iter().find(|spec| spec.param == param).unwrap()
 }
 
-/// A name longer than two UTF-16 units, `-tp` included: such a token matches only as a whole.
+/// A name longer than two characters, `-tp` included: such a token matches only as a whole.
 fn is_long_name(name: &str) -> bool {
-    text::utf16_len(name) > 2 && find(name).is_some()
+    name.chars().count() > 2 && find(name).is_some()
 }
 
 /// Clikt's `splitOptionPrefix`: `""`, one of `- @ / +`, or two equal ones.
@@ -135,9 +134,9 @@ fn option_prefix(token: &str) -> &str {
     let (Some(first), second) = (chars.next(), chars.next()) else {
         return "";
     };
-    if text::utf16_len(token) < 2 || !"-@/+".contains(first) {
+    if token.chars().count() < 2 || !"-@/+".contains(first) {
         ""
-    } else if text::utf16_len(token) > 2 && second == Some(first) {
+    } else if token.chars().count() > 2 && second == Some(first) {
         &token[..2]
     } else {
         &token[..1]
@@ -364,7 +363,7 @@ fn finalize(
     }
     let int = |convert: &mut dyn FnMut(i32)| -> Result<(), String> {
         for (name, value) in &converted {
-            match text::to_int_or_null(value) {
+            match value.parse::<i32>().ok() {
                 Some(number) => convert(number),
                 None => {
                     return Err(format!(
@@ -385,7 +384,7 @@ fn finalize(
         Param::Year => int(&mut |number| values.year = Some(number))?,
         Param::Mode => {
             for (name, value) in &converted {
-                values.mode = Some(match text::lowercase(value).as_str() {
+                values.mode = Some(match value.to_lowercase().as_str() {
                     "move" => OperationMode::Move,
                     "hardlink" => OperationMode::Hardlink,
                     _ => {
@@ -448,7 +447,7 @@ fn read_tokens(args: &[String]) -> Result<Tokens, UsageError> {
         {
             index += read_long_option(&token, &tokens, index, &mut read);
         } else if can_parse_options
-            && text::utf16_len(&token) >= 2
+            && token.chars().count() >= 2
             && !prefix.is_empty()
             && is_known_prefix(prefix)
         {
@@ -469,7 +468,7 @@ fn is_long_option_with_equals(prefix: &str, token: &str) -> bool {
     if prefix.len() > 1 {
         return true;
     }
-    if is_long_name(text::substring_before(token, '=')) {
+    if is_long_name(token.split('=').next().unwrap_or(token)) {
         return true;
     }
     find(&take_utf16(token, 2)).is_none()

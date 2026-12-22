@@ -7,7 +7,6 @@ use crate::domain::model::{
     MediaSearchResult,
 };
 use crate::domain::naming::strategy::NamingStrategy;
-use crate::kotlin::text;
 use crate::logging::Log;
 
 /// The template placeholder (lowercased, as `required_metadata_fields` reports it) for the IMDb ID.
@@ -71,7 +70,7 @@ impl MetadataService {
         let providers = self.resolve_active_providers();
         let mut groups: Vec<(String, Vec<MediaSearchResult>)> = Vec::new();
         for result in results {
-            let provider = text::lowercase(&result.common().provider);
+            let provider = result.common().provider.to_lowercase();
             match groups.iter_mut().find(|(id, _)| *id == provider) {
                 Some((_, found)) => found.push(result),
                 None => groups.push((provider, vec![result])),
@@ -83,7 +82,7 @@ impl MetadataService {
             let provider = providers
                 .iter()
                 .rev()
-                .find(|provider| text::lowercase(provider.id()) == provider_id);
+                .find(|provider| provider.id().to_lowercase() == provider_id);
             match provider {
                 Some(provider) => with_aliases.extend(provider.with_alternative_titles(
                     found,
