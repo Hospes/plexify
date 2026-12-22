@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use files::{TempRoot, directory_symlink, symlink, write};
 use plexify::files::fs::{
-    FileIdentity, FileKind, MediaFileSystem, PlatformFileSystem, create_hard_link, is_same_file,
+    FileIdentity, FileKind, MediaFileSystem, PlatformFileSystem, is_same_file,
     resolve_symbolic_link,
 };
 use plexify::files::name_order;
@@ -341,6 +341,8 @@ fn resolving_a_symlink_follows_a_chain_of_links() {
 #[test]
 fn a_symlink_to_a_path_that_isnt_valid_unicode_is_resolved_and_hardlinked() {
     use std::os::windows::ffi::OsStringExt;
+
+    use plexify::files::fs::create_hard_link;
 
     let root = TempRoot::new("plexify-fs-test");
     let half_a_pair = std::ffi::OsString::from_wide(&[u16::from(b'x'), 0xd800]);
