@@ -271,13 +271,13 @@ mod platform {
 
 #[cfg(windows)]
 mod platform {
-    use std::ffi::OsStr;
+    use std::ffi::{OsStr, OsString};
     use std::fs::{File, OpenOptions};
     use std::io;
     use std::os::windows::ffi::OsStrExt;
     use std::os::windows::fs::OpenOptionsExt;
     use std::os::windows::io::AsRawHandle;
-    use std::path::{Path, PathBuf};
+    use std::path::{Component, Path, PathBuf, Prefix};
 
     use windows_sys::Win32::Foundation::*;
     use windows_sys::Win32::Storage::FileSystem::{
@@ -545,22 +545,44 @@ mod platform {
         Ok(reparse_tag(path)? == IO_REPARSE_TAG_SYMLINK)
     }
 
-    /// [path] without the `\\?\` prefix `canonicalize` gives it.
+    /// [path] without the `\\?\` prefix `canonicalize` gives it. The rest stays as it is: a Windows name may hold
+    /// half a surrogate pair, which text can't.
     pub fn plain_path(path: PathBuf) -> PathBuf {
-        let text = path.to_string_lossy();
-        if let Some(share) = text.strip_prefix(r"\\?\UNC\") {
-            PathBuf::from(format!(r"\\{share}"))
-        } else if let Some(local) = text.strip_prefix(r"\\?\") {
-            PathBuf::from(local)
-        } else {
-            path
-        }
+        let mut parts = path.components();
+        let Some(Component::Prefix(prefix)) = parts.next() else {
+            return path;
+        };
+        let root = match prefix.kind() {
+            Prefix::VerbatimDisk(letter) => OsString::from(format!("{}:", char::from(letter))),
+            Prefix::VerbatimUNC(server, share) => {
+                [OsStr::new(r"\\"), server, OsStr::new(r"\"), share]
+                    .into_iter()
+                    .collect()
+            }
+            _ => return path,
+        };
+        PathBuf::from(root).join(parts.as_path())
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    fn a_plain_path_loses_only_the_verbatim_prefix() {
+        for (verbatim, plain) in [
+            (r"\\?\C:\a\b.mkv", r"C:\a\b.mkv"),
+            (r"\\?\C:\", r"C:\"),
+            (r"\\?\UNC\nas\media\a\b.mkv", r"\\nas\media\a\b.mkv"),
+            (r"C:\a\b.mkv", r"C:\a\b.mkv"),
+            (r"\\?\Volume{1}\a.mkv", r"\\?\Volume{1}\a.mkv"),
+        ] {
+            let path = platform::plain_path(PathBuf::from(verbatim));
+            assert_eq!(path.as_os_str(), plain, "{verbatim}");
+        }
+    }
 
     #[test]
     fn a_platform_failure_names_its_message_and_on_windows_its_code() {

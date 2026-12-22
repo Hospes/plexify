@@ -6,13 +6,15 @@
 //! - Linux: ureq with rustls ([`linux`]), trusting only the CA bundle Kotlin picks ([`ca_bundle`]), with no
 //!   revocation check, as curl with OpenSSL does by default.
 //!
-//! Below that, each client works its own way: redirects, proxies from the environment, compression, and errors
-//! (rust/MIGRATION.md, accepted differences).
+//! Both take the same proxy from the environment (on Linux through [`proxy`], as ureq's own choice differs). Below that,
+//! each client works its own way: redirects, compression, and errors (rust/MIGRATION.md, accepted differences).
 
 use super::http::Transport;
 
 #[cfg(not(windows))]
 mod linux;
+#[cfg(not(windows))]
+mod proxy;
 #[cfg(windows)]
 mod windows;
 
