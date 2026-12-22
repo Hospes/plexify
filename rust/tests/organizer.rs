@@ -19,7 +19,7 @@ use plexify::files::fs::{
 use plexify::files::organizer::{
     DefaultFileOrganizer, FileOrganizer, LibraryMedia, OperationMode, OrganizeOutcome,
 };
-use plexify::files::walk::name;
+use plexify::files::path::name;
 
 const MODES: [OperationMode; 2] = [OperationMode::Move, OperationMode::Hardlink];
 
@@ -438,31 +438,9 @@ fn hardlink_failure_carries_the_platform_error() {
         format!(
             "Hardlink failed: Can't read '{}': {}",
             missing.display(),
-            plexify::files::fs::os_message(&io::Error::from_raw_os_error(2))
+            io::Error::from_raw_os_error(2)
         )
     );
-}
-
-#[test]
-fn the_library_path_is_joined_with_a_slash_as_kotlin_does() {
-    for mode in MODES {
-        let f = Fixture::new();
-        let source = write(&f.at("Inception.2010.1080p.mkv"), "x");
-        let outcome = organizer(false)
-            .organize(&source, &f.library, &movie(), &parsed(), mode, false)
-            .expect("organized");
-        let OrganizeOutcome::Organized(path) = outcome else {
-            panic!("{outcome:?}")
-        };
-        assert_eq!(
-            path.to_string_lossy(),
-            format!(
-                "{}/Inception (2010) [tmdbid-27205]/Inception (2010) [tmdbid-27205].mkv",
-                f.library.display()
-            )
-        );
-        assert_eq!(read(&path), "x");
-    }
 }
 
 /// A library folder (not created) on another volume than the temporary folder, or `None` where there is none, and the

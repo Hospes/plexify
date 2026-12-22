@@ -17,7 +17,7 @@ use crate::domain::model::{Episode, Movie, ParsedMediaInfo, or_null};
 use crate::domain::parser;
 use crate::files::fs::{FileKind, MediaFileSystem, PlatformFileSystem};
 use crate::files::organizer::{FileOrganizer, LibraryMedia, OperationMode, OrganizeOutcome};
-use crate::files::path::{name, parent};
+use crate::files::path::name;
 use crate::files::walk::walk_files;
 use crate::logging::Log;
 
@@ -132,7 +132,7 @@ impl MediaProcessor {
         let Some(kind) = kind else {
             return self.source_failed(
                 log,
-                format!("Source path does not exist: {}", text_of(source)),
+                format!("Source path does not exist: {}", source.display()),
             );
         };
         match kind {
@@ -140,7 +140,7 @@ impl MediaProcessor {
                 log,
                 format!(
                     "Source is a broken symlink, its target doesn't exist or can't be reached: {}",
-                    text_of(source)
+                    source.display()
                 ),
             ),
             FileKind::Directory => {
@@ -154,12 +154,12 @@ impl MediaProcessor {
                         &mut |path, original| {
                             log.log(&format!(
                                 "Warning: Skipping {}: it leads to {}, already walked",
-                                text_of(path),
-                                text_of(original)
+                                path.display(),
+                                original.display()
                             ))
                         },
                         &mut |path, error| {
-                            let reason = format!("Can't read {} ({error})", text_of(path));
+                            let reason = format!("Can't read {} ({error})", path.display());
                             log.log(&format!("Error: {reason}"));
                             stats.count(&FileOutcome::Failed {
                                 reason,
@@ -179,7 +179,7 @@ impl MediaProcessor {
                     if !unreadable {
                         log.log(&format!(
                             "No supported media files found in: {}",
-                            text_of(source)
+                            source.display()
                         ));
                     }
                     return;
@@ -187,7 +187,7 @@ impl MediaProcessor {
 
                 log.log(&format!(
                     "Processing directory: {} ({} media files)",
-                    text_of(source),
+                    source.display(),
                     media_files.len()
                 ));
                 for (index, media_file) in media_files.iter().enumerate() {
@@ -205,7 +205,7 @@ impl MediaProcessor {
                         log,
                         format!(
                             "File is not a supported media type, skipping: {}",
-                            text_of(source)
+                            source.display()
                         ),
                     );
                 }
@@ -214,7 +214,7 @@ impl MediaProcessor {
                 log,
                 format!(
                     "Source is not a regular file or directory: {}",
-                    text_of(source)
+                    source.display()
                 ),
             ),
         }
@@ -229,10 +229,13 @@ impl MediaProcessor {
         is_test_mode: bool,
     ) {
         let log = log.indent();
-        log.debug(&format!("Processing: {}", text_of(source)));
-        let parent_dir = parent(source);
-        let parent_name = parent_dir.as_deref().map(name);
-        let grandparent_name = parent_dir.as_deref().and_then(parent).as_deref().map(name);
+        log.debug(&format!("Processing: {}", source.display()));
+        let mut folder_names = source
+            .ancestors()
+            .skip(1)
+            .map(|folder| Some(name(folder)).filter(|name| !name.is_empty()));
+        let parent_name = folder_names.next().flatten();
+        let grandparent_name = folder_names.next().flatten();
         let parsed = parser::parse(
             &name(source),
             parent_name.as_deref(),
@@ -386,13 +389,13 @@ impl MediaProcessor {
             },
             Ok(OrganizeOutcome::AlreadyInPlace(target)) => FileOutcome::AlreadyInPlace(target),
             Ok(OrganizeOutcome::TargetExists(target)) => {
-                FileOutcome::Skipped(format!("target already exists: {}", text_of(&target)))
+                FileOutcome::Skipped(format!("target already exists: {}", target.display()))
             }
             Ok(OrganizeOutcome::TakenInThisRun { path, claimed_by }) => {
                 FileOutcome::Skipped(format!(
                     "same target as {} earlier in this run: {}",
                     name(&claimed_by),
-                    text_of(&path)
+                    path.display()
                 ))
             }
             Err(error) => FileOutcome::Failed {
@@ -407,18 +410,18 @@ impl MediaProcessor {
         let file = name(source);
         match &outcome {
             FileOutcome::Organized { target, replaced } => {
-                let relative = relative_to(&text_of(target), &text_of(destination));
+                let relative = relative_to(target, destination).display();
                 if *replaced {
                     log.status(&format!("✓ {file} → {relative} (replaced existing file)"));
-                    log.debug(&format!("Replaced: {}", text_of(target)));
+                    log.debug(&format!("Replaced: {}", target.display()));
                 } else {
                     log.status(&format!("✓ {file} → {relative}"));
-                    log.debug(&format!("Organized at: {}", text_of(target)));
+                    log.debug(&format!("Organized at: {}", target.display()));
                 }
             }
             FileOutcome::AlreadyInPlace(target) => log.status(&format!(
                 "= {file} — already in the library: {}",
-                text_of(target)
+                target.display()
             )),
             FileOutcome::Skipped(reason) => log.status(&format!("✗ {file} — {reason}")),
             FileOutcome::Failed { reason, error } => {
@@ -474,28 +477,10 @@ fn is_supported(file: &Path) -> bool {
     SUPPORTED_EXTENSIONS.contains(&extension.to_lowercase().as_str())
 }
 
-/// The path as Kotlin's `Path.toString()` prints it.
-pub fn text_of(path: &Path) -> String {
-    path.to_string_lossy().into_owned()
-}
-
-const PATH_SEPARATORS: [char; 2] = ['/', '\\'];
-
-/// [full] relative to [root], for showing a library path without the destination prefix. Falls back to the full path
-/// when it is not under [root] (Kotlin: `Path.relativeTo`).
-pub fn relative_to(full: &str, root: &str) -> String {
-    let base = root.trim_end_matches(PATH_SEPARATORS);
-    let Some(rest) = full.strip_prefix(base).filter(|_| !base.is_empty()) else {
-        return full.to_string();
-    };
-    // "/library-old/x" is not under "/library": the root must end at a separator.
-    if !rest.starts_with(PATH_SEPARATORS) {
-        return full.to_string();
-    }
-    let rest = rest.trim_start_matches(PATH_SEPARATORS);
-    if rest.is_empty() {
-        full.to_string()
-    } else {
-        rest.to_string()
+/// [target] as the status lines show it: without the [destination] it is in.
+pub fn relative_to<'a>(target: &'a Path, destination: &Path) -> &'a Path {
+    match target.strip_prefix(destination) {
+        Ok(relative) if !relative.as_os_str().is_empty() => relative,
+        _ => target,
     }
 }

@@ -9,7 +9,6 @@ use super::repository::MetadataRepository;
 use crate::data::MetadataResult;
 use crate::domain::matching::ranker::RankedMatch;
 use crate::domain::model::{CanonicalMedia, CanonicalMovie, MediaSearchResult, Movie};
-use crate::kotlin::double;
 use crate::logging::Log;
 
 /// The movie a file is, or why it has none.
@@ -195,7 +194,7 @@ fn compare_copies(a: &MediaSearchResult, b: &MediaSearchResult) -> Ordering {
     a.alternative_titles
         .len()
         .cmp(&b.alternative_titles.len())
-        .then_with(|| double::compare(a.match_confidence, b.match_confidence))
+        .then_with(|| a.match_confidence.total_cmp(&b.match_confidence))
 }
 
 fn best_year(ranking: &[RankedMatch]) -> Option<String> {
