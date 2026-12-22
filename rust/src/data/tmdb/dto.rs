@@ -437,6 +437,11 @@ impl EpisodeGroupDto {
 
 #[cfg(test)]
 mod tests {
+    use std::fmt::Debug;
+
+    use serde::de::DeserializeOwned;
+    use serde_json::json;
+
     use super::*;
 
     #[test]
@@ -483,6 +488,7 @@ mod tests {
             r#"{"page": 1, "results": [
                 {"id": 1, "name": "Someone", "media_type": "person"},
                 {"id": 2, "title": "No type"}, {"id": 3, "title": "Null type", "media_type": null},
+                {"id": 5, "title": "New type", "original_title": "New type", "media_type": "collection"},
                 {"id": 4, "name": "Show", "original_name": "Original", "media_type": "tv", "first_air_date": ""}]}"#,
         )
         .unwrap();
@@ -494,7 +500,13 @@ mod tests {
         });
         assert_eq!(
             found.results,
-            [MediaItem::Other, MediaItem::Other, MediaItem::Other, show]
+            [
+                MediaItem::Other,
+                MediaItem::Other,
+                MediaItem::Other,
+                MediaItem::Other,
+                show
+            ]
         );
     }
 
@@ -525,5 +537,92 @@ mod tests {
             let movie: MovieDetails = serde_json::from_str(body).unwrap();
             assert_eq!(movie.alternative_titles.all().count(), 0, "{body}");
         }
+    }
+
+    /// Reads [body], which has every field of `T`, then without each field and with a null for it: only the
+    /// [required] ones may fail it. Each value must show up in what was read, so no field has a wrong name.
+    fn check_fields<T: DeserializeOwned + Debug>(body: Value, required: &[&str]) {
+        let read = |body: &Value| serde_json::from_value::<T>(body.clone());
+        let whole = format!("{:?}", read(&body).expect("the whole body is read"));
+        let fields = body.as_object().expect("an object");
+        for (name, value) in fields {
+            let shown = match value {
+                Value::Array(items) => &items[0]["name"],
+                value => value,
+            };
+            let shown = shown.as_str().map_or(shown.to_string(), str::to_string);
+            if !value.is_object() {
+                assert!(whole.contains(&shown), "{name} isn't read: {whole}");
+            }
+            let mut missing = body.clone();
+            missing.as_object_mut().expect("an object").remove(name);
+            let mut null = body.clone();
+            null[name] = Value::Null;
+            for damaged in [missing, null] {
+                let failed = read(&damaged).is_err();
+                assert_eq!(failed, required.contains(&name.as_str()), "{damaged}");
+            }
+        }
+    }
+
+    #[test]
+    fn only_a_required_field_may_not_be_missing_or_null() {
+        check_fields::<MovieItem>(
+            json!({"id": 11, "title": "A", "original_title": "B", "release_date": "2010"}),
+            &["id", "title", "original_title"],
+        );
+        let show = json!({"id": 11, "name": "A", "original_name": "B", "first_air_date": "2010"});
+        check_fields::<TvItem>(show.clone(), &["id", "name", "original_name"]);
+        check_fields::<Results<TvItem>>(json!({"results": [show]}), &[]);
+        check_fields::<FindResponse>(
+            json!({
+                "movie_results": [{"id": 1, "title": "Movie", "original_title": "B", "name": "Movie"}],
+                "tv_results": [{"id": 2, "name": "Show", "original_name": "B"}],
+            }),
+            &[],
+        );
+        check_fields::<AlternativeTitle>(json!({"title": "A", "type": "Season 2"}), &["title"]);
+        let alias = |title: &str| json!([{"title": title, "name": title}]);
+        check_fields::<AlternativeTitlesDto>(
+            json!({"titles": alias("One"), "results": alias("Two")}),
+            &[],
+        );
+        check_fields::<MovieDetails>(
+            json!({
+                "id": 11, "title": "A", "original_title": "B", "release_date": "2010", "imdb_id": "tt1",
+                "alternative_titles": {"titles": alias("One")},
+            }),
+            &["id", "title"],
+        );
+        check_fields::<TvDetails>(
+            json!({
+                "id": 11, "name": "A", "original_name": "B", "first_air_date": "2010",
+                "external_ids": {"imdb_id": "tt1"}, "alternative_titles": {"results": alias("One")},
+            }),
+            &["id", "name"],
+        );
+        check_fields::<ExternalIdsDto>(json!({"imdb_id": "tt1"}), &[]);
+        let episode = json!({"name": "Pilot", "episode_number": 12, "season_number": 34});
+        check_fields::<SeasonEpisode>(
+            episode.clone(),
+            &["name", "episode_number", "season_number"],
+        );
+        check_fields::<Season>(
+            json!({"season_number": 56, "episodes": [episode]}),
+            &["season_number"],
+        );
+        check_fields::<EpisodeGroupSummary>(
+            json!({"id": "5ab", "name": "Order", "type": 6}),
+            &["id", "name", "type"],
+        );
+        let episode =
+            json!({"name": "Pilot", "order": 12, "season_number": 34, "episode_number": 56});
+        check_fields::<EpisodeGroupEpisode>(
+            episode.clone(),
+            &["name", "order", "season_number", "episode_number"],
+        );
+        let part = json!({"name": "Part", "order": 78, "episodes": [episode]});
+        check_fields::<EpisodeGroupPartDto>(part.clone(), &["name", "order"]);
+        check_fields::<EpisodeGroupDto>(json!({"name": "Order", "groups": [part]}), &["name"]);
     }
 }

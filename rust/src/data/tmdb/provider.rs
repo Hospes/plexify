@@ -421,3 +421,129 @@ impl MetadataProvider for TmdbProvider {
         self.http.catching(fetched)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data::NoAliasCache;
+    use crate::data::tmdb::{
+        HttpRequest, HttpResponse, Source, TmdbCredentials, TmdbTimeouts, Transport, TransportError,
+    };
+    use crate::domain::model::{CanonicalMovie, SearchResult};
+
+    const KEY: &str = "secret-key";
+
+    /// Answers every request with a web page, whose error names the request's URL in its cause.
+    struct WebPage;
+
+    impl Transport for WebPage {
+        fn get(&self, _request: &HttpRequest) -> Result<HttpResponse, TransportError> {
+            Ok(HttpResponse {
+                status: 200,
+                headers: vec![("Content-Type".to_string(), "text/html".to_string())],
+                body: b"<html>busy</html>".to_vec(),
+            })
+        }
+    }
+
+    /// Fails every request with a message that names its URL.
+    struct NoRoute;
+
+    impl Transport for NoRoute {
+        fn get(&self, request: &HttpRequest) -> Result<HttpResponse, TransportError> {
+            Err(TransportError::Failed(format!(
+                "no route to {}",
+                request.url()
+            )))
+        }
+    }
+
+    fn provider(transport: Box<dyn Transport>) -> TmdbProvider {
+        let credentials = TmdbCredentials {
+            api_key: Some(KEY.to_string()),
+            access_token: None,
+            source: Source::User,
+        };
+        TmdbProvider::new(TmdbHttp::new(
+            credentials,
+            TmdbTimeouts::default(),
+            transport,
+        ))
+    }
+
+    /// What each call of the provider that reads a body fails with, by its name.
+    fn failures(transport: fn() -> Box<dyn Transport>) -> Vec<(&'static str, MetadataError)> {
+        let tmdb = || provider(transport());
+        let show = CanonicalShow {
+            title: "Show".to_string(),
+            year: None,
+            imdb_id: None,
+            tmdb_id: Some("1".to_string()),
+        };
+        let movie = CanonicalMedia::Movie(CanonicalMovie {
+            title: "Movie".to_string(),
+            year: None,
+            imdb_id: None,
+            tmdb_id: Some("2".to_string()),
+        });
+        let id = |database, id: &str| MediaId {
+            database,
+            id: id.to_string(),
+            from_title: false,
+        };
+        let aliases = |with_external_ids| {
+            let result = MediaSearchResult::Movie(SearchResult {
+                title: "Movie".to_string(),
+                tmdb_id: Some("2".to_string()),
+                ..SearchResult::default()
+            });
+            tmdb()
+                .with_alternative_titles(
+                    vec![result],
+                    "Query",
+                    &mut NoAliasCache,
+                    with_external_ids,
+                )
+                .unwrap_err()
+        };
+        vec![
+            ("search", tmdb().search("Query", None).unwrap_err()),
+            (
+                "search_movies",
+                tmdb().search_movies("Query", "2010").unwrap_err(),
+            ),
+            ("alternative titles", aliases(false)),
+            ("alternative titles with IDs", aliases(true)),
+            ("movie", tmdb().movie(&id(Database::Tmdb, "2")).unwrap_err()),
+            (
+                "movie by IMDb ID",
+                tmdb().movie(&id(Database::Imdb, "tt2")).unwrap_err(),
+            ),
+            ("show", tmdb().show(&id(Database::Tmdb, "1")).unwrap_err()),
+            (
+                "show by IMDb ID",
+                tmdb().show(&id(Database::Imdb, "tt1")).unwrap_err(),
+            ),
+            ("season", tmdb().season(&show, 1).unwrap_err()),
+            ("episode groups", tmdb().episode_groups(&show).unwrap_err()),
+            ("external IDs", tmdb().external_ids(&movie).unwrap_err()),
+        ]
+    }
+
+    /// `--verbose` prints an error with its cause, so no call may let the key through in either.
+    #[test]
+    fn no_failure_shows_the_api_key() {
+        let mut all = failures(|| Box::new(WebPage));
+        all.extend(failures(|| Box::new(NoRoute)));
+        all.push((
+            "verify_credentials",
+            provider(Box::new(NoRoute))
+                .verify_credentials()
+                .unwrap_err(),
+        ));
+        for (call, error) in all {
+            assert_eq!(error.kind(), ErrorKind::Redacted, "{call}: {error:?}");
+            assert!(!format!("{error:?}").contains(KEY), "{call}: {error:?}");
+        }
+    }
+}

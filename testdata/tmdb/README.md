@@ -8,7 +8,7 @@
 - the result, or the error's class and message;
 - the lines it logged (verbose).
 
-The fake TMDB picks its answers at random from a fixed seed, mostly good bodies, with outages, rate limits or quirks (bodies with a key missing, or a null or a list in place of a value, odd Retry-After values, a JSON subtype) in some scenarios. The Rust test gives the same answers in the same order and checks that Rust sends the same requests, waits as long, and returns and logs the same.
+The fake TMDB picks its answers at random from a fixed seed, mostly good bodies, with outages, rate limits or quirks (bodies with a key missing, or a null or a list in place of a value, odd Retry-After values, a JSON subtype) in some scenarios. The Rust test gives the same answers in the same order and checks that Rust sends the same requests, waits as long, and returns and logs the same, but for the text of an error about a JSON body, which each words its own way.
 
 The Kotlin test `TmdbExportTest` writes the file. It fails when the file differs from what Kotlin gives now, and rewrites it: check the change with `git diff`. The Rust test is `rust/tests/tmdb_parity.rs`.
 
