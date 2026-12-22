@@ -52,8 +52,9 @@ fn read_request(stream: &mut TcpStream) -> String {
     String::from_utf8_lossy(&request).into_owned()
 }
 
-/// Whether the environment leaves local requests alone. The clients read the proxy variables each its own way (ureq
-/// takes any of them for every URL), so a set one skips the tests.
+/// Whether the environment leaves local requests alone. Each client may send them to a proxy: curl by the scheme of the
+/// address, and ureq to the proxy for TMDB, whatever the address. So a set variable skips the tests; `tests/proxy.rs`
+/// tests the proxies.
 fn no_proxy_in_the_way() -> bool {
     let names = [
         "http_proxy",
