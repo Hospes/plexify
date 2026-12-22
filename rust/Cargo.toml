@@ -4,6 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+# The command line (src/cli/). No colors, as Plexify never prints them.
+clap = { version = "4.6.10", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions", "wrap_help"] }
 regex = "1"
 # The few patterns that look ahead or behind the match, which `regex` can't.
 fancy-regex = "0.21.0"

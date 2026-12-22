@@ -7,7 +7,7 @@ Usage, from the repository root, on Windows:
 
 A second argument writes somewhere else than kotlin.json: run it on the Rust binary to compare the two binaries.
 
-The binary runs in rust/, where cargo runs the Rust tests, so relative paths (the argument files, the missing
+The binary runs in rust/, where cargo runs the Rust tests, so relative paths (the wildcards, the missing
 sources) mean the same in both. Cases that get past the command line make one TMDB call, the credential check, so
 recording needs the network and a binary built with a TMDB key (local.properties). Nothing else reaches TMDB: the
 sources don't exist.
@@ -15,7 +15,7 @@ sources don't exist.
 A case with "raw" is a Windows command line as it is typed: the binary's C runtime splits it.
 
 Windows writes every line break as CRLF; this script checks that and stores LF. The binary's version is stored with
-the cases: the test gives the Rust command the same one, since its length moves the tabs of a line that prints it.
+the cases: the test gives the Rust command the same one.
 """
 
 import json

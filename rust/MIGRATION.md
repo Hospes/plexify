@@ -25,12 +25,13 @@ Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `ming
 
 | What | Why |
 |---|---|
-| The `--help` layout on a console | Clikt lays the help out for the console's width; Rust always prints the 79-column layout Clikt prints when the output isn't a console. Redirected, the help has the same text, the TMDB attribution included (without colors: see the next row). |
-| Colors | Clikt colors its help and errors, and a line it echoes keeps the styles of the escape sequences in it (a `-t` title, the destination), wherever Mordant decides the output takes colors: on a console that does, and also when the output is redirected if `FORCE_COLOR` asks for colors (`1`, `true`, an empty value, `16color`, `2`, `256color`, `3` or `truecolor`) or `TERM_PROGRAM=vscode` is set (VS Code's terminal sets it), unless `NO_COLOR` is set, `TERM=dumb`, or `FORCE_COLOR` turns them off (`0`, `false` or `none`). Rust never prints colors: it drops escape sequences as Clikt does when it prints none. On a console narrower than 53 columns, Clikt also wraps the `Usage:` line of an error. |
+| The text of `--help` and of a rejected command line | Kotlin prints Clikt's, Rust clap's. Clikt lists every problem of a command line, clap stops at the first. The exit status is the same, 0 for the help and 1 for a rejected line. |
+| Colors, and special characters in what a run prints | Kotlin's Mordant colors the help and errors on some consoles. In a run's first lines (the header, the overrides) it drops escape sequences and turns tabs into spaces. Rust never prints colors, and prints a title or path as it is. |
 | The shell-completion script | With `_PLEXIFY_COMPLETE` set, Clikt prints a completion script for bash, zsh or fish and exits. Rust ignores the variable. |
+| Command lines read differently | A value after a short name and `=` (`-s=5`, `-t=Dune`) is read without the `=`; Kotlin takes `=5` for the value. An argument `@name` is a path; Kotlin reads more arguments from the file `name` (undocumented). A path with a `=` that starts with `/` or `+` (`/a=b`) is a path; Kotlin rejects it as an unknown option. `-v` and `-h` next to a wrong option or value give the error; Kotlin prints the version or the help. `-v -h` prints the help. |
 | The wording of network errors (connection, TLS, DNS) | Kotlin prints curl's reason. Rust's HTTP client has its own messages. The kind of failure and how the file is counted must still match. |
 | The error text for a TMDB body that isn't what Plexify asked for (not JSON, a field missing or of the wrong type) | Kotlin prints kotlinx's message; Rust says which lookup failed, and the missing field or the place in the body. The kind of failure must still match. |
-| JSON that TMDB doesn't send | Kotlin also reads unquoted text, a number where a text is due (or the other way round), numbers like `1e2`, and a key given twice (Rust reads that only in an item of `search/multi`); Rust fails, as for a body that isn't JSON. The other way round, Kotlin fails when a field it never uses is missing or wrong, such as the ID of an episode, and Rust doesn't look at it; Rust also skips an item of `search/multi` that is no object or whose `media_type` is no text, and reads an empty list in place of an object as one without fields. |
+| JSON that TMDB doesn't send | Kotlin also reads unquoted text, a number where a text is due (or the other way round), numbers like `1e2`, and a key given twice (Rust reads that only in an item of `search/multi`); Rust fails, as for a body that isn't JSON. The other way round, Kotlin fails when a field it never uses is missing or wrong, such as the ID of an episode, and Rust doesn't look at it; Rust also skips an item of `search/multi` that is no object or whose `media_type` is no text, and reads an empty list in place of an object that holds only lists as an empty one. |
 | A TMDB body in a charset other than UTF-8 | Kotlin decodes it in the charset of its `Content-Type`; Rust reads it as UTF-8. TMDB sends UTF-8. |
 | On Linux, how the name `api.themoviedb.org` is looked up | The Kotlin binary uses the system's glibc, which follows `/etc/nsswitch.conf` and `/etc/gai.conf`. The static musl binary reads `/etc/hosts` and `/etc/resolv.conf` itself and ignores both files, so a lookup set up only through NSS (LDAP, mDNS, a custom module) doesn't apply. A lookup that fails is a connection error in both. |
 | HTTP below the TMDB client: redirects, compression, request headers, how a `Content-Type` is parsed, a `Content-Length` that doesn't fit, a body cut off mid-transfer | Rust uses its HTTP clients' own behavior (curl on Windows, ureq on Linux) instead of copying Ktor's. What TMDB is asked, the retries, timeouts and unreachable counter, and the results must still match. |
@@ -69,7 +70,7 @@ Exported sets:
 - the TMDB client's behavior against a fake TMDB (requests, retry waits, results, errors, log lines)
 - the corpus: what the hand-written TMDB of `CorpusTmdb.kt` answers, and each run of `CorpusTest`, `RequestBudgetTest` and `ImdbIdFromAliasLookupTest` with its output (concise and verbose), requests, counts and library paths (Phase 4)
 - the transcripts of `TranscriptTest` (concise and verbose), read from its source, which `TranscriptTest` checks against Kotlin (Phase 4)
-- the command line: what the Kotlin binary prints, and its exit status, for 130 command lines (`testdata/cli/`, Phase 6). `App` reads its options as a Kotlin object that also runs the command, which can't be tested without TMDB, so a script records the binary itself instead of an export test.
+- the command line: what the Kotlin binary prints, and its exit status, for about 100 command lines (`testdata/cli/`, Phase 6). `App` reads its options as a Kotlin object that also runs the command, which can't be tested without TMDB, so a script records the binary itself instead of an export test.
 - a long list of real filenames for differential runs (the corpus names; a listing of a real library isn't available, see Phase 1)
 - parser edge cases, each with its reason
 
@@ -88,7 +89,7 @@ Exported sets:
 
 | Need | Kotlin today | Rust (proposed) |
 |---|---|---|
-| CLI | Clikt (with Mordant for its output) | a parser of its own that follows Clikt's rules for Plexify's options, and Mordant's rendering of what it prints (`src/cli/`; decision of 2026-12-20) |
+| CLI | Clikt (with Mordant for its output) | `clap` (`src/cli/`) |
 | JSON | kotlinx.serialization | `serde` with `derive`, and `serde_json` |
 | Regex | Kotlin `Regex` | `regex`, plus `fancy-regex` for lookarounds |
 | HTTP | Ktor + curl, coroutines | blocking, no async runtime (files are processed one at a time): libcurl with Schannel on Windows (the `curl` crate, built in statically), `ureq` with `rustls` and `ring` on Linux |
@@ -200,7 +201,7 @@ An independent comparison of both versions (2026-12-22) found Rust functionally 
 - [x] Fix the three differences: the proxy on Linux (`http_proxy` alone was used, `no_proxy` misread), the console code page on Windows (piped output was garbled), and a symlink to a path that isn't valid Unicode
 - [x] Regex and Unicode: `regex`, `fancy-regex` and std instead of `rust/src/kotlin/pattern.rs`, `text.rs`, `unicode.rs` and the Unicode data. The export tests no longer make the inputs that only pinned Kotlin's engine: 28 parser cases, and titles, years and dates with characters outside the BMP, letters of Unicode 14, control characters or digits of other scripts.
 - [x] JSON: `serde` with `derive` instead of `data/json.rs` and the readers in `dto.rs`. A search result without a `media_type` is still skipped, not an error. The TMDB export no longer writes numbers in ways only kotlinx reads; its damaged bodies lack a key, or have a null or a list in place of a value.
-- [ ] Command line: `clap` instead of the copies of Clikt and Mordant (`rust/src/cli/`). `-tp`, `-tj` and the error for `-tc` stay (clap alone would read `-tp` as the title "p"), as do exit status 1 for wrong arguments, the last of a repeated option winning, negative offsets, and wildcards on Windows.
+- [x] Command line: `clap` instead of the copies of Clikt and Mordant (`rust/src/cli/`). `-tp`, `-tj` and the error for `-tc` stay (clap alone would read `-tp` as the title "p"), as do exit status 1 for wrong arguments, the last of a repeated option winning, negative offsets, options between the paths, and wildcards on Windows. Its flags for the version and the help aren't clap's own, which would answer the typos `-verbose` and `-hardlink` with the version or the help and status 0. Cases that only pinned Clikt and Mordant are gone from `testdata/cli/`: argument files, tabs and escape sequences, the order of errors.
 - [ ] Paths and system error texts: `std::path` and the system's own texts instead of `libgen.rs`, `glibc_errors.rs` and most of `path.rs`
 
 What stays, since it decides where a file goes: the parsing rules, tags and years, scoring, episode and arc logic, caching rules, title cleaning and shortening, the file order, and the organizer's rules for existing files, volumes and symlinks.
@@ -231,6 +232,7 @@ Test data: a case under `testdata/` that only pins a quirk of a Kotlin library g
 | 2026-12-20 | The CLI copies Clikt's reading of the command line, errors included, with a parser of its own instead of clap (which also can't name an option `-tp`). Not copied: colors, the console-width help layout, the shell-completion script. Accepted differences added for those. |
 | 2026-12-18 | The HTTP layer doesn't copy Ktor: it uses the Rust clients' own behavior, and HTTP errors are handled apart if any show up. Only the TMDB client above it must match Kotlin. |
 | 2026-12-22 | The rule is the same functions, matches and library paths, not identical behavior: Rust uses its own solutions where they are better. The switch is on hold; Phase 8 first fixes the differences found and removes the copies of Kotlin's libraries. |
+| 2026-12-22 | clap reads the command line instead of the parser of 2026-12-20; a small step before it writes out `-tp`, `-tj` and `-tc`. |
 
 ## Kotlin bugs found
 

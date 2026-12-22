@@ -19,14 +19,6 @@
     ]
   },
   {
-    "name": "equals after a short name is the value",
-    "args": [
-      "-s=5",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
     "name": "value attached to a short name",
     "args": [
       "-s5",
@@ -89,7 +81,7 @@
     "name": "dotted capital I is no i",
     "args": [
       "-m",
-      "hardl\u0130nk",
+      "hardlİnk",
       "missing-source",
       "missing-dest"
     ]
@@ -98,7 +90,7 @@
     "name": "fullwidth mode",
     "args": [
       "-m",
-      "\uff2d\uff2f\uff36\uff25",
+      "ＭＯＶＥ",
       "missing-source",
       "missing-dest"
     ]
@@ -165,7 +157,7 @@
     "name": "digit outside the BMP",
     "args": [
       "-s",
-      "\ud835\udfd3",
+      "𝟓",
       "missing-source",
       "missing-dest"
     ]
@@ -184,12 +176,6 @@
       "-verbose",
       "missing-source",
       "missing-dest"
-    ]
-  },
-  {
-    "name": "single-dash help",
-    "args": [
-      "-help"
     ]
   },
   {
@@ -291,25 +277,9 @@
     ]
   },
   {
-    "name": "slash option with equals",
-    "args": [
-      "/x=y",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "plus option with equals",
-    "args": [
-      "+a=b",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
     "name": "character outside the BMP after a dash",
     "args": [
-      "-\ud83d\ude00",
+      "-😀",
       "missing-source",
       "missing-dest"
     ]
@@ -317,7 +287,7 @@
   {
     "name": "character outside the BMP after two dashes",
     "args": [
-      "--\ud83d\ude00",
+      "--😀",
       "missing-source",
       "missing-dest"
     ]
@@ -412,13 +382,6 @@
     ]
   },
   {
-    "name": "version before help",
-    "args": [
-      "-v",
-      "-h"
-    ]
-  },
-  {
     "name": "help before version",
     "args": [
       "-h",
@@ -438,21 +401,6 @@
     ]
   },
   {
-    "name": "version wins over an unknown option",
-    "args": [
-      "-x",
-      "-v"
-    ]
-  },
-  {
-    "name": "help wins over a bad value",
-    "args": [
-      "-s",
-      "x",
-      "--help"
-    ]
-  },
-  {
     "name": "title takes --help as its value",
     "args": [
       "-t",
@@ -460,92 +408,6 @@
       "-s",
       "x",
       "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "argument file not found",
-    "args": [
-      "@nosuch"
-    ]
-  },
-  {
-    "name": "argument file with an empty name",
-    "args": [
-      "@"
-    ]
-  },
-  {
-    "name": "argument file error beats version",
-    "args": [
-      "@nosuch",
-      "-v"
-    ]
-  },
-  {
-    "name": "argument file that is a folder",
-    "args": [
-      "@.",
-      "missing-source",
-      "missing-dest"
-    ],
-    "os": "windows"
-  },
-  {
-    "name": "unclosed quote in an argument file",
-    "args": [
-      "@../testdata/cli/files/unclosed.txt"
-    ]
-  },
-  {
-    "name": "argument file ending in a backslash",
-    "args": [
-      "@../testdata/cli/files/backslash.txt"
-    ]
-  },
-  {
-    "name": "argument file with escapes",
-    "args": [
-      "@../testdata/cli/files/escapes.txt",
-      "-s",
-      "q",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "argument file with a NUL",
-    "args": [
-      "@../testdata/cli/files/nul-byte.txt",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "argument file with Ctrl-Z",
-    "args": [
-      "@../testdata/cli/files/ctrlz.txt",
-      "missing-source",
-      "missing-dest"
-    ],
-    "os": "windows"
-  },
-  {
-    "name": "empty argument file",
-    "args": [
-      "@../testdata/cli/files/empty.txt",
-      "-s",
-      "q",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "double at is a literal argument",
-    "args": [
-      "@@x",
-      "-s",
-      "q",
       "missing-dest"
     ]
   },
@@ -566,69 +428,6 @@
       "@nosuch",
       "-s",
       "q",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "tab in an echoed error",
-    "args": [
-      "-s",
-      "a\tb",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "tab after a wide character",
-    "args": [
-      "-s",
-      "\u65e5\t|",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "tab after a combining mark",
-    "args": [
-      "-s",
-      "e\u0301\t|",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "ansi escape dropped",
-    "args": [
-      "-s",
-      "x\u001b[31my\u001b[0m",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "unfinished osc",
-    "args": [
-      "-s",
-      "a\u001b]8;;b",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "nel and line separator",
-    "args": [
-      "-s",
-      "a\u0085b\u2028c\td",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "line feed in a value",
-    "args": [
-      "-s",
-      "a\nb\tc",
       "missing-source",
       "missing-dest"
     ]
@@ -676,15 +475,6 @@
     "args": [
       "-m",
       "Hardlink",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "kelvin sign in the mode",
-    "args": [
-      "-m",
-      "HARDLIN\u212a",
       "missing-source",
       "missing-dest"
     ]
@@ -855,46 +645,6 @@
     ]
   },
   {
-    "name": "tab in the title",
-    "args": [
-      "-t",
-      "a\tb",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "tab in the destination",
-    "args": [
-      "missing-source",
-      "d\te\tst"
-    ]
-  },
-  {
-    "name": "argument file",
-    "args": [
-      "@../testdata/cli/files/good.txt",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "nested argument file",
-    "args": [
-      "@../testdata/cli/files/nested.txt",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "argument file with CRLF",
-    "args": [
-      "@../testdata/cli/files/crlf.txt",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
     "name": "empty title equals",
     "args": [
       "--title=",
@@ -953,82 +703,167 @@
     ]
   },
   {
-    "name": "tab after an emoji that can start a sequence",
+    "name": "options between the sources",
     "args": [
+      "a-missing",
+      "--test",
+      "b-missing",
       "-s",
-      "\ud83d\udc4d\tx",
-      "missing-source",
+      "3",
+      "c-missing",
       "missing-dest"
     ]
   },
   {
-    "name": "tab after a skin-tone sequence",
-    "args": [
-      "-s",
-      "\u261d\ud83c\udffb\tx",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "tab after a heart with a variation selector",
-    "args": [
-      "-s",
-      "\u2764\ufe0f\t|",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "tab after a bare heart",
-    "args": [
-      "-s",
-      "\u2764\t|",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "tab after an emoji and a space",
-    "args": [
-      "-s",
-      "a\ud83d\udc4d b\t|",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "tab after a ZWJ family",
-    "args": [
-      "-s",
-      "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\t|",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "tab after a flag",
-    "args": [
-      "-s",
-      "\ud83c\uddfa\ud83c\uddf8\t|",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "tab after an emoji split by an escape",
-    "args": [
-      "-s",
-      "\u261d\u001b[31m\ud83c\udffb\t|",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
-    "name": "emoji sequence in the title",
+    "name": "a template name as a title",
     "args": [
       "-t",
-      "\u261d\ud83c\udffb\tx",
+      "-tp",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "a template name as a title after a flag",
+    "args": [
+      "-ot",
+      "-tj",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "a template name as a long title",
+    "args": [
+      "--title",
+      "-tc",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "a template name after an attached title",
+    "args": [
+      "-tTitle",
+      "-tp",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "a template name after a title with equals",
+    "args": [
+      "--title=Title",
+      "-tp",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "double dash as a title",
+    "args": [
+      "-t",
+      "--",
+      "-tp",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "a template name after a double dash",
+    "args": [
+      "missing-source",
+      "--",
+      "-tp"
+    ]
+  },
+  {
+    "name": "a template name after the paths",
+    "args": [
+      "missing-source",
+      "missing-dest",
+      "-tp"
+    ]
+  },
+  {
+    "name": "custom template with equals",
+    "args": [
+      "-tc=x",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "custom template at the end",
+    "args": [
+      "missing-source",
+      "missing-dest",
+      "-tc"
+    ]
+  },
+  {
+    "name": "flag twice",
+    "args": [
+      "-o",
+      "-o",
+      "--test",
+      "--test",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "long flags given a word",
+    "args": [
+      "--verbose",
+      "yes",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "single-dash help",
+    "args": [
+      "-help"
+    ]
+  },
+  {
+    "name": "single-dash hardlink",
+    "args": [
+      "-hardlink",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "empty token on the command line beats the environment",
+    "args": [
+      "--tmdb-access-token=",
+      "missing-source",
+      "missing-dest"
+    ],
+    "env": {
+      "TMDB_API_ACCESS_TOKEN": "not-a-real-token"
+    }
+  },
+  {
+    "name": "a key and a token that start with a dash",
+    "args": [
+      "--tmdb-api-key",
+      "-key",
+      "--tmdb-access-token",
+      "-token",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "negative season and year",
+    "args": [
+      "-s",
+      "-3",
+      "-y",
+      "-5",
       "missing-source",
       "missing-dest"
     ]
@@ -1081,6 +916,11 @@
   {
     "name": "tab between arguments",
     "raw": "-s\tx s d",
+    "os": "windows"
+  },
+  {
+    "name": "arguments after a wildcard",
+    "raw": "../testdata/cli/files/*.txt -s x",
     "os": "windows"
   }
 ]
