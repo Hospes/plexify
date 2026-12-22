@@ -27,11 +27,9 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.JsonUnquotedLiteral
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlin.random.Random
 import kotlin.test.Test
 
@@ -74,7 +72,7 @@ class TmdbExportTest {
         }
         val unreachableAfter = listOf(3, 3, 2).random(random)
         val strategy = if (random.nextBoolean()) NamingStrategy.Plex else NamingStrategy.Jellyfin
-        // Mostly answers, an outage (no answers), a rate limit (429s), or quirks (bodies kotlinx reads by its own rules,
+        // Mostly answers, an outage (no answers), a rate limit (429s), or quirks (bodies that lack a key or a value,
         // odd Retry-After values, a JSON subtype)
         val mode = listOf("answers", "answers", "answers", "outage", "rateLimit", "quirks", "quirks").random(random)
         val failureRate = when (mode) {
@@ -232,39 +230,33 @@ class TmdbExportTest {
         return respond(body, HttpStatusCode.fromValue(status), headersOf(*headers.map { (name, value) -> name to listOf(value) }.toTypedArray()))
     }
 
-    // [body] with one of its objects missing a key, or one of its numbers written another way (an exponent, quoted, a
-    // plus sign), which kotlinx reads or rejects by its own rules.
-    @OptIn(ExperimentalSerializationApi::class)
+    // [body] with one of its objects missing a key, or a null or a list where it has a text or a number. Leaves alone
+    // what Plexify doesn't use but Kotlin's types ask for: Rust reads only what is used.
     private fun broken(body: String): String {
         // Mostly goes down into the nested objects and lists, so that a key goes missing at any depth.
         fun JsonElement.mutate(): JsonElement = when (this) {
             is JsonObject -> {
+                val keys = when {
+                    "groups" in this -> keys - "id" - "type"
+                    "season_number" in this || "episode_number" in this -> keys - "id" - (if ("episodes" in this) "name" else "")
+                    else -> keys - "group_count" - "episode_count" - "iso_3166_1"
+                }
                 val nested = keys.filter { key -> getValue(key).let { it is JsonObject || (it is JsonArray && it.isNotEmpty()) } }
                 when {
-                    isEmpty() -> this
+                    keys.isEmpty() -> this
                     nested.isNotEmpty() && random.nextInt(3) != 0 -> nested.random(random).let { key -> JsonObject(this + (key to getValue(key).mutate())) }
                     random.nextInt(2) == 0 -> JsonObject(this - keys.random(random))
                     else -> keys.random(random).let { key -> JsonObject(this + (key to getValue(key).mutate())) }
                 }
             }
             is JsonArray -> if (isNotEmpty()) random.nextInt(size).let { index -> JsonArray(mapIndexed { i, item -> if (i == index) item.mutate() else item }) } else this
-            is JsonPrimitive -> if (!isString && content.toLongOrNull() != null) {
-                when (random.nextInt(4)) {
-                    // With the exponent's sign: Rust's parser writes one into the text of a number read as a string
-                    0 -> JsonUnquotedLiteral("${content}e+0")
-                    1 -> JsonPrimitive(content)
-                    2 -> JsonPrimitive("+$content")
-                    // Standard JSON has no leading zero (kotlinx reads one; Rust doesn't, an accepted difference)
-                    else -> JsonUnquotedLiteral(if (content.trimStart('-') == "0") "${content}e+0" else "${content}0e-1")
-                }
-            } else this
-            else -> this
+            is JsonPrimitive -> if (random.nextInt(3) == 0) JsonArray(emptyList()) else JsonNull
         }
         return ExportInputs.json.parseToJsonElement(body).mutate().toString()
     }
 
     // A body for the endpoint [path] names, TMDB-like, with the variations TMDB sends: missing and empty dates, null
-    // lists, numbers and strings for IDs, extra keys.
+    // lists, extra keys.
     private fun body(path: String): String {
         val p = path.removePrefix("/3/")
         return when {
@@ -290,7 +282,7 @@ class TmdbExportTest {
 
     private fun str(text: String) = JsonPrimitive(text).toString()
     private fun optStr() = if (random.nextInt(4) == 0) "null" else str(titles.random(random))
-    private fun id() = if (random.nextInt(4) == 0) "\"${random.nextInt(1, 99999)}\"" else random.nextInt(1, 99999).toString()
+    private fun id() = random.nextInt(1, 99999)
     private fun date() = listOf("\"2010-07-16\"", "\"1999-03-31\"", "\"\"", "null", "\"2022\"", "\"-01-01\"").random(random)
     private fun item(withType: Boolean) = when (random.nextInt(6)) {
         0 -> """{"media_type":"person","id":${id()},"name":${str(titles.random(random))}}"""

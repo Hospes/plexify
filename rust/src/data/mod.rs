@@ -1,7 +1,6 @@
 //! The metadata providers (Kotlin: `data/`): what a provider can be asked ([`MetadataProvider`]), how its failures are
 //! told apart ([`MetadataError`]), and TMDB, the only one ([`tmdb`]).
 
-pub mod json;
 pub mod tmdb;
 
 use std::fmt;
