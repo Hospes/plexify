@@ -578,9 +578,14 @@ fn delete_one_by_one(root: &Path, dir: &Path, files: &[PathBuf]) {
 /// [line] as the transcripts give it: the run's temporary folders as `<library>` and `<source>`, and `/` between the
 /// parts of a path. Kotlin prints that on Windows too, where Rust prints `\`.
 pub fn printed(line: &str, library: &Path, source: &Path) -> String {
-    line.replace(&*library.to_string_lossy(), "<library>")
-        .replace(&*source.to_string_lossy(), "<source>")
-        .replace('\\', "/")
+    let line = line
+        .replace(&*library.to_string_lossy(), "<library>")
+        .replace(&*source.to_string_lossy(), "<source>");
+    if cfg!(windows) {
+        line.replace('\\', "/")
+    } else {
+        line
+    }
 }
 
 /// Processes empty files with these names, which may lead through folders ("Show/Season 01/Show - S01E01.mkv"), from a

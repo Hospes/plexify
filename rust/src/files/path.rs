@@ -4,7 +4,15 @@ use std::path::{Path, PathBuf};
 
 /// The path a command-line argument names, without what `std::path` doesn't count as a part: doubled and trailing
 /// separators, and a `.` after the start. It is printed with the system's own separator.
+///
+/// A bare Windows drive (`D:`, or `"D:\"`, whose closing quote the command line drops with the backslash) is the
+/// drive's root. To Windows it is the drive's current folder, and `D:` joined with a name is a path in that folder.
+/// `D:.` still is the current folder.
 pub fn path(text: &str) -> PathBuf {
+    let is_drive = matches!(text.as_bytes(), [letter, b':'] if letter.is_ascii_alphabetic());
+    if cfg!(windows) && is_drive {
+        return PathBuf::from(format!("{text}\\"));
+    }
     Path::new(text).components().collect()
 }
 
@@ -47,7 +55,9 @@ mod tests {
         let text = |argument: &str| path(argument).to_string_lossy().into_owned();
         assert_eq!(text("D:/lib/Show/"), r"D:\lib\Show");
         assert_eq!(text(r"D:\"), r"D:\");
-        assert_eq!(text("D:"), "D:");
+        assert_eq!(text("D:"), r"D:\");
+        assert_eq!(path("D:.").join("Show"), Path::new("D:Show"));
+        assert_eq!(text("D:lib"), "D:lib");
         assert_eq!(text(r"\\server\share\Show\"), r"\\server\share\Show");
         assert_eq!(text(r"\\?\D:\lib\Show"), r"\\?\D:\lib\Show");
     }
