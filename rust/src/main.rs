@@ -7,6 +7,7 @@ use plexify::data::tmdb::net::system_transport;
 use plexify::kotlin::console;
 
 fn main() {
+    console::use_utf8();
     let args = plexify::kotlin::args::args();
     let io = Io {
         env: Box::new(|name| {

@@ -4,6 +4,17 @@
 
 use std::io::{self, Write};
 
+/// Makes the Windows console take what programs write to it as UTF-8, and leaves it so, as the Kotlin binary does.
+/// Text printed straight to the console doesn't need this, but Plexify's piped output does: `plexify … | findstr mkv`
+/// shows `✓` as `Γ£ô` in an older code page.
+pub fn use_utf8() {
+    #[cfg(windows)]
+    // SAFETY: a plain call. It fails when there is no console, which then needs no setting.
+    unsafe {
+        windows_sys::Win32::System::Console::SetConsoleOutputCP(65001);
+    }
+}
+
 /// [line] and a line break on standard output (Kotlin: `println`).
 pub fn println(line: &str) {
     write_line(&mut io::stdout().lock(), line);
