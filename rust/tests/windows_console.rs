@@ -11,10 +11,10 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 #[test]
 fn a_run_switches_the_console_to_utf8() {
-    // `chcp` prints the console's input code page; what it shows goes through the output one.
-    let output_page = "powershell -NoProfile -Command [Console]::OutputEncoding.CodePage";
+    // `findstr` goes by the output code page, `more` by the input one.
+    let pages = "powershell -NoProfile -Command [Console]::InputEncoding.CodePage, [Console]::OutputEncoding.CodePage";
     let commands = format!(
-        "\"chcp 437 >nul & {output_page} & \"{}\" --version >nul & {output_page}\"",
+        "\"chcp 437 >nul & {pages} & \"{}\" --version >nul & {pages}\"",
         env!("CARGO_BIN_EXE_plexify")
     );
     let output = Command::new("cmd")
@@ -26,5 +26,5 @@ fn a_run_switches_the_console_to_utf8() {
 
     let pages = String::from_utf8_lossy(&output.stdout);
     let pages: Vec<&str> = pages.split_whitespace().collect();
-    assert_eq!(pages, ["437", "65001"]);
+    assert_eq!(pages, ["437", "437", "65001", "65001"]);
 }
