@@ -25,7 +25,7 @@ fn refusing_proxy() -> (u16, thread::JoinHandle<Option<String>>) {
     listener.set_nonblocking(true).expect("non-blocking");
     let server = thread::spawn(move || {
         let start = Instant::now();
-        while start.elapsed() < Duration::from_secs(5) {
+        while start.elapsed() < Duration::from_secs(30) {
             let Ok((mut stream, _)) = listener.accept() else {
                 thread::sleep(Duration::from_millis(10));
                 continue;

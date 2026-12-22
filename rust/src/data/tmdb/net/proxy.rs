@@ -60,17 +60,19 @@ fn parse(value: &str) -> Option<Proxy> {
     // The colons of an IPv6 address are inside its brackets.
     let (host, port) = match address.rfind(':') {
         Some(colon) if !address[colon..].contains(']') => {
-            (&address[..colon], &address[colon + 1..])
+            (&address[..colon], Some(&address[colon + 1..]))
         }
-        _ => (address, ""),
+        _ => (address, None),
     };
-    if host.is_empty() {
+    if host.is_empty() || (host.starts_with('[') && !host.ends_with(']')) {
         return None;
     }
-    let port = match (port, protocol) {
-        ("", ProxyProtocol::Https) => DEFAULT_HTTPS_PORT,
-        ("", _) => DEFAULT_PORT,
-        (port, _) => port.parse().ok()?,
+    let port = match port {
+        // `parse` alone would take "+3128".
+        Some(port) if port.bytes().all(|digit| digit.is_ascii_digit()) => port.parse().ok()?,
+        Some(_) => return None,
+        None if protocol == ProxyProtocol::Https => DEFAULT_HTTPS_PORT,
+        None => DEFAULT_PORT,
     };
     let mut proxy = Proxy::builder(protocol).host(host).port(port);
     if let Some(login) = login {
@@ -207,6 +209,11 @@ mod tests {
             "ftp://me:secret@proxy:1",
             "http://me:secret@",
             "http://me:secret@proxy:99999",
+            "http://me:secret@proxy:+1",
+            "http://me:secret@proxy:",
+            "http://me:secret@[::1]3128",
+            // One slash too few: "http" would be the host.
+            "http:/me:secret@proxy:1",
             "http://me:secret@bad host:1",
             "http://me:secret%ff@proxy:1",
         ] {
