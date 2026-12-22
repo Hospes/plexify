@@ -335,6 +335,31 @@ fn resolving_a_symlink_follows_a_chain_of_links() {
     assert_eq!(resolve_symbolic_link(&real).unwrap(), None);
 }
 
+/// NTFS names are 16-bit units, so one may hold half a surrogate pair, which no text can: such a path must come back
+/// as it is, or the file it names isn't found.
+#[cfg(windows)]
+#[test]
+fn a_symlink_to_a_path_that_isnt_valid_unicode_is_resolved_and_hardlinked() {
+    use std::os::windows::ffi::OsStringExt;
+
+    use plexify::files::fs::create_hard_link;
+
+    let root = TempRoot::new("plexify-fs-test");
+    let half_a_pair = std::ffi::OsString::from_wide(&[u16::from(b'x'), 0xd800]);
+    let folder = root.path().join(half_a_pair);
+    let Some(link) = symlink(&folder.join("link.mkv"), "real.mkv") else {
+        return;
+    };
+    let real = write(&folder.join("real.mkv"), "x");
+
+    let resolved = resolve_symbolic_link(&link).unwrap().expect("a link");
+    assert!(is_same_file(&real, &resolved, &PlatformFileSystem));
+
+    let linked = root.path().join("linked.mkv");
+    create_hard_link(&link, &linked).expect("linked");
+    assert!(is_same_file(&real, &linked, &PlatformFileSystem));
+}
+
 #[test]
 fn resolving_a_dangling_symlink_fails() {
     let root = TempRoot::new("plexify-fs-test");

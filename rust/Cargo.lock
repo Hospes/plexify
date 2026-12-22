@@ -270,6 +270,7 @@ version = "0.1.0"
 dependencies = [
  "curl",
  "fancy-regex",
+ "percent-encoding",
  "rustls",
  "rustls-pki-types",
  "serde_json",

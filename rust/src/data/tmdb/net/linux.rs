@@ -1,6 +1,6 @@
 //! ureq with rustls on Linux. Kotlin's curl there uses OpenSSL with one CA file, the bundle Plexify picks, and no
-//! revocation check (curl's default); this transport trusts the same file and checks no revocation either. ureq reads
-//! the proxy variables itself.
+//! revocation check (curl's default); this transport trusts the same file and checks no revocation either. The proxy
+//! is the one curl would take ([`proxy`]).
 //!
 //! curl's connect timeout covers the name lookup, the connection and the TLS handshake in one budget; ureq times the
 //! lookup apart, so each gets the connect timeout.
@@ -9,12 +9,15 @@ use std::sync::{Arc, OnceLock};
 
 use rustls_pki_types::CertificateDer;
 use rustls_pki_types::pem::PemObject;
+use ureq::Agent;
 use ureq::config::{Config, RedirectAuthHeaders};
 use ureq::tls::{Certificate, RootCerts, TlsConfig, TlsProvider};
-use ureq::{Agent, Proxy};
 
-use super::{MAX_REDIRECTS, USER_AGENT, ca_bundle};
+use super::{MAX_REDIRECTS, USER_AGENT, ca_bundle, proxy};
 use crate::data::tmdb::http::{HttpRequest, HttpResponse, Transport, TransportError};
+
+/// The host of every request, but for the tests'.
+const TMDB_HOST: &str = "api.themoviedb.org";
 
 pub struct UreqTransport {
     /// Built at the first request: the certificates are read then, as curl reads its CA file.
@@ -58,7 +61,7 @@ fn agent() -> Result<Agent, String> {
         .build();
     let config = Config::builder()
         .http_status_as_error(false)
-        .proxy(Proxy::try_from_env())
+        .proxy(proxy::from_env(TMDB_HOST, env)?)
         .tls_config(tls)
         .max_redirects(MAX_REDIRECTS)
         .redirect_auth_headers(RedirectAuthHeaders::SameHost)
