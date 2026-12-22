@@ -33,6 +33,12 @@ pub fn parse_with_latest_year(
     grandparent: Option<&str>,
     latest_year: i32,
 ) -> ParsedMediaInfo {
+    // "君の名は。＿2016＿BluRay": the full-width underscore, as a Japanese keyboard types it, is one like any other.
+    let half_width = |name: &str| name.replace('\u{FF3F}', "_");
+    let filename = &half_width(filename);
+    let (parent, grandparent) = (parent.map(half_width), grandparent.map(half_width));
+    let (parent, grandparent) = (parent.as_deref(), grandparent.as_deref());
+
     let working_filename = path_id::without_id_tags(without_extension(filename));
     let parsed = match episode::parse(&working_filename, parent, latest_year) {
         Some(episode) => ParsedMediaInfo::Episode(episode),
@@ -55,5 +61,33 @@ pub fn parse_with_latest_year(
             episode.media_id = media_id;
             ParsedMediaInfo::Episode(episode)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_full_width_underscore_separates_like_any_other() {
+        let parse = |name: &str| parse_with_latest_year(name, None, None, 2027);
+        for (full_width, plain) in [
+            ("君の名は。＿2016＿BluRay.mkv", "君の名は。_2016_BluRay.mkv"),
+            ("千と千尋の神隠し＿2001.mkv", "千と千尋の神隠し_2001.mkv"),
+            (
+                "進撃の巨人＿S01E05＿1080p.mkv",
+                "進撃の巨人_S01E05_1080p.mkv",
+            ),
+        ] {
+            assert_eq!(parse(full_width), parse(plain));
+        }
+        let ParsedMediaInfo::Movie(movie) = parse("君の名は。＿2016＿BluRay.mkv") else {
+            panic!("a movie");
+        };
+        assert_eq!(
+            (movie.title.as_str(), movie.year.as_deref()),
+            ("君の名は。", Some("2016"))
+        );
+        assert_eq!(movie.quality.as_deref(), Some("BluRay"));
     }
 }
