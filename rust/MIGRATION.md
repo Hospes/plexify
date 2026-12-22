@@ -6,20 +6,20 @@ The setup of the Rust tools is in [SETUP.md](SETUP.md).
 
 ## Goal
 
-A Rust binary that behaves exactly like the Kotlin one: the same parse results, the same TMDB requests, the same library paths, the same printed output. Then it replaces the Kotlin binary in releases.
+A Rust binary that does everything the Kotlin one does: the same functions, the same matches, the same library paths. How it does that is Rust's own: where Rust has a better way than the Kotlin code, take it. Then it replaces the Kotlin binary in releases.
 
 Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `mingwX64` is Tier 3), no JVM or Gradle at build time, and no Win32 workaround code. Kotlin/Native was never a speed problem: Plexify waits for TMDB, not for the CPU.
 
 ## Rules
 
-1. **Identical behavior is the only rule.** The Rust code may be structured differently from the Kotlin code. Copying a Kotlin file closely is fine where it makes a port easier to check, but it is not required.
-2. **Kotlin is the reference, and it is frozen.** When Kotlin and Rust disagree, Kotlin is right. During the migration:
+1. **Same functions, same matches, same library paths.** Everything the README promises works, each file is matched to the same movie or episode, and it gets the same path in the library, so existing libraries stay whole. Options, exit codes and what counts as organized, skipped or failed stay the same too. Texts may differ, and so may the quirks of Kotlin's libraries (Clikt, Mordant, Ktor, kotlinx, its regex engine and Unicode tables): prefer std or a well-known crate to code that copies them. Until 2026-12-22 the rule was identical behavior, so Phases 0 to 7 copied more than this one asks for; [Phase 8](#phase-8-clean-up-before-the-switch) removes it.
+2. **Kotlin is the reference, and it is frozen.** When Kotlin and Rust disagree on a match, a path or what a function does, Kotlin is right. During the migration:
    - No features and no fixes go to `main`.
    - No Dependabot PRs are merged into `main`: a Kotlin or Ktor bump would change the reference itself, its regex engine included.
    - No releases are made from `main`.
-3. **Bugs are ported as they are.** A Kotlin bug found during the port is copied into Rust and written down under [Kotlin bugs found](#kotlin-bugs-found). It is fixed after the switch. A port that also changes behavior can't be checked against Kotlin.
+3. **Bugs in the app's own rules are ported as they are.** A Kotlin bug that decides a match or a path is copied into Rust, written down under [Kotlin bugs found](#kotlin-bugs-found), and fixed after the switch: a port that also changes results can't be checked against Kotlin. A bug of a Kotlin library isn't copied.
 4. **Every step passes its parity gate before it merges.** The gates are listed with each phase.
-5. **The differences we accept are listed below.** Anything not on that list must match exactly.
+5. **The differences a user may notice are listed below.** A change that adds one adds its row.
 
 ### Accepted differences
 
@@ -34,7 +34,10 @@ Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `ming
 | A number written with an exponent but no sign (`87432e0`) where TMDB sends text, such as an ID | kotlinx keeps the text as written; Rust's parser adds the sign (`87432e+0`). TMDB writes its IDs as plain numbers. |
 | A TMDB body in a charset other than UTF-8 | Kotlin decodes it in the charset of its `Content-Type`; Rust reads it as UTF-8. TMDB sends UTF-8. |
 | On Linux, how the name `api.themoviedb.org` is looked up | The Kotlin binary uses the system's glibc, which follows `/etc/nsswitch.conf` and `/etc/gai.conf`. The static musl binary reads `/etc/hosts` and `/etc/resolv.conf` itself and ignores both files, so a lookup set up only through NSS (LDAP, mDNS, a custom module) doesn't apply. A lookup that fails is a connection error in both. |
-| HTTP below the TMDB client: redirects, proxies from the environment, compression, request headers, how a `Content-Type` is parsed, a `Content-Length` that doesn't fit, a body cut off mid-transfer | Rust uses its HTTP clients' own behavior (curl on Windows, ureq on Linux) instead of copying Ktor's. What TMDB is asked, the retries, timeouts and unreachable counter, the results and errors, and how JSON is read must still match. |
+| HTTP below the TMDB client: redirects, compression, request headers, how a `Content-Type` is parsed, a `Content-Length` that doesn't fit, a body cut off mid-transfer | Rust uses its HTTP clients' own behavior (curl on Windows, ureq on Linux) instead of copying Ktor's. What TMDB is asked, the retries, timeouts and unreachable counter, and the results must still match. |
+| On Linux, details of a proxy from the environment | Rust takes the proxy curl takes (`https_proxy`, else `all_proxy`, unless `no_proxy` names TMDB; `http_proxy` alone doesn't count). A proxy without a port means port 80, where curl means 1080. |
+| On Linux, a kept connection that TMDB closes just as the next request goes out | curl tries again on a new connection; ureq's request fails, and so does the file. Rare, and the next run files it. |
+| How a search's address is written | Kotlin writes a space as `+`, Rust as `%20`. Both mean the same, but TMDB caches them apart, so the weaker candidates `--verbose` lists can differ. |
 | On Linux, the connect timeout of a TMDB request | curl's covers the name lookup and the connection together; ureq gives each the full timeout, so a stalled lookup followed by a stalled connection can wait up to twice as long. |
 | On Linux, the text of a failed folder listing or folder creation | Kotlin goes through kotlinx-io there, whose messages have their own form ("mkdir failed: …"). Rust prints "Can't list '…': <reason>" or "Can't create directory '…': <reason>". The kind of failure and how the file is counted must still match. On Windows, Rust prints Kotlin's text. |
 | In verbose mode, what a file that failed to be organized prints to standard error | Kotlin prints the exception's stack trace. Rust has no stack trace, so it prints the error and then each cause on a `Caused by:` line. The status line and everything on standard output must still match. |
@@ -182,16 +185,34 @@ Done before Phase 4, whose gate needs the organizer.
 
 ### Phase 7: switch
 
+On hold since 2026-12-22: the switch, its ruleset change and the release wait for Phase 8 and the maintainer's word.
+
 - [x] Release workflow builds the Rust binaries (Linux x64, Linux arm64 on a native arm64 runner, Windows x64), with the same asset names. `build.rs` takes the version from `git describe`, as Gradle does: the tag's checkout has the tag, and the workflow checks that each binary reports it (all three now run on their runner). The TMDB requests' `User-Agent` (`plexify/<version>`) takes it too. The built-in key comes from the `TMDB_API_KEY`/`TMDB_API_ACCESS_TOKEN` secrets in the environment. Rust CI also runs on an arm64 runner (`Rust (Linux arm64)`) and builds the static release binary on both Linux runners, so a problem with either shows before a release.
 - [x] Decide: static Linux binary (musl) or glibc as today. **Static musl** (decision of 2026-12-20). The Kotlin binaries need glibc 2.19 (x64) or 2.25 (arm64), from Kotlin/Native's sysroots; a Rust glibc build made on Ubuntu 24.04 needs glibc 2.34 (Ubuntu 22.04, Debian 12), so it would stop working on older systems. The musl build needs no library at all, for 3% more size (x64: 3.83 MB against 3.71 MB). musl's error texts differ from glibc's ("Cross-device link" for "Invalid cross-device link"), so a failed file operation takes glibc's text from a table (`src/files/glibc_errors.rs`), whichever C library the build uses. Its name lookup differs too (accepted differences).
 - [x] Decide: link the C runtime statically on Windows (`-C target-feature=+crt-static`). By default an MSVC build needs `vcruntime140.dll`, which a clean Windows may not have; the Kotlin exe doesn't need it. **Static** (decision of 2026-12-20), set in `rust/.cargo/config.toml`: the exe imports only DLLs that come with Windows (kernel32, ntdll, advapi32, bcrypt, bcryptprimitives, crypt32, secur32, ws2_32, iphlpapi, and the API set `api-ms-win-core-synch-l1-2-0`), for 0.2 MB more. Not run on a clean Windows: no clean machine or Windows Sandbox was at hand.
 - [x] Measure the binary size with and without the size settings in `[profile.release]`, keep what helps, and compare with the last Kotlin release. Every setting helps, so all stay. Windows, with the static C runtime: 2.64 MB with them all; 2.93 MB without LTO, 3.13 MB with unwinding, 3.45 MB at `opt-level = 3`, 4.41 MB with Cargo's defaults. The Kotlin 0.6.8 exe is 10.1 MB. Linux (musl, all settings): 3.83 MB on x64.
 - [x] Prepare the CI switch on `rust/main`, through a `rust/<topic>` PR (nothing goes to `main` before the switch PR): add `main` to the branches of both triggers in `rust.yml` (`branches: [rust/main, main]`), so the switch PR runs the Rust checks, and put the Rust checks in `REQUIRED_CHECKS` of `scripts/check-ci-passed.sh` (next to the Kotlin ones, which stay until the Kotlin code goes), `Rust (Linux arm64)` included, as the Kotlin check covers arm64 too. The gate also waits for a pending `rust.yml` run.
-- [ ] After this PR merges, add `Rust (Linux arm64)` to the required checks of the `rust/main – safety` ruleset.
+- [x] Add `Rust (Linux arm64)` to the required checks of the `rust/main – safety` ruleset.
 - [ ] When the switch PR is opened, add `Rust (Linux)`, `Rust (Linux arm64)` and `Rust (Windows)` to the required checks of the `main – safety` ruleset in the repository settings.
 - [ ] Merge `rust/main` into `main`, and release with a "What changes for users" note (help layout, error wording). The release workflow publishes the release as usual; then replace its notes by hand or with the `release-notes` skill, since the port's many `refactor` commits say nothing to users.
 - [x] Add a `cargo` entry to `.github/dependabot.yml`, and drop the `gradle` entry. Prepared on `rust/main`: Dependabot reads only `main`, so it takes effect with the switch.
 - [ ] Separate PR: remove the Kotlin code, Gradle and its CI (and the Kotlin checks from the release gate, `scripts/check-ci-passed.sh`, and from the `main – safety` ruleset), and update README and CLAUDE.md
+
+### Phase 8: clean-up before the switch
+
+An independent comparison of both versions (2026-12-22) found Rust functionally complete, three differences to fix, and about 5,500 lines that copy Kotlin's libraries instead of doing something for the user. Each step is a PR of its own, done while the Kotlin binary is there to compare with.
+
+- [x] Fix the three differences: the proxy on Linux (`http_proxy` alone was used, `no_proxy` misread), the console code page on Windows (piped output was garbled), and a symlink to a path that isn't valid Unicode
+- [ ] Regex and Unicode: `fancy-regex` and std instead of `rust/src/kotlin/pattern.rs`, `text.rs` and `unicode.rs`. Digits stay `[0-9]`, `\w` and `\s` ASCII, `\b` Unicode.
+- [ ] JSON: `serde` with `derive` instead of `data/json.rs` and the readers in `dto.rs`. A search result without a `media_type` is still skipped, not an error.
+- [ ] Command line: `clap` instead of the copies of Clikt and Mordant (`rust/src/cli/`). `-tp`, `-tj` and the error for `-tc` stay (clap alone would read `-tp` as the title "p"), as do exit status 1 for wrong arguments, the last of a repeated option winning, negative offsets, and wildcards on Windows.
+- [ ] Paths and system error texts: `std::path` and the system's own texts instead of `libgen.rs`, `glibc_errors.rs` and most of `path.rs`
+
+What stays, since it decides where a file goes: the parsing rules, tags and years, scoring, episode and arc logic, caching rules, title cleaning and shortening, the file order, and the organizer's rules for existing files, volumes and symlinks.
+
+Test data: a case under `testdata/` that only pins a quirk of a Kotlin library goes, or gets Rust's result, one by one and with the reason in the PR. A case that pins a match or a path stays.
+
+**Gate of each PR:** both release binaries run with `--test` on the corpus's 315 release names and on names in other scripts, against the real TMDB: every file has the same match and the same library path.
 
 ## Decisions
 
@@ -214,14 +235,15 @@ Done before Phase 4, whose gate needs the organizer.
 | 2026-12-20 | Release binaries: static musl on Linux, the C runtime linked statically on Windows, all size settings kept. |
 | 2026-12-20 | The CLI copies Clikt's reading of the command line, errors included, with a parser of its own instead of clap (which also can't name an option `-tp`). Not copied: colors, the console-width help layout, the shell-completion script. Accepted differences added for those. |
 | 2026-12-18 | The HTTP layer doesn't copy Ktor: it uses the Rust clients' own behavior, and HTTP errors are handled apart if any show up. Only the TMDB client above it must match Kotlin. |
+| 2026-12-22 | The rule is the same functions, matches and library paths, not identical behavior: Rust uses its own solutions where they are better. The switch is on hold; Phase 8 first fixes the differences found and removes the copies of Kotlin's libraries. |
 
 ## Kotlin bugs found
 
-Bugs found during the port. Each is ported as it is and fixed after the switch, unless a decision says otherwise.
+Bugs found during the port. One that decides a match or a path is ported as it is and fixed after the switch, unless a decision says otherwise.
 
 | Bug | Status |
 |---|---|
-| Behind an HTTPS proxy (`HTTPS_PROXY`), every TMDB lookup that reads a body fails as "TMDB sent a response that could not be read". Ktor's curl engine takes the proxy's `CONNECT` reply headers for TMDB's, so the response has no `Content-Type`. The credential check passes, as it reads only the status. Found in the Phase 3 review, on Windows. | Not ported: the HTTP layer doesn't copy Ktor (decision of 2026-12-18), so Rust works behind a proxy. |
+| Behind some HTTPS proxies (`HTTPS_PROXY`; one that puts headers such as `Content-Length: 0` in its reply to `CONNECT`), every TMDB lookup that reads a body fails as "TMDB sent a response that could not be read". Ktor's curl engine takes the proxy's `CONNECT` reply headers for TMDB's, so the response has no `Content-Type`. The credential check passes, as it reads only the status. Found in the Phase 3 review, on Windows. | Not ported: the HTTP layer doesn't copy Ktor (decision of 2026-12-18), so Rust works behind a proxy. |
 | Mordant writes standard error with `fprintf(stderr, message)`, so a `%` in an error is read as a format: on Windows, `-s 50%` prints "50-32s not a valid integer", and `-s %s` crashes Plexify (segmentation fault). Seen on Windows in the Phase 6 port; Linux runs the same code. | Not ported: Rust prints the message as it is. |
 | An escape sequence that a title or path leaves unfinished (`-t $'x\e['`) crashes Plexify when the run prints its header (`IllegalArgumentException: Spans cannot contain ANSI codes`, exit 3). Seen in the Phase 6 port. | Not ported: Rust prints the text as it is. |
 | Likely, not seen: on Windows with a system code page other than UTF-8 (65001), a non-ASCII command-line argument, environment variable or argument-file name comes out garbled: Kotlin/Native reads the arguments through C's `main` in the system code page and decodes them as UTF-8, and Mordant reads the environment and opens argument files the same way. Found in the Phase 6 port, from the source. | Not ported: Rust reads them as Windows gives them, in UTF-16. |
