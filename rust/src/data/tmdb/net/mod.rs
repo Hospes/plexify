@@ -48,6 +48,37 @@ pub fn ca_bundle(
         })
 }
 
+/// The proxy for an HTTPS request to [host], from the environment as curl reads it: `https_proxy`, else `all_proxy`,
+/// each in lower case first and an empty one skipped, unless `no_proxy` names the host. `http_proxy` is for `http://`
+/// addresses, so it doesn't count: systems that set only that one reach TMDB directly. With the variable's name, for
+/// an error that mustn't show the value, which may hold a password.
+pub fn https_proxy(
+    host: &str,
+    env: impl Fn(&str) -> Option<String>,
+) -> Option<(&'static str, String)> {
+    let set = |name: &str| env(name).filter(|value| !value.is_empty());
+    let (name, proxy) = ["https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"]
+        .into_iter()
+        .find_map(|name| Some((name, set(name)?)))?;
+    let exempt = set("no_proxy")
+        .or_else(|| set("NO_PROXY"))
+        .is_some_and(|list| is_exempt(host, &list));
+    (!exempt).then_some((name, proxy))
+}
+
+/// Whether a `no_proxy` [list] covers [host]: `*`, or a domain [host] is or is under, with or without a leading dot.
+/// Commas and spaces separate the entries.
+fn is_exempt(host: &str, list: &str) -> bool {
+    let host = host.to_ascii_lowercase();
+    list.split([',', ' ', '\t']).any(|entry| {
+        let entry = entry.trim_end_matches('.').to_ascii_lowercase();
+        let domain = entry.strip_prefix('.').unwrap_or(&entry);
+        entry == "*"
+            || host == domain
+            || (!domain.is_empty() && host.ends_with(&format!(".{domain}")))
+    })
+}
+
 /// The same list Go's crypto/x509 probes.
 const CA_BUNDLE_PATHS: [&str; 6] = [
     "/etc/ssl/certs/ca-certificates.crt", // Debian, Ubuntu, Arch, Gentoo
@@ -68,6 +99,60 @@ mod tests {
                 .iter()
                 .find(|(key, _)| *key == name)
                 .map(|(_, value)| value.to_string())
+        }
+    }
+
+    #[test]
+    fn the_proxy_is_the_one_for_https_and_http_proxy_does_not_count() {
+        let proxy = |pairs: &[(&str, &str)]| https_proxy("api.themoviedb.org", env(pairs));
+        let some = |name, value: &str| Some((name, value.to_string()));
+
+        assert_eq!(proxy(&[]), None);
+        assert_eq!(proxy(&[("http_proxy", "h:1"), ("HTTP_PROXY", "h:2")]), None);
+        assert_eq!(
+            proxy(&[("ALL_PROXY", "a:1"), ("HTTPS_PROXY", "s:1")]),
+            some("HTTPS_PROXY", "s:1")
+        );
+        assert_eq!(
+            proxy(&[("HTTPS_PROXY", "s:1"), ("https_proxy", "s:2")]),
+            some("https_proxy", "s:2")
+        );
+        assert_eq!(
+            proxy(&[("https_proxy", ""), ("all_proxy", "a:1")]),
+            some("all_proxy", "a:1")
+        );
+    }
+
+    #[test]
+    fn no_proxy_exempts_a_host_and_the_domains_it_is_under() {
+        let used = |name: &str, list: &str| {
+            https_proxy(
+                "api.themoviedb.org",
+                env(&[("https_proxy", "p:1"), (name, list)]),
+            )
+            .is_some()
+        };
+        for list in [
+            "api.themoviedb.org",
+            "themoviedb.org",
+            ".themoviedb.org",
+            "TheMovieDB.org.",
+            "localhost, api.themoviedb.org",
+            "localhost themoviedb.org",
+            "*",
+        ] {
+            assert!(!used("no_proxy", list), "{list}");
+            assert!(!used("NO_PROXY", list), "{list}");
+        }
+        for list in [
+            "",
+            ",",
+            ".",
+            "moviedb.org",
+            "www.themoviedb.org",
+            "localhost",
+        ] {
+            assert!(used("no_proxy", list), "{list}");
         }
     }
 

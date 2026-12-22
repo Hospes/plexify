@@ -1,6 +1,6 @@
 //! ureq with rustls on Linux. Kotlin's curl there uses OpenSSL with one CA file, the bundle Plexify picks, and no
-//! revocation check (curl's default); this transport trusts the same file and checks no revocation either. ureq reads
-//! the proxy variables itself.
+//! revocation check (curl's default); this transport trusts the same file and checks no revocation either. The proxy
+//! is the one curl would take ([`https_proxy`]): ureq's own choice also takes `http_proxy`, and prefers `ALL_PROXY`.
 //!
 //! curl's connect timeout covers the name lookup, the connection and the TLS handshake in one budget; ureq times the
 //! lookup apart, so each gets the connect timeout.
@@ -13,8 +13,11 @@ use ureq::config::{Config, RedirectAuthHeaders};
 use ureq::tls::{Certificate, RootCerts, TlsConfig, TlsProvider};
 use ureq::{Agent, Proxy};
 
-use super::{MAX_REDIRECTS, USER_AGENT, ca_bundle};
+use super::{MAX_REDIRECTS, USER_AGENT, ca_bundle, https_proxy};
 use crate::data::tmdb::http::{HttpRequest, HttpResponse, Transport, TransportError};
+
+/// The host of every request, but for the tests'.
+const TMDB_HOST: &str = "api.themoviedb.org";
 
 pub struct UreqTransport {
     /// Built at the first request: the certificates are read then, as curl reads its CA file.
@@ -48,6 +51,17 @@ fn root_certs() -> Result<Vec<Certificate<'static>>, String> {
         .collect())
 }
 
+/// The proxy to reach TMDB through. One that can't be used fails every request instead of being passed over: the user
+/// asked for it, and going around it may show TMDB's name to a network it was meant to be kept from.
+fn proxy() -> Result<Option<Proxy>, String> {
+    let Some((name, value)) = https_proxy(TMDB_HOST, env) else {
+        return Ok(None);
+    };
+    Proxy::new(&value)
+        .map(Some)
+        .map_err(|_| format!("{name} doesn't name a proxy Plexify can use"))
+}
+
 fn agent() -> Result<Agent, String> {
     #[allow(deprecated)] // ring has no post-quantum key exchange yet; TMDB doesn't need one
     let crypto = Arc::new(rustls::crypto::ring::default_provider());
@@ -58,7 +72,7 @@ fn agent() -> Result<Agent, String> {
         .build();
     let config = Config::builder()
         .http_status_as_error(false)
-        .proxy(Proxy::try_from_env())
+        .proxy(proxy()?)
         .tls_config(tls)
         .max_redirects(MAX_REDIRECTS)
         .redirect_auth_headers(RedirectAuthHeaders::SameHost)
