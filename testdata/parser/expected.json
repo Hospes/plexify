@@ -8203,5 +8203,158 @@
     "fromTitle": false
    }
   }
+ },
+ {
+  "input": {
+   "name": "Матрица1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "матрица1080p",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S٠١E٠٢.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "show s٠١e٠٢",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie (2010) - [1080p] [Extended Team].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "Extended Team",
+   "edition": "Extended",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie (2010) [TMDBID-42].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "42",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Show - S01E01.mkv",
+   "parent": "Specials 2010",
+   "grandparent": "Show [tmdbid-42]"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie (2010) - [1080p] [Team].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S٠١E02.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "show s٠١e02",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.20١٠.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie 20١٠",
+   "year": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
  }
 ]

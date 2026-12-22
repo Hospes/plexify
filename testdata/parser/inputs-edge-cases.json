@@ -430,5 +430,59 @@
   "parent": "Recep \u0130vedik (2008) [tmdbid-14202]",
   "grandparent": null,
   "why": "a movie of a Plexify library with a dotted capital I"
+ },
+ {
+  "name": "\u041c\u0430\u0442\u0440\u0438\u0446\u04301080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a tag glued to a Cyrillic title is no tag"
+ },
+ {
+  "name": "Show.S\u0660\u0661E\u0660\u0662.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "Arabic digits in an episode marker: not an episode"
+ },
+ {
+  "name": "Movie.\u0662\u0660\u0661\u0660.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a year in Arabic digits is not read"
+ },
+ {
+  "name": "Movie (2010) - [1080p] [Extended Team].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a group whose name starts with an edition is still a group"
+ },
+ {
+  "name": "Movie (2010) [TMDBID-42].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "an ID tag in capitals"
+ },
+ {
+  "name": "Show - S01E01.mkv",
+  "parent": "Specials 2010",
+  "grandparent": "Show [tmdbid-42]",
+  "why": "'Specials 2010' is no season folder: the folder above isn't the show's"
+ },
+ {
+  "name": "Movie (2010)\u00a0-\u00a0[1080p] [Team].mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "no-break spaces around the hyphen: not Plexify's own version suffix"
+ },
+ {
+  "name": "Show.S\u0660\u0661E02.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "Arabic digits in the season only: not an episode"
+ },
+ {
+  "name": "Movie.20\u0661\u0660.1080p.mkv",
+  "parent": null,
+  "grandparent": null,
+  "why": "a year half in Arabic digits is not read"
  }
 ]

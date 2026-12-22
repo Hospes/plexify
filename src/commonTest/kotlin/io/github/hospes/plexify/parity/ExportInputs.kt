@@ -26,7 +26,7 @@ internal object ExportInputs {
     /** Titles as releases and providers write them, edge cases first. */
     val displayTitles: List<String> = listOf(
         "Inception", "The Boys", "Spider-Man", "Spiderman", "Spider Man: No Way Home", ".hack//SIGN", ".hack", "Hack",
-        "Fate/Zero", "Part 1/2", "M*A*S*H", "Re:ZERO", "Avatar: The Way of Water", "?", "//", ".", "...", "…", ". . .",
+        "Fate/Zero", "Fate\u00A0/Zero", "Part 1/2", "M*A*S*H", "Re:ZERO", "Avatar: The Way of Water", "?", "//", ".", "...", "…", ". . .",
         "...And Justice for All", "Who? What? <Where>", "A|B", "Tab\there", "Line\u0001Break", "  Spaces  around  ",
         "Kimetsu no Yaiba", "Kimetsu no Yaiba: Yuukaku-hen", "Kimetsu no Yaiba Mugen Ressha-hen",
         "Demon Slayer: Entertainment District Arc", "Noah's Arc", "Shingeki no Kyojin", "進撃の巨人", "鬼滅の刃 遊郭編",
