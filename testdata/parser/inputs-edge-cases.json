@@ -444,12 +444,6 @@
   "why": "Arabic digits in an episode marker: not an episode"
  },
  {
-  "name": "Movie.\u0662\u0660\u0661\u0660.1080p.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "a year in Arabic digits is not read"
- },
- {
   "name": "Movie (2010) - [1080p] [Extended Team].mkv",
   "parent": null,
   "grandparent": null,

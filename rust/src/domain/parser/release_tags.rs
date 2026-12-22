@@ -145,6 +145,13 @@ pub fn is_whole_tag(segment: &str) -> bool {
 pub static DELIMITER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[._\[\]()-]+").unwrap());
 pub static CLEANUP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[[:space:]]+").unwrap());
 
+/// [text] with its dots and underscores as spaces, for the patterns that go by `\b`: "_" is part of a word there. So is
+/// the full-width "＿" a Japanese keyboard types ("君の名は。＿2016＿BluRay"), which becomes a full-width space. Each
+/// space is as long as what it replaces, in bytes, so a position in the result is the same one in [text].
+pub fn with_spaces(text: &str) -> String {
+    text.replace(['.', '_'], " ").replace('＿', "\u{3000}")
+}
+
 /// [text] with its delimiters and runs of spaces as single spaces, and none at the ends.
 pub fn without_delimiters(text: &str) -> String {
     let spaced = DELIMITER.replace_all(text, " ");
@@ -200,6 +207,17 @@ mod tests {
         assert_eq!(utc_year(1_735_689_599), 2024, "2024-12-31T23:59:59Z");
         assert_eq!(utc_year(1_735_689_600), 2025, "2025-01-01T00:00:00Z");
         assert_eq!(utc_year(951_782_400), 2000, "2000-02-29T00:00:00Z");
+    }
+
+    #[test]
+    fn spaces_keep_every_position() {
+        let text = "君の名は。＿2016＿Blu.Ray_x264";
+        let spaced = with_spaces(text);
+        assert_eq!(spaced.len(), text.len());
+        assert_eq!(
+            YEAR.find(&spaced).map(|year| &text[year.range()]),
+            Some("2016")
+        );
     }
 
     #[test]

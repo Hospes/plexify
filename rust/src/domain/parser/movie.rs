@@ -17,7 +17,7 @@ static YEAR_IN_BRACKETS: LazyLock<Regex> =
 pub fn parse(filename: &str, latest_year: i32) -> Movie {
     // Normalize the common delimiters to spaces first, so word boundaries (\b) are reliable.
     let normalized = release_tags::CLEANUP
-        .replace_all(&filename.replace(['.', '_'], " "), " ")
+        .replace_all(&release_tags::with_spaces(filename), " ")
         .into_owned();
 
     // A leading release group ("[Judas] Suzume (2022)") is not part of the title, unless it is the title itself

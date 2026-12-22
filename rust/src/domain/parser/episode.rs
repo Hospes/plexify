@@ -73,7 +73,7 @@ static TRAILING_BARE_YEAR: LazyLock<Regex> =
 /// from [parent] when the name has none; `None` when no tier reads it as one.
 pub fn parse(working_filename: &str, parent: Option<&str>, latest_year: i32) -> Option<Episode> {
     // Normalize once; the tier regexes run against this.
-    let normalized = working_filename.replace(['.', '_'], " ");
+    let normalized = release_tags::with_spaces(working_filename);
     let leading_group = || release_group::leading_group(working_filename);
     let scene_group = || release_group::scene_group_of(working_filename, false);
     let base = EpisodeBase {
@@ -136,8 +136,8 @@ pub fn parse(working_filename: &str, parent: Option<&str>, latest_year: i32) -> 
             season: Some(digits(&found[2])),
             episode,
             last_episode: range_end(episode, &found[4]),
-            normalized: metadata_text.replace(['.', '_'], " "),
-            edition_text: Some(edition_text.replace(['.', '_'], " ")),
+            normalized: release_tags::with_spaces(&metadata_text),
+            edition_text: Some(release_tags::with_spaces(&edition_text)),
             year: show_year.map(|(_, year)| year.to_string()),
             bare_show_year: bare_year.is_some(),
             leading_group: leading_group(),

@@ -33,12 +33,6 @@ pub fn parse_with_latest_year(
     grandparent: Option<&str>,
     latest_year: i32,
 ) -> ParsedMediaInfo {
-    // "君の名は。＿2016＿BluRay": the full-width underscore, as a Japanese keyboard types it, is one like any other.
-    let half_width = |name: &str| name.replace('\u{FF3F}', "_");
-    let filename = &half_width(filename);
-    let (parent, grandparent) = (parent.map(half_width), grandparent.map(half_width));
-    let (parent, grandparent) = (parent.as_deref(), grandparent.as_deref());
-
     let working_filename = path_id::without_id_tags(without_extension(filename));
     let parsed = match episode::parse(&working_filename, parent, latest_year) {
         Some(episode) => ParsedMediaInfo::Episode(episode),
@@ -68,26 +62,46 @@ pub fn parse_with_latest_year(
 mod tests {
     use super::*;
 
-    #[test]
-    fn a_full_width_underscore_separates_like_any_other() {
-        let parse = |name: &str| parse_with_latest_year(name, None, None, 2027);
-        for (full_width, plain) in [
-            ("君の名は。＿2016＿BluRay.mkv", "君の名は。_2016_BluRay.mkv"),
-            ("千と千尋の神隠し＿2001.mkv", "千と千尋の神隠し_2001.mkv"),
-            (
-                "進撃の巨人＿S01E05＿1080p.mkv",
-                "進撃の巨人_S01E05_1080p.mkv",
-            ),
-        ] {
-            assert_eq!(parse(full_width), parse(plain));
+    fn movie(name: &str) -> crate::domain::model::Movie {
+        match parse_with_latest_year(name, None, None, 2027) {
+            ParsedMediaInfo::Movie(movie) => movie,
+            ParsedMediaInfo::Episode(_) => panic!("{name} is a movie"),
         }
-        let ParsedMediaInfo::Movie(movie) = parse("君の名は。＿2016＿BluRay.mkv") else {
-            panic!("a movie");
-        };
+    }
+
+    #[test]
+    fn a_full_width_underscore_separates_the_year_and_the_tags() {
+        let your_name = movie("君の名は。＿2016＿BluRay.mkv");
         assert_eq!(
-            (movie.title.as_str(), movie.year.as_deref()),
+            (your_name.title.as_str(), your_name.year.as_deref()),
             ("君の名は。", Some("2016"))
         );
-        assert_eq!(movie.quality.as_deref(), Some("BluRay"));
+        assert_eq!(your_name.quality.as_deref(), Some("BluRay"));
+        assert_eq!(
+            movie("千と千尋の神隠し＿2001.mkv").year.as_deref(),
+            Some("2001")
+        );
+    }
+
+    /// The group goes into the library's file name, so it must stay as the release writes it.
+    #[test]
+    fn a_full_width_underscore_stays_in_a_release_group() {
+        let group = |name: &str| {
+            parse_with_latest_year(name, None, None, 2027)
+                .release_group()
+                .map(str::to_string)
+        };
+        assert_eq!(
+            group("Inception (2010) [tmdbid-27205] - [1080p] [A＿B].mkv").as_deref(),
+            Some("A＿B")
+        );
+        assert_eq!(
+            group("[桜都＿字幕] Sousou no Frieren - 01 (1080p).mkv").as_deref(),
+            Some("桜都＿字幕")
+        );
+        assert_eq!(
+            group("君の名は。＿2016＿1080p＿x264-YTS.mkv").as_deref(),
+            Some("YTS")
+        );
     }
 }

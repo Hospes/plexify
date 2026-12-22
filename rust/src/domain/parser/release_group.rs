@@ -69,7 +69,7 @@ pub fn leading_group(name: &str) -> Option<String> {
 /// A known group signing the release folder. Normalized like a file name, as `\b` never matches between "_" and a
 /// word ("Show_[AniLibria_TV]_[WEBRip]").
 pub fn folder_group(folder_name: &str) -> Option<String> {
-    known_group(&folder_name.replace(['.', '_'], " "))
+    known_group(&release_tags::with_spaces(folder_name))
 }
 
 /// The scene group closing [full_name] (no extension, delimiters still in place); `None` unless it is plainly one.
@@ -83,7 +83,7 @@ pub fn scene_group_of(full_name: &str, after_bracket_only: bool) -> Option<Strin
     if after_bracket_only && !name[..hyphen].ends_with(']') {
         return None;
     }
-    let words = name.replace(['.', '_'], " ");
+    let words = release_tags::with_spaces(&name);
     let first_tag = release_tags::STOP_WORD.find(&words)?;
     if hyphen < first_tag.end() {
         return None;
@@ -113,7 +113,7 @@ pub fn scene_group_of(full_name: &str, after_bracket_only: bool) -> Option<Strin
 
 /// A would-be group holding release metadata rather than a name: "-x264", "-2020", "[1080p HEVC]", "[Extended]".
 fn looks_like_tag(text: &str) -> bool {
-    let words = text.replace(['.', '_'], " ");
+    let words = release_tags::with_spaces(text);
     release_tags::STOP_WORD.is_match(&words)
         || release_tags::YEAR.is_match(&words)
         || release_tags::HDR.is_match(&words).unwrap_or(false)
