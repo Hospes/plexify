@@ -76,9 +76,7 @@ pub struct Environment {
     pub build: Build,
     pub transport: Box<dyn FnOnce() -> Box<dyn Transport>>,
     pub timeouts: TmdbTimeouts,
-    /// Where the run's own lines go (Kotlin: Clikt's `echo`).
-    pub echo: Rc<dyn Fn(&str)>,
-    /// Where the pipeline's lines go (Kotlin: `LoggingContext`'s `println`).
+    /// A line for standard output, without its line break.
     pub output: Rc<dyn Fn(&str)>,
 }
 
@@ -89,7 +87,6 @@ pub fn run(options: &Options, environment: Environment) -> Result<i32, Fatal> {
         build,
         transport,
         timeouts,
-        echo,
         output,
     } = environment;
     let provider = verified_tmdb_provider(options, &build, transport, timeouts)?;
@@ -106,7 +103,7 @@ pub fn run(options: &Options, environment: Environment) -> Result<i32, Fatal> {
     };
     let mut processor = MediaProcessor::new(metadata, Box::new(organizer), overrides);
 
-    echo(&format!(
+    output(&format!(
         "Plexify {} | mode: {}{} | template: {} | destination: {}",
         build.version,
         mode_name(options.mode),
@@ -133,15 +130,15 @@ pub fn run(options: &Options, environment: Environment) -> Result<i32, Fatal> {
     .flatten()
     .collect();
     if !overrides.is_empty() {
-        echo(&format!("Overrides: {}", overrides.join(", ")));
+        output(&format!("Overrides: {}", overrides.join(", ")));
     }
     if options.test_mode {
-        echo("!!! RUNNING IN TEST MODE (DRY RUN) - NO FILES WILL BE MODIFIED !!!");
+        output("!!! RUNNING IN TEST MODE (DRY RUN) - NO FILES WILL BE MODIFIED !!!");
     }
     if options.verbose {
-        echo(&format!("Template: {}", describe_template(template)));
+        output(&format!("Template: {}", describe_template(template)));
     }
-    echo("---");
+    output("---");
     for source in &options.sources {
         let sink = Rc::clone(&output);
         let log = Log::new(options.verbose, move |line| sink(line));
@@ -153,9 +150,9 @@ pub fn run(options: &Options, environment: Environment) -> Result<i32, Fatal> {
             options.test_mode,
         );
     }
-    echo("---");
+    output("---");
     let stats = processor.stats();
-    echo(&format!(
+    output(&format!(
         "Done: {} organized, {} skipped, {} failed.",
         stats.organized(),
         stats.skipped(),

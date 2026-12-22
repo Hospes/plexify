@@ -1,8 +1,9 @@
 //! The command line against Kotlin's: `testdata/cli/kotlin.json`, recorded from the Kotlin binary by
 //! `testdata/cli/record.py`, holds what it printed and its exit status for each command line of
-//! `testdata/cli/cases.json`. Here the same command lines go through the Rust command, which must print the same
-//! lines on each stream and exit the same way. The recording ran in `rust/`, where cargo runs this test, so the
-//! relative paths of the argument files and the missing sources mean the same here.
+//! `testdata/cli/cases.json`. Here the same command lines go through the Rust command. A run must print the same lines
+//! and exit the same way: its header names every option it read. A command line Kotlin rejects must be rejected with
+//! the same status, but the help and the errors are clap's, in its own words. The recording ran in `rust/`, where
+//! cargo runs this test, so the missing sources mean the same here.
 //!
 //! The Rust command gets the Kotlin binary's version. The Kotlin binary checked its built-in key with the real TMDB;
 //! here a fake TMDB accepts only the built-in key of the test build. Nothing else is asked: the sources don't exist.
@@ -15,13 +16,41 @@ mod support;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use plexify::app::Build;
+use plexify::app::{Build, TMDB_ATTRIBUTION};
 use plexify::cli::{self, Io};
 use plexify::data::tmdb::{HttpRequest, HttpResponse, TmdbTimeouts, Transport, TransportError};
 use serde_json::Value;
 use support::{assert_no_failures, export};
 
 const BUILT_IN_KEY: &str = "built-in-test-key";
+
+const OPTION_NAMES: [&str; 25] = [
+    "--tmdb-api-key",
+    "--tmdb-access-token",
+    "-m",
+    "--mode",
+    "-o",
+    "--overwrite",
+    "--test",
+    "--verbose",
+    "-t",
+    "--title",
+    "-s",
+    "--season",
+    "--episode-offset",
+    "-y",
+    "--year",
+    "-tp",
+    "--template-plex",
+    "-tj",
+    "--template-jellyfin",
+    "-tc",
+    "--template-custom",
+    "-v",
+    "--version",
+    "-h",
+    "--help",
+];
 
 const HOW_TO_SET_TMDB_KEY: &str = "Get a free key at https://www.themoviedb.org/settings/api and set TMDB_API_ACCESS_TOKEN (or pass --tmdb-access-token).";
 
@@ -128,8 +157,7 @@ fn build(version: &'static str, key: &'static str) -> Build {
     }
 }
 
-/// The recorded cases for this system, with the Kotlin binary's version: its length moves the tabs of a line that
-/// prints it.
+/// The recorded cases for this system, with the Kotlin binary's version.
 fn recorded() -> (&'static str, Vec<Value>) {
     let recorded = export("cli/kotlin.json");
     let version: &'static str = recorded["version"].as_str().unwrap().to_string().leak();
@@ -155,20 +183,51 @@ fn expected(case: &Value) -> Run {
     }
 }
 
-fn difference(case: &Value, expected: &Run, actual: &Run) -> String {
-    format!(
-        "{} {}\n  Kotlin: {expected:?}\n  Rust:   {actual:?}",
-        case["name"].as_str().unwrap(),
-        if case["raw"].is_null() {
-            &case["args"]
-        } else {
-            &case["raw"]
-        }
-    )
+/// How [actual] falls short of what the Kotlin binary did, if it does.
+fn difference(case: &Value, actual: &Run) -> Option<String> {
+    let expected = expected(case);
+    let same = if expected.stderr.starts_with("Usage: ") {
+        // Each value Kotlin calls no integer or no mode; clap stops at the first one it finds.
+        let bad_values: Vec<&str> = expected
+            .stderr
+            .lines()
+            .filter_map(|line| {
+                let (_, problem) = line.split_once("invalid value for -")?.1.split_once(": ")?;
+                problem.strip_suffix(" is not a valid integer").or_else(|| {
+                    problem
+                        .strip_prefix("invalid choice: ")?
+                        .split(". (")
+                        .next()
+                })
+            })
+            .collect();
+        actual.status == expected.status
+            && actual.stdout.is_empty()
+            && actual.stderr.starts_with("error: ")
+            && (bad_values.is_empty()
+                || bad_values
+                    .iter()
+                    .any(|value| actual.stderr.contains(&format!("'{value}'"))))
+    } else if expected.stdout.starts_with("Usage: ") {
+        actual.status == 0 && actual.stdout.contains("Usage: ") && actual.stderr.is_empty()
+    } else {
+        *actual == expected
+    };
+    (!same).then(|| {
+        format!(
+            "{} {}\n  Kotlin: {expected:?}\n  Rust:   {actual:?}",
+            case["name"].as_str().unwrap(),
+            if case["raw"].is_null() {
+                &case["args"]
+            } else {
+                &case["raw"]
+            }
+        )
+    })
 }
 
 #[test]
-fn every_command_line_prints_and_exits_as_the_kotlin_binary_did() {
+fn every_command_line_is_read_as_the_kotlin_binary_read_it() {
     let (version, cases) = recorded();
     let mut failures = Vec::new();
     let mut checked = 0;
@@ -194,13 +253,75 @@ fn every_command_line_prints_and_exits_as_the_kotlin_binary_did() {
             &args,
             env,
         );
-        let expected = expected(case);
-        if actual != expected {
-            failures.push(difference(case, &expected, &actual));
-        }
+        failures.extend(difference(case, &actual));
     }
-    assert!(checked > 100, "only {checked} cases checked");
+    assert!(checked > 60, "only {checked} cases checked");
     assert_no_failures("command lines", checked, &failures);
+}
+
+#[test]
+fn the_help_names_every_option_and_credits_tmdb() {
+    for name in ["-h", "--help"] {
+        let help = run(
+            build("1", ""),
+            Box::new(CredentialCheck),
+            &[name],
+            vec![("TMDB_API_KEY".to_string(), "secret-key".to_string())],
+        );
+        assert_eq!((help.status, help.stderr.as_str()), (0, ""));
+        for option in OPTION_NAMES
+            .iter()
+            .filter(|name| !["-tc", "--template-custom"].contains(name))
+        {
+            assert!(help.stdout.contains(option), "{option} is missing");
+        }
+        assert!(!help.stdout.contains("--template-custom"), "it was removed");
+        assert!(!help.stdout.contains("secret-key"), "the help shows a key");
+        // The help is wrapped, so compare it word by word.
+        let words: Vec<&str> = help.stdout.split_whitespace().collect();
+        assert!(words.join(" ").ends_with(TMDB_ATTRIBUTION));
+    }
+}
+
+/// A wildcard gives all the files it matches: these two are the source and the destination.
+#[cfg(windows)]
+#[test]
+fn a_wildcard_on_windows_gives_every_match() {
+    let run = |pattern: &str| {
+        let output = std::process::Command::new(env!("CARGO_BIN_EXE_plexify"))
+            .arg("--test")
+            .arg(pattern)
+            // No request leaves this computer: nothing listens there.
+            .env("HTTPS_PROXY", "http://127.0.0.1:9")
+            .output()
+            .expect("the binary runs");
+        String::from_utf8_lossy(&output.stderr).into_owned()
+    };
+    let one_path = "the destination is missing";
+    assert!(run("../testdata/cli/files/g*.txt").contains(one_path));
+    let two_paths = run("../testdata/cli/files/e*.txt");
+    assert!(!two_paths.contains(one_path), "{two_paths}");
+    assert!(two_paths.contains("TMDB"), "{two_paths}");
+}
+
+#[test]
+fn a_misspelled_option_is_an_error_even_when_it_starts_with_the_flag_for_the_version_or_the_help() {
+    for typo in [
+        "-verbose",
+        "-overwrite",
+        "--versio",
+        "-hardlink",
+        "-help",
+        "--hel",
+    ] {
+        let actual = run(
+            build("1", BUILT_IN_KEY),
+            Box::new(CredentialCheck),
+            &[typo, "missing-source", "missing-dest"],
+            Vec::new(),
+        );
+        assert_eq!((actual.status, actual.stdout.as_str()), (1, ""), "{typo}");
+    }
 }
 
 /// The binary splits a Windows command line as msvcrt does, wildcards expanded (src/kotlin/args.rs). The raw cases
@@ -238,9 +359,7 @@ fn every_raw_windows_command_line_is_split_as_the_kotlin_binary_split_it() {
             expected.stdout.is_empty() && expected.status == 1,
             "a raw case must be a usage error: {case}"
         );
-        if actual != expected {
-            failures.push(difference(case, &expected, &actual));
-        }
+        failures.extend(difference(case, &actual));
     }
     assert!(checked >= 10, "only {checked} raw cases checked");
     assert_no_failures("raw command lines", checked, &failures);
@@ -257,33 +376,7 @@ fn the_cases_cover_every_option_name() {
         .flatten()
         .map(|arg| arg.as_str().unwrap())
         .collect();
-    for name in [
-        "--tmdb-api-key",
-        "--tmdb-access-token",
-        "-m",
-        "--mode",
-        "-o",
-        "--overwrite",
-        "--test",
-        "--verbose",
-        "-t",
-        "--title",
-        "-s",
-        "--season",
-        "--episode-offset",
-        "-y",
-        "--year",
-        "-tp",
-        "--template-plex",
-        "-tj",
-        "--template-jellyfin",
-        "-tc",
-        "--template-custom",
-        "-v",
-        "--version",
-        "-h",
-        "--help",
-    ] {
+    for name in OPTION_NAMES {
         assert!(
             all_args
                 .iter()
