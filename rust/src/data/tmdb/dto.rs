@@ -539,6 +539,16 @@ mod tests {
         }
     }
 
+    /// The first text or number in [value].
+    fn first_text(value: &Value) -> String {
+        match value {
+            Value::Object(fields) => first_text(fields.values().next().expect("a field")),
+            Value::Array(items) => first_text(&items[0]),
+            Value::String(text) => text.clone(),
+            other => other.to_string(),
+        }
+    }
+
     /// Reads [body], which has every field of `T`, then without each field and with a null for it: only the
     /// [required] ones may fail it. Each value must show up in what was read, so no field has a wrong name.
     fn check_fields<T: DeserializeOwned + Debug>(body: Value, required: &[&str]) {
@@ -546,14 +556,10 @@ mod tests {
         let whole = format!("{:?}", read(&body).expect("the whole body is read"));
         let fields = body.as_object().expect("an object");
         for (name, value) in fields {
-            let shown = match value {
-                Value::Array(items) => &items[0]["name"],
-                value => value,
-            };
-            let shown = shown.as_str().map_or(shown.to_string(), str::to_string);
-            if !value.is_object() {
-                assert!(whole.contains(&shown), "{name} isn't read: {whole}");
-            }
+            assert!(
+                whole.contains(&first_text(value)),
+                "{name} isn't read: {whole}"
+            );
             let mut missing = body.clone();
             missing.as_object_mut().expect("an object").remove(name);
             let mut null = body.clone();
@@ -576,13 +582,13 @@ mod tests {
         check_fields::<Results<TvItem>>(json!({"results": [show]}), &[]);
         check_fields::<FindResponse>(
             json!({
-                "movie_results": [{"id": 1, "title": "Movie", "original_title": "B", "name": "Movie"}],
-                "tv_results": [{"id": 2, "name": "Show", "original_name": "B"}],
+                "movie_results": [{"id": 101, "title": "Movie", "original_title": "B"}],
+                "tv_results": [{"id": 202, "name": "Show", "original_name": "B"}],
             }),
             &[],
         );
         check_fields::<AlternativeTitle>(json!({"title": "A", "type": "Season 2"}), &["title"]);
-        let alias = |title: &str| json!([{"title": title, "name": title}]);
+        let alias = |title: &str| json!([{"title": title}]);
         check_fields::<AlternativeTitlesDto>(
             json!({"titles": alias("One"), "results": alias("Two")}),
             &[],
