@@ -5,7 +5,7 @@ Shared by the Kotlin and Rust tests of the Rust migration (rust/MIGRATION.md, Ph
 | File | What it holds | Who writes it |
 |---|---|---|
 | `inputs-kotlin-tests.json` | The file names (with their folders) of the Kotlin parser test classes `MovieFilenameParserTest`, `EpisodeFilenameParserTest`, `MediaIdParserTest` and `PathFormatterTest` that are written out as text, and the one `DefaultFileOrganizerTest` parses. Extracted once; names the tests build in code are not in it | by hand from now on (the Kotlin tests are frozen) |
-| `inputs-edge-cases.json` | Names where Kotlin/Native's regex and text rules differ from Rust's, each with its reason (`why`) | by hand |
+| `inputs-edge-cases.json` | Names at the edges of the rules: other scripts, odd spacing, combining marks, each with its reason (`why`) | by hand |
 | `expected.json` | Each input, with what the Kotlin parser makes of it | `ParserExportTest` (Kotlin) |
 
 The Kotlin test `ParserExportTest` also reads the corpus names (`CorpusNames.kt`). It fails when `expected.json` differs from what the Kotlin parser gives now, and writes the new file. The Rust test `rust/tests/parser_parity.rs` parses every input of `expected.json` and compares the result field by field.

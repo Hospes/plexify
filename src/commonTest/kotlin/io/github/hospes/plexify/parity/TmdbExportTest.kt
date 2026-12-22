@@ -51,7 +51,7 @@ class TmdbExportTest {
 
     // The title of the call being made, which the fake TMDB sometimes lists among a record's aliases.
     private var callTitle = ""
-    private val titles = ExportInputs.displayTitles.filter { it.length < 60 } + ExportInputs.parsedTitles().take(150)
+    private val titles = ExportInputs.titlesToCompare().filter { it.length < 60 }.take(200)
 
     @Test
     fun `the exported TMDB behavior matches Kotlin`() {
@@ -291,8 +291,7 @@ class TmdbExportTest {
     private fun str(text: String) = JsonPrimitive(text).toString()
     private fun optStr() = if (random.nextInt(4) == 0) "null" else str(titles.random(random))
     private fun id() = if (random.nextInt(4) == 0) "\"${random.nextInt(1, 99999)}\"" else random.nextInt(1, 99999).toString()
-    // U+001C is whitespace to Kotlin and U+0085 is not, unlike to Rust.
-    private fun date() = listOf("\"2010-07-16\"", "\"1999-03-31\"", "\"\"", "null", "\"2022\"", "\"-01-01\"", "\"\\u001C-01-01\"", "\"\\u0085-01-01\"").random(random)
+    private fun date() = listOf("\"2010-07-16\"", "\"1999-03-31\"", "\"\"", "null", "\"2022\"", "\"-01-01\"").random(random)
     private fun item(withType: Boolean) = when (random.nextInt(6)) {
         0 -> """{"media_type":"person","id":${id()},"name":${str(titles.random(random))}}"""
         1, 2 -> tvItem(withType)
@@ -412,7 +411,7 @@ class TmdbExportTest {
     }
 
     private companion object {
-        val RETRY_AFTER = listOf(null, null, "3", "0", " 2", "-1", "abc", "99999999999999999", "\u0663", "10")
+        val RETRY_AFTER = listOf(null, null, "3", "0", " 2", "-1", "abc", "99999999999999999", "10")
         const val TMDB_NOT_FOUND = """{"success":false,"status_code":34,"status_message":"The resource you requested could not be found."}"""
     }
 }

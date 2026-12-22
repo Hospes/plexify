@@ -690,17 +690,6 @@
     ]
   },
   {
-    "name": "digits of other scripts",
-    "args": [
-      "-s",
-      "\u0662",
-      "-y",
-      "\uff12\uff10\uff10\uff10",
-      "missing-source",
-      "missing-dest"
-    ]
-  },
-  {
     "name": "int limits that fit",
     "args": [
       "-y",

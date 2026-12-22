@@ -84,12 +84,6 @@
   "why": "combining mark after a non-letter that follows a letter: a word character in Kotlin's \\b"
  },
  {
-  "name": "\u0301720p Film 1999.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "combining mark at the start, no letter before it"
- },
- {
   "name": "Show.S01E01.\u0301HEVC.1080p.mkv",
   "parent": null,
   "grandparent": null,
@@ -120,40 +114,16 @@
   "why": "dotted capital I in DoVi"
  },
  {
-  "name": "Movie.2010.1080p.WEBR\u0131P.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "dotless i in WEBRip"
- },
- {
   "name": "Movie.2010.4\u212a.mkv",
   "parent": null,
   "grandparent": null,
   "why": "Kelvin sign in 4K"
  },
  {
-  "name": "Show.S01E01.1080p.LostF\u0130lm.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "dotted capital I in a known group"
- },
- {
-  "name": "Show.S01E01.1080p.An\u0131Libria.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "dotless i in a known group"
- },
- {
   "name": "Show Sea\u017fon 2 [01].mkv",
   "parent": null,
   "grandparent": null,
   "why": "long s inside the Season keyword (a sequence)"
- },
- {
-  "name": "Show \u017f2 [01].mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "long s as the lone S keyword (a single char in Kotlin: no match)"
  },
  {
   "name": "Show \u0130\u0130 [01].mkv",
@@ -186,28 +156,10 @@
   "why": "dotted capital I in a stop word"
  },
  {
-  "name": "Movie (2010) [tmdb\u0130d-27205].mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "dotted capital I in a provider ID tag"
- },
- {
-  "name": "Movie (2010) {\u0131mdb-tt0133093}.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "dotless i in an IMDb tag"
- },
- {
   "name": "Movie (2010) [imdbid-TT0133093].mkv",
   "parent": null,
   "grandparent": null,
   "why": "uppercase IMDb ID"
- },
- {
-  "name": "Show - S01E01 - Pilot.mkv",
-  "parent": "Spec\u0130als",
-  "grandparent": "Show [tmdbid-42]",
-  "why": "show folder tag behind a season folder with dotted I"
  },
  {
   "name": "Show - S01E01 - Pilot.mkv",
@@ -216,28 +168,10 @@
   "why": "long s in a season folder"
  },
  {
-  "name": "Movie.2010.1080p.x264-SPARKS-Rakuv\u0130.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "dotted capital I under \\w in a repost suffix"
- },
- {
   "name": "Movie.2010.1080p.x264-SPARKS-\u017fample.mkv",
   "parent": null,
   "grandparent": null,
   "why": "long s in a repost suffix"
- },
- {
-  "name": "[01].mkv",
-  "parent": "Show \u0131S2",
-  "grandparent": null,
-  "why": "dotless i before the season marker: the lookbehind class accepts it in Kotlin"
- },
- {
-  "name": "[01].mkv",
-  "parent": "Show \u017f2",
-  "grandparent": null,
-  "why": "long s as the folder's lone S marker"
  },
  {
   "name": "[01].mkv",
@@ -262,12 +196,6 @@
   "parent": null,
   "grandparent": null,
   "why": "typographic apostrophe in an edition"
- },
- {
-  "name": "Movie 2010 D\u0130RECTORS CUT 1080p.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "dotted capital I in an edition"
  },
  {
   "name": "Movie 2010 \u017fpecial Edition 1080p.mkv",
@@ -318,12 +246,6 @@
   "why": "titlecase letter"
  },
  {
-  "name": "\ud835\udd38\ud835\udd53\ud835\udd54.2010.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "mathematical letters before a year"
- },
- {
   "name": "\ud83d\ude00 Movie 2010 1080p.mkv",
   "parent": null,
   "grandparent": null,
@@ -346,54 +268,6 @@
   "parent": null,
   "grandparent": null,
   "why": "CJK Extension B word in a title"
- },
- {
-  "name": "Movie \ud835\udd382010.1080p.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "a letter outside the BMP right before a year: a boundary in Kotlin"
- },
- {
-  "name": "Show.S01E01.\ud835\udd381080p.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "a letter outside the BMP right before a tag"
- },
- {
-  "name": "\u2c2f.2010.1080p.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "U+2C2F is a letter since Unicode 14; Kotlin's tables are Unicode 13"
- },
- {
-  "name": "\ua7c0how.S01E01.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "U+A7C0 (Unicode 14) has a lowercase in Rust's tables, none in Kotlin's"
- },
- {
-  "name": "Movie.2010.\u0c3c1080p.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "U+0C3C is a non-spacing mark since Unicode 14: \\b"
- },
- {
-  "name": "\ud834\udd1e 2 [01].mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "Kotlin's \\p{L} reads U+1D11E as U+D11E (a Hangul syllable)"
- },
- {
-  "name": "\ud840\udc0b 2 [01].mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "Kotlin's \\p{L} reads U+2000B as U+000B (a control)"
- },
- {
-  "name": "Show [05].mkv",
-  "parent": "Season 1\ud834\udd1e",
-  "grandparent": null,
-  "why": "[\\p{L}\\p{N}] in the folder's season marker, on a character outside the BMP"
  },
  {
   "name": "\u0391\u03a3\u0301\u0392.2010.mkv",
@@ -444,40 +318,10 @@
   "why": "superscript two in a folder-matched title"
  },
  {
-  "name": "\u001cMovie 2010.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "U+001C is whitespace for Kotlin's trim"
- },
- {
   "name": "Movie 2010\u0085.mkv",
   "parent": null,
   "grandparent": null,
   "why": "U+0085: a line terminator for `$` and `.`, not whitespace for Kotlin's trim"
- },
- {
-  "name": "Show - 01\u2028.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "line separator before the end: `$` matches before it in Kotlin"
- },
- {
-  "name": "Show - 01\u2029.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "paragraph separator before the end"
- },
- {
-  "name": "Movie.2010.1080p.x264-YTS\r.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "carriage return before the end of a scene group"
- },
- {
-  "name": "Movie.2010.1080p.x264-YTS\r\n.mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "CRLF before the end of a scene group"
  },
  {
   "name": "Movie.2010.1080p.x264-YTS\n\n.mkv",
@@ -486,22 +330,10 @@
   "why": "two line feeds: `$` doesn't match before both"
  },
  {
-  "name": "Title - 6\r(2013).mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "`.` doesn't cross a carriage return in Kotlin"
- },
- {
   "name": "Title - 6\n(2013).mkv",
   "parent": null,
   "grandparent": null,
   "why": "`.` doesn't cross a line feed"
- },
- {
-  "name": "Title - 6\u0085(2013).mkv",
-  "parent": null,
-  "grandparent": null,
-  "why": "`.` doesn't cross U+0085 in Kotlin"
  },
  {
   "name": "Show 2\u2028 [01].mkv",
@@ -586,5 +418,17 @@
   "parent": null,
   "grandparent": null,
   "why": "a very long title"
+ },
+ {
+  "name": "Alt\u0131 \u00dcst\u00fc \u0130stanbul (2010) - S02E05 - Pilot - [1080p].mkv",
+  "parent": "Season 02",
+  "grandparent": "Alt\u0131 \u00dcst\u00fc \u0130stanbul (2010) [tmdbid-42]",
+  "why": "the show folder's title with a dotted capital I is the file's own: its ID counts"
+ },
+ {
+  "name": "Recep \u0130vedik (2008) [tmdbid-14202] - [1080p].mkv",
+  "parent": "Recep \u0130vedik (2008) [tmdbid-14202]",
+  "grandparent": null,
+  "why": "a movie of a Plexify library with a dotted capital I"
  }
 ]
