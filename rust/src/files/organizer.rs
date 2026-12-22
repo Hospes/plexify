@@ -16,7 +16,8 @@ use crate::domain::naming::path_formatter::{format_episode_path, format_movie_pa
 use crate::domain::naming::strategy::NamingStrategy;
 
 /// How a file gets into the library.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+#[value(rename_all = "UPPER")]
 pub enum OperationMode {
     Move,
     Hardlink,
