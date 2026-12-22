@@ -822,6 +822,53 @@
     ]
   },
   {
+    "name": "single-dash help",
+    "args": [
+      "-help"
+    ]
+  },
+  {
+    "name": "single-dash hardlink",
+    "args": [
+      "-hardlink",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "empty token on the command line beats the environment",
+    "args": [
+      "--tmdb-access-token=",
+      "missing-source",
+      "missing-dest"
+    ],
+    "env": {
+      "TMDB_API_ACCESS_TOKEN": "not-a-real-token"
+    }
+  },
+  {
+    "name": "a key and a token that start with a dash",
+    "args": [
+      "--tmdb-api-key",
+      "-key",
+      "--tmdb-access-token",
+      "-token",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
+    "name": "negative season and year",
+    "args": [
+      "-s",
+      "-3",
+      "-y",
+      "-5",
+      "missing-source",
+      "missing-dest"
+    ]
+  },
+  {
     "name": "wildcard in a value",
     "raw": "-s ../testdata/cli/files/b*.txt s d",
     "os": "windows"
@@ -869,6 +916,11 @@
   {
     "name": "tab between arguments",
     "raw": "-s\tx s d",
+    "os": "windows"
+  },
+  {
+    "name": "arguments after a wildcard",
+    "raw": "../testdata/cli/files/*.txt -s x",
     "os": "windows"
   }
 ]

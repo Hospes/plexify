@@ -157,8 +157,7 @@ fn build(version: &'static str, key: &'static str) -> Build {
     }
 }
 
-/// The recorded cases for this system, with the Kotlin binary's version: its length moves the tabs of a line that
-/// prints it.
+/// The recorded cases for this system, with the Kotlin binary's version.
 fn recorded() -> (&'static str, Vec<Value>) {
     let recorded = export("cli/kotlin.json");
     let version: &'static str = recorded["version"].as_str().unwrap().to_string().leak();
@@ -284,9 +283,37 @@ fn the_help_names_every_option_and_credits_tmdb() {
     }
 }
 
+/// A wildcard gives all the files it matches: these two are the source and the destination.
+#[cfg(windows)]
 #[test]
-fn a_misspelled_option_is_an_error_even_when_it_starts_with_the_version_flag() {
-    for typo in ["-verbose", "-overwrite", "--versio"] {
+fn a_wildcard_on_windows_gives_every_match() {
+    let run = |pattern: &str| {
+        let output = std::process::Command::new(env!("CARGO_BIN_EXE_plexify"))
+            .arg("--test")
+            .arg(pattern)
+            // No request leaves this computer: nothing listens there.
+            .env("HTTPS_PROXY", "http://127.0.0.1:9")
+            .output()
+            .expect("the binary runs");
+        String::from_utf8_lossy(&output.stderr).into_owned()
+    };
+    let one_path = "the destination is missing";
+    assert!(run("../testdata/cli/files/g*.txt").contains(one_path));
+    let two_paths = run("../testdata/cli/files/e*.txt");
+    assert!(!two_paths.contains(one_path), "{two_paths}");
+    assert!(two_paths.contains("TMDB"), "{two_paths}");
+}
+
+#[test]
+fn a_misspelled_option_is_an_error_even_when_it_starts_with_the_flag_for_the_version_or_the_help() {
+    for typo in [
+        "-verbose",
+        "-overwrite",
+        "--versio",
+        "-hardlink",
+        "-help",
+        "--hel",
+    ] {
         let actual = run(
             build("1", BUILT_IN_KEY),
             Box::new(CredentialCheck),

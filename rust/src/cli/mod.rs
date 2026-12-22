@@ -16,6 +16,7 @@ use crate::files::path::path;
 #[command(
     name = "plexify",
     disable_version_flag = true,
+    disable_help_flag = true,
     args_override_self = true,
     override_usage = "plexify [OPTIONS] <SOURCE>... <DESTINATION>",
     after_help = TMDB_ATTRIBUTION
@@ -24,7 +25,7 @@ struct Args {
     /// One or more sources, the files and folders to organize, then the destination: the root folder of the library,
     /// which is created when missing.
     // One list, as clap takes no option between the values of two positional arguments (`a --test b library`).
-    #[arg(required_unless_present = "version", value_name = "PATH")]
+    #[arg(required_unless_present_any = ["version", "help"], value_name = "PATH")]
     paths: Vec<String>,
 
     /// How files get into the library.
@@ -93,9 +94,14 @@ struct Args {
     tmdb_access_token: Option<String>,
 
     /// Print version
-    // A flag of its own: clap's would answer `-verbose` with the version and status 0, not with an error.
+    // Flags of their own, this one and the next: clap's would answer the typos `-verbose` and `-hardlink` with the
+    // version or the help and status 0, not with an error.
     #[arg(short, long)]
     version: bool,
+
+    /// Print help
+    #[arg(short, long)]
+    help: bool,
 }
 
 /// The short names with two letters, which clap doesn't have: to it, `-tp` is the title "p", for every file.
@@ -168,6 +174,8 @@ pub struct Io {
 enum Request {
     Run(Options),
     Version,
+    /// With the text to print.
+    Help(String),
 }
 
 /// Reads [args] (without the program's name); [env] gives an environment variable's value.
@@ -177,6 +185,9 @@ fn parse(args: &[String], env: &Env) -> Result<Request, clap::Error> {
     let program = [command.get_name().to_string()];
     let matches = command.try_get_matches_from_mut(program.into_iter().chain(args))?;
     let args = Args::from_arg_matches(&matches)?;
+    if args.help {
+        return Ok(Request::Help(command.render_help().to_string()));
+    }
     if args.version {
         return Ok(Request::Version);
     }
@@ -225,16 +236,14 @@ pub fn main(args: &[String], io: Io) -> i32 {
             (io.stdout)(&format!("Plexify version {}", io.build.version));
             return EXIT_OK;
         }
+        Ok(Request::Help(text)) => {
+            (io.stdout)(text.trim_end());
+            return EXIT_OK;
+        }
         Err(error) => {
-            let text = error.render().to_string();
-            // clap's own status for wrong arguments is 2.
-            let (print, status) = if error.use_stderr() {
-                (&io.stderr, EXIT_FAILED)
-            } else {
-                (&io.stdout, EXIT_OK)
-            };
-            print(text.trim_end());
-            return status;
+            (io.stderr)(error.render().to_string().trim_end());
+            // clap's own status is 2.
+            return EXIT_FAILED;
         }
     };
     let environment = Environment {

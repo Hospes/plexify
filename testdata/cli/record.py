@@ -7,7 +7,8 @@ Usage, from the repository root, on Windows:
 
 A second argument writes somewhere else than kotlin.json: run it on the Rust binary to compare the two binaries.
 
-The binary runs in rust/, where cargo runs the Rust tests, so relative paths (the wildcards, the missing sources) mean the same in both. Cases that get past the command line make one TMDB call, the credential check, so
+The binary runs in rust/, where cargo runs the Rust tests, so relative paths (the wildcards, the missing
+sources) mean the same in both. Cases that get past the command line make one TMDB call, the credential check, so
 recording needs the network and a binary built with a TMDB key (local.properties). Nothing else reaches TMDB: the
 sources don't exist.
 

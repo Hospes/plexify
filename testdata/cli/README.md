@@ -2,7 +2,7 @@
 
 What the Kotlin binary prints for a set of command lines (rust/MIGRATION.md, Phase 6). `App` reads its options in a Kotlin object that also runs the command, so a Kotlin test can't read them without reaching TMDB. These cases come from the binary itself instead.
 
-- `cases.json`: the command lines. Each has a name, its arguments, the environment variables it adds (`env`). A `raw` case is a Windows command line as it is typed instead of a list of arguments: the C runtime splits it and expands wildcards in it.
+- `cases.json`: the command lines. Each has a name, its arguments, and the environment variables it adds (`env`). A `raw` case is a Windows command line as it is typed instead of a list of arguments: the C runtime splits it and expands wildcards in it. `os` names the only system a case runs on.
 - `kotlin.json`: written by `record.py`. The binary's version, and for each case its exit status and what it printed on each stream, with LF line breaks (on Windows it wrote CRLF, which `record.py` checks).
 - `files/`: files whose names the wildcards of raw cases match. Their contents don't matter.
 
