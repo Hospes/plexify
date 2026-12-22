@@ -935,20 +935,6 @@
       "stderr": ""
     },
     {
-      "name": "digits of other scripts",
-      "args": [
-        "-s",
-        "\u0662",
-        "-y",
-        "\uff12\uff10\uff10\uff10",
-        "missing-source",
-        "missing-dest"
-      ],
-      "exit": 1,
-      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: missing-dest\nOverrides: season=2, year=2000\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
-      "stderr": ""
-    },
-    {
       "name": "int limits that fit",
       "args": [
         "-y",

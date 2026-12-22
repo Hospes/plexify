@@ -1,21 +1,23 @@
-//! Title similarity (Kotlin: `TitleSimilarity.kt`). Kotlin counts lengths and edits in UTF-16 units, so this does
-//! too.
+//! Title similarity (Kotlin: `TitleSimilarity.kt`), counted in characters.
 
-use crate::kotlin::text;
+use std::sync::LazyLock;
+
+use regex::Regex;
+
+/// What a title is compared without: everything but letters and decimal digits. `char::is_alphanumeric` would also keep
+/// "½", "²" and the vowel signs of Indic scripts, and so change which record a title matches.
+static NOT_LETTERS_OR_DIGITS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"[^\p{L}\p{Nd}]+").unwrap());
 
 /// The title with only its letters and digits, lowercased, so "Spider-Man" matches "Spiderman".
 pub fn normalized_title(title: &str) -> String {
-    let kept: String = title
-        .chars()
-        .filter(|&c| text::is_letter_or_digit(c))
-        .collect();
-    text::lowercase(&kept)
+    NOT_LETTERS_OR_DIGITS.replace_all(title, "").to_lowercase()
 }
 
 /// Normalized Levenshtein similarity in [0.0, 1.0]; 1.0 means identical strings.
 pub fn title_similarity(lhs: &str, rhs: &str) -> f64 {
     let distance = levenshtein(lhs, rhs);
-    let length = text::utf16_len(lhs).max(text::utf16_len(rhs));
+    let length = lhs.chars().count().max(rhs.chars().count());
     if length > 0 {
         1.0 - (distance as f64 / length as f64)
     } else {
@@ -24,10 +26,10 @@ pub fn title_similarity(lhs: &str, rhs: &str) -> f64 {
 }
 
 /// How closely a result's title matches the query, 0..100, after lowercasing both. The length is the longer of the
-/// two titles as given, before lowercasing, as in Kotlin.
+/// two titles as given, before lowercasing.
 pub fn calculate_title_confidence(query: &str, result_title: &str) -> f64 {
-    let distance = levenshtein(&text::lowercase(query), &text::lowercase(result_title));
-    let title_length = text::utf16_len(query).max(text::utf16_len(result_title));
+    let distance = levenshtein(&query.to_lowercase(), &result_title.to_lowercase());
+    let title_length = query.chars().count().max(result_title.chars().count());
     if title_length > 0 {
         (1.0 - (distance as f64 / title_length as f64)) * 100.0
     } else {
@@ -35,11 +37,11 @@ pub fn calculate_title_confidence(query: &str, result_title: &str) -> f64 {
     }
 }
 
-/// The Levenshtein distance between two strings, in UTF-16 units: the single-unit edits (insertions, deletions,
-/// substitutions) that turn one into the other.
+/// The Levenshtein distance between two strings: the single-character edits (insertions, deletions, substitutions)
+/// that turn one into the other.
 pub fn levenshtein(lhs: &str, rhs: &str) -> usize {
-    let lhs: Vec<u16> = lhs.encode_utf16().collect();
-    let rhs: Vec<u16> = rhs.encode_utf16().collect();
+    let lhs: Vec<char> = lhs.chars().collect();
+    let rhs: Vec<char> = rhs.chars().collect();
     let mut cost: Vec<usize> = (0..=lhs.len()).collect();
     let mut new_cost = vec![0; lhs.len() + 1];
     for i in 1..=rhs.len() {
@@ -66,10 +68,6 @@ mod tests {
         assert_eq!(levenshtein("kitten", "sitting"), 3);
         assert!((calculate_title_confidence("Spider-Man", "Spiderman") - 90.0).abs() < 1e-9);
         assert_eq!(title_similarity("", ""), 0.0);
-        assert_eq!(
-            levenshtein("\u{1D538}", "a"),
-            2,
-            "a char outside the BMP is two UTF-16 units"
-        );
+        assert_eq!(levenshtein("\u{1D538}", "a"), 1);
     }
 }

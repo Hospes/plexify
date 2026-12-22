@@ -3,9 +3,9 @@
 
 use std::sync::LazyLock;
 
+use regex::{Captures, Regex};
+
 use crate::domain::model::{CanonicalEpisode, CanonicalMovie, ParsedMediaInfo};
-use crate::kotlin::pattern::{KotlinMatch, KotlinRegex};
-use crate::kotlin::text;
 
 /// The longest name of a file or folder: 255 bytes on Linux, 255 UTF-16 units on Windows. A name of 255 bytes in
 /// UTF-8 is never more than 255 UTF-16 units, so one limit fits both and names are the same everywhere.
@@ -17,30 +17,25 @@ const ELLIPSIS: &str = "…";
 const VERSION_WITHOUT_GROUP: &str = "version:nogroup";
 
 /// A placeholder like `{cleantitle}` or `{season:2}`.
-static PLACEHOLDER: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r"\{(\w+)(?::(\d+))?}", true));
+static PLACEHOLDER: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\{([[:word:]]+)(?::([0-9]+))?}").unwrap());
 /// An ID tag that holds one placeholder: Jellyfin's `[tmdbid-{tmdbid}]` or Plex's `{imdb-{imdbid}}`. A placeholder on
 /// its own, like `{year}`, is not a tag.
-static ID_TAG: LazyLock<KotlinRegex> = LazyLock::new(|| {
-    KotlinRegex::new(
-        r"\[[^\[\]{}]*\{(\w+)}[^\[\]{}]*]|\{[^{}]*\{(\w+)}[^{}]*}",
-        false,
-    )
+static ID_TAG: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"\[[^\[\]{}]*\{([[:word:]]+)}[^\[\]{}]*]|\{[^{}]*\{([[:word:]]+)}[^{}]*}").unwrap()
 });
 /// A lone placeholder in parentheses like `({year})`, with the whitespace before it.
-static PARENTHESIZED_PLACEHOLDER: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r"\s*\(\{(\w+)(?::\d+)?}\)", false));
+static PARENTHESIZED_PLACEHOLDER: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"[[:space:]]*\(\{([[:word:]]+)(?::[0-9]+)?}\)").unwrap());
 
 // Characters that are invalid in file and folder names, grouped by what clean_name() makes of them.
-static JOINING_SLASH: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r"(?<=\S)[/\\]+(?=\S)", false));
-static SEPARATOR_CHARS: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r"[:/\\|\u0000-\u001F]", false));
-static DROPPED_CHARS: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r#"[<>"?*]"#, false));
+static JOINING_SLASH: LazyLock<fancy_regex::Regex> =
+    LazyLock::new(|| fancy_regex::Regex::new(r"(?<=[^[:space:]])[/\\]+(?=[^[:space:]])").unwrap());
+static SEPARATOR_CHARS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"[:/\\|\x00-\x1F]").unwrap());
+static DROPPED_CHARS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r#"[<>"?*]"#).unwrap());
 /// Two or more whitespace characters in a row, collapsed to one space in a name.
-static REPEATED_SPACES: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r"\s{2,}", false));
+static REPEATED_SPACES: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[[:space:]]{2,}").unwrap());
 
 /// Why a path can't be named; the message is Kotlin's `IllegalArgumentException` message.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -129,9 +124,9 @@ pub fn format_episode_path(
     placeholders.set("season", Some(media.season.to_string()));
     placeholders.set("episode", Some(media.episode.to_string()));
     // Composite like {version}: "-E02" closing "S01E01-E02" for a multi-episode file, else ""
-    let multi_episode = media.last_episode.map_or(String::new(), |last| {
-        format!("-E{}", text::pad_start(&last.to_string(), 2, '0'))
-    });
+    let multi_episode = media
+        .last_episode
+        .map_or(String::new(), |last| format!("-E{last:02}"));
     placeholders.set("multiepisode", Some(multi_episode));
     placeholders.set("episodetitle", Some(clean_name(&media.title)));
     placeholders.set("imdbid", show.imdb_id.clone());
@@ -175,10 +170,10 @@ fn common_placeholders(parsed_info: &ParsedMediaInfo, source_file_name: &str) ->
         .release_group()
         .map(|group| clean_name(&group.replace(['[', ']'], "")))
         .filter(|group| {
-            group.chars().any(text::is_letter_or_digit)
+            group.chars().any(char::is_alphanumeric)
                 && !version_tags
                     .iter()
-                    .any(|tag| text::equals_ignore_case(tag, group))
+                    .any(|tag| tag.to_lowercase() == group.to_lowercase())
         });
     let version = |tags: &[&str]| {
         if tags.is_empty() {
@@ -200,13 +195,12 @@ fn common_placeholders(parsed_info: &ParsedMediaInfo, source_file_name: &str) ->
     let mut placeholders = Placeholders::default();
     placeholders.set("version", Some(version(&with_group)));
     placeholders.set(VERSION_WITHOUT_GROUP, Some(version(&version_tags)));
-    // Kotlin's name.substringAfterLast('.', ""): "" without a dot
     placeholders.set(
         "ext",
         Some(
             source_file_name
-                .rfind('.')
-                .map_or(String::new(), |dot| source_file_name[dot + 1..].to_string()),
+                .rsplit_once('.')
+                .map_or(String::new(), |(_, extension)| extension.to_string()),
         ),
     );
     placeholders
@@ -215,25 +209,18 @@ fn common_placeholders(parsed_info: &ParsedMediaInfo, source_file_name: &str) ->
 /// The file or folder name [template] renders to: the template without the ID tags and parenthesized placeholders
 /// that have no value, then the segment.
 fn format(template: &str, placeholders: &Placeholders) -> String {
-    let without_tags = ID_TAG.replace_with(template, |found| {
-        let key = text::lowercase(if found.group(1).is_empty() {
-            found.group(2)
-        } else {
-            found.group(1)
-        });
-        if placeholders.contains(&key) {
-            found.as_str().to_string()
-        } else {
-            String::new()
+    // The placeholder's name is the group that took part: ID_TAG has one for each form of the tag.
+    let keep_with_value = |found: &Captures| {
+        let name = found.iter().skip(1).flatten().next();
+        match name {
+            Some(name) if placeholders.contains(&name.as_str().to_lowercase()) => {
+                found[0].to_string()
+            }
+            _ => String::new(),
         }
-    });
-    let result = PARENTHESIZED_PLACEHOLDER.replace_with(&without_tags, |found| {
-        if placeholders.contains(&text::lowercase(found.group(1))) {
-            found.as_str().to_string()
-        } else {
-            String::new()
-        }
-    });
+    };
+    let without_tags = ID_TAG.replace_all(template, keep_with_value);
+    let result = PARENTHESIZED_PLACEHOLDER.replace_all(&without_tags, keep_with_value);
     format_segment(&result, placeholders)
 }
 
@@ -242,8 +229,8 @@ fn format(template: &str, placeholders: &Placeholders) -> String {
 /// doesn't fit does {version} lose its release group.
 fn format_segment(template: &str, placeholders: &Placeholders) -> String {
     let mut uses: Vec<(String, usize)> = Vec::new();
-    for found in PLACEHOLDER.find_all(template) {
-        let name = text::lowercase(found.group(1));
+    for found in PLACEHOLDER.captures_iter(template) {
+        let name = found[1].to_lowercase();
         match uses.iter_mut().find(|(existing, _)| *existing == name) {
             Some(entry) => entry.1 += 1,
             None => uses.push((name, 1)),
@@ -256,7 +243,7 @@ fn format_segment(template: &str, placeholders: &Placeholders) -> String {
     };
     let mut segment = fit_segment(template, placeholders, &uses_of);
     // Nothing before the extension (".mkv", left as "mkv" by finish_segment): the name is empty, not "mkv".
-    if text::ends_with_ignore_case(template, ".{ext}")
+    if template.to_lowercase().ends_with(".{ext}")
         && Some(segment.as_str()) == placeholders.get("ext")
     {
         return String::new();
@@ -313,10 +300,10 @@ fn fit_segment(
 /// segments of a path but not others), and leading dots (a hidden name on Linux and macOS, which Plex and Jellyfin
 /// skip). Both are trimmed on every platform, so the library has the same names everywhere.
 fn finish_segment(segment: &str) -> String {
-    let collapsed = REPEATED_SPACES.replace(segment, " ");
-    let trimmed = text::trim(&collapsed).trim_end_matches(['.', ' ']);
+    let collapsed = REPEATED_SPACES.replace_all(segment, " ");
+    let trimmed = collapsed.trim().trim_end_matches(['.', ' ']);
     trimmed
-        .trim_start_matches(|c: char| c == '.' || text::is_whitespace(c))
+        .trim_start_matches(|c: char| c == '.' || c.is_whitespace())
         .to_string()
 }
 
@@ -331,16 +318,15 @@ fn shorten(value: &str, max_bytes: i64) -> String {
     let at_word = if value[cut.len()..].starts_with(' ') {
         cut
     } else {
-        // Kotlin's substringBeforeLast(' ', ""), kept when it is at least half the cut, in UTF-16 units
-        let before_space = cut.rfind(' ').map_or("", |space| &cut[..space]);
-        if text::utf16_len(before_space) >= text::utf16_len(cut) / 2 {
+        // At a word's end when that keeps at least half
+        let before_space = cut.rsplit_once(' ').map_or("", |(words, _)| words);
+        if before_space.chars().count() >= cut.chars().count() / 2 {
             before_space
         } else {
             cut
         }
     };
-    let trimmed =
-        at_word.trim_end_matches(|c: char| text::is_whitespace(c) || "&,;:-.…".contains(c));
+    let trimmed = at_word.trim_end_matches(|c: char| c.is_whitespace() || "&,;:-.…".contains(c));
     format!("{trimmed}{ELLIPSIS}")
 }
 
@@ -358,17 +344,12 @@ fn take_utf8(s: &str, max_bytes: i64) -> &str {
 
 /// Replaces every placeholder with its value, zero-padded to its width (`{season:2}`); an unknown one with "".
 fn replace_placeholders(template: &str, placeholders: &Placeholders) -> String {
-    PLACEHOLDER.replace_with(template, |found: &KotlinMatch<'_>| {
-        let key = text::lowercase(found.group(1));
-        let padding = Some(found.group(2))
-            .filter(|width| !width.is_empty())
-            .and_then(text::to_int_or_null);
-        let value = placeholders.get(&key).unwrap_or("");
-        match padding {
-            Some(width) => text::pad_start(value, usize::try_from(width).unwrap_or(0), '0'),
-            None => value.to_string(),
-        }
-    })
+    let value_of = |found: &Captures| {
+        let value = placeholders.get(&found[1].to_lowercase()).unwrap_or("");
+        let width = found.get(2).and_then(|width| width.as_str().parse().ok());
+        format!("{value:0>width$}", width = width.unwrap_or(0))
+    };
+    PLACEHOLDER.replace_all(template, value_of).into_owned()
 }
 
 /// The {cleantitle} of a movie or show. A title with nothing usable in a name is named by its ID instead ("tmdb-603",
@@ -395,10 +376,10 @@ fn clean_title(
 /// become one hyphen ("Fate/Zero" → "Fate-Zero"); any other separator (":", "|", a slash with a space beside it, a
 /// control character) becomes a space; ? * " < > are dropped ("M*A*S*H" → "MASH").
 fn clean_name(value: &str) -> String {
-    let joined = JOINING_SLASH.replace(value, "-");
-    let separated = SEPARATOR_CHARS.replace(&joined, " ");
-    let kept = DROPPED_CHARS.replace(&separated, "");
-    text::trim(&REPEATED_SPACES.replace(&kept, " ")).to_string()
+    let joined = JOINING_SLASH.replace_all(value, "-");
+    let separated = SEPARATOR_CHARS.replace_all(&joined, " ");
+    let kept = DROPPED_CHARS.replace_all(&separated, "");
+    REPEATED_SPACES.replace_all(&kept, " ").trim().to_string()
 }
 
 /// True when a movie or show [title] has nothing usable in a name ("?", "//", or dots, which finish_segment trims), so
@@ -406,7 +387,7 @@ fn clean_name(value: &str) -> String {
 pub fn is_named_by_id(title: &str) -> bool {
     clean_name(title)
         .chars()
-        .all(|c| c == '.' || text::is_whitespace(c))
+        .all(|c| c == '.' || c.is_whitespace())
 }
 
 #[cfg(test)]

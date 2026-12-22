@@ -3,8 +3,7 @@
 
 use std::sync::LazyLock;
 
-use crate::kotlin::pattern::KotlinRegex;
-use crate::kotlin::text;
+use regex::Regex;
 
 const BASE_NAME: &str = "{CleanTitle} ({year})";
 
@@ -19,8 +18,8 @@ pub enum NamingStrategy {
 }
 
 /// A placeholder like `{cleantitle}` or `{season:2}`, its name in group 1.
-static TEMPLATE_PLACEHOLDER: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r"\{(\w+)(?::\d+)?}", true));
+static TEMPLATE_PLACEHOLDER: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\{([[:word:]]+)(?::[0-9]+)?}").unwrap());
 
 impl NamingStrategy {
     /// A unique, user-friendly name for the strategy.
@@ -75,8 +74,8 @@ impl NamingStrategy {
         ];
         let mut fields: Vec<String> = Vec::new();
         for template in &templates {
-            for found in TEMPLATE_PLACEHOLDER.find_all(template) {
-                let field = text::lowercase(found.group(1));
+            for found in TEMPLATE_PLACEHOLDER.captures_iter(template) {
+                let field = found[1].to_lowercase();
                 if !fields.contains(&field) {
                     fields.push(field);
                 }

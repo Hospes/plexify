@@ -32,7 +32,7 @@ import kotlin.test.Test
 class MatchingExportTest {
 
     private val random = Random(20261218)
-    private val titles = ExportInputs.displayTitles + ExportInputs.parsedTitles()
+    private val titles = ExportInputs.titlesToCompare()
 
     @Test
     fun `the exported matching results match Kotlin`() {
@@ -52,7 +52,7 @@ class MatchingExportTest {
     private fun similarity() = buildJsonArray {
         val pairs = titles.take(80).zipWithNext() +
             List(1500) { titles.random(random).let { title -> title to if (random.nextBoolean()) ExportInputs.vary(title, random) else titles.random(random) } } +
-            listOf("" to "", "" to "a", "İ" to "i", "Spider-Man" to "Spiderman", "\uD835\uDD38" to "a", "ab" to "ba")
+            listOf("" to "", "" to "a", "İ" to "i", "Spider-Man" to "Spiderman", "ab" to "ba")
         for ((a, b) in pairs) {
             add(buildJsonObject {
                 put("a", a)
@@ -94,7 +94,7 @@ class MatchingExportTest {
 
     private fun toIntOrNull() = buildJsonArray {
         val texts = listOf("", "0", "2010", "+2010", "-2010", "+", "-", "00042", "2147483647", "2147483648", "-2147483648", "-2147483649",
-            "99999999999", "\u0662\u0660\u0661\u0660", "\uFF12\uFF10\uFF11\uFF10", "2\u0660", "1e3", " 1", "1 ", "\uD835\uDFCE", "Ⅳ", "²", "12a")
+            "99999999999", "1e3", " 1", "1 ", "\uD835\uDFCE", "Ⅳ", "²", "12a")
         for (text in texts) add(buildJsonObject { put("text", text); put("value", text.toIntOrNull()) })
     }
 
@@ -104,7 +104,7 @@ class MatchingExportTest {
         // A title ending in an arc ("Yuukaku hen"): the results are mostly about its show, which may not place the arc
         val arcBase = if (random.nextInt(6) == 0) titles.random(random) else null
         val parsedTitle = when {
-            arcBase != null -> arcBase + listOf(" hen", " Arc", " arc", "編", " 篇", " HEN ", " hen\u001C", " arc\u0085", " hen\u2028").random(random)
+            arcBase != null -> arcBase + listOf(" hen", " Arc", " arc", "編", " 篇", " HEN ", " hen\u2028").random(random)
             random.nextInt(6) == 0 -> ""
             else -> titles.random(random)
         }

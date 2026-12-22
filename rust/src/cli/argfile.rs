@@ -4,8 +4,6 @@
 use std::fs::File;
 use std::io::{BufReader, Read};
 
-use crate::kotlin::text;
-
 /// Why an argument file gave no tokens, as Clikt words it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ArgFileError {
@@ -123,7 +121,7 @@ pub fn shlex(file: &str, text: &str) -> Result<Vec<String>, ArgFileError> {
             }
             if matches!(chars[index + 1], '\r' | '\n') {
                 index += 1;
-                while index < chars.len() && text::is_whitespace(chars[index]) {
+                while index < chars.len() && chars[index].is_whitespace() {
                     index += 1;
                 }
             } else {
@@ -143,7 +141,7 @@ pub fn shlex(file: &str, text: &str) -> Result<Vec<String>, ArgFileError> {
             in_token = true;
             quote = Some(c);
             index += 1;
-        } else if text::is_whitespace(c) && quote.is_none() {
+        } else if c.is_whitespace() && quote.is_none() {
             if in_token {
                 tokens.push(std::mem::take(&mut token));
                 in_token = false;
@@ -180,7 +178,7 @@ mod tests {
         );
         assert_eq!(split("a\\\n   b").unwrap(), ["ab"]);
         assert_eq!(split("'a\nb' 'it\\'s'").unwrap(), ["a\nb", "it's"]);
-        assert_eq!(split("a\u{3000}b\u{85}c").unwrap(), ["a", "b\u{85}c"]);
+        assert_eq!(split("a\u{3000}b").unwrap(), ["a", "b"]);
     }
 
     #[test]

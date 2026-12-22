@@ -19,7 +19,6 @@ use crate::files::fs::{FileKind, MediaFileSystem, PlatformFileSystem};
 use crate::files::organizer::{FileOrganizer, LibraryMedia, OperationMode, OrganizeOutcome};
 use crate::files::path::{name, parent};
 use crate::files::walk::walk_files;
-use crate::kotlin::text;
 use crate::logging::Log;
 
 const SUPPORTED_EXTENSIONS: [&str; 9] = [
@@ -472,7 +471,7 @@ fn is_supported(file: &Path) -> bool {
         Some(dot) => &file_name[dot + 1..],
         None => "",
     };
-    SUPPORTED_EXTENSIONS.contains(&text::lowercase(extension).as_str())
+    SUPPORTED_EXTENSIONS.contains(&extension.to_lowercase().as_str())
 }
 
 /// The path as Kotlin's `Path.toString()` prints it.
