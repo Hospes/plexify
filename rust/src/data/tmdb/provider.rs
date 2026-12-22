@@ -1,7 +1,10 @@
 //! TMDB's endpoints as a [`MetadataProvider`] (Kotlin: `TmdbProvider`). [`TmdbHttp`] sends the requests; [`dto`]
 //! reads the answers.
 
-use super::dto::{self, FindResponse};
+use super::dto::{
+    self, AlternativeTitlesDto, EpisodeGroupDto, EpisodeGroupSummary, ExternalIdsDto, FindResponse,
+    MediaItem, MovieDetails, MovieItem, Results, Season, TvDetails,
+};
 use super::http::{TmdbHttp, ends_lookups};
 use crate::data::{
     AliasCache, AliasLookup, ErrorKind, MetadataError, MetadataProvider, MetadataResult,
@@ -111,7 +114,7 @@ impl TmdbProvider {
         let action = || format!("fetching alternative titles of '{}'", result.common().title);
         match self
             .http
-            .get_json(&path, &[], true, &action, dto::alternative_titles)
+            .get_json::<AlternativeTitlesDto>(&path, &[], true, &action)
         {
             Ok(titles) => Ok(titles.to_domain_model()),
             Err(error) if error.is(ErrorKind::NotFound) => Ok(AlternativeTitles::default()),
@@ -129,22 +132,20 @@ impl TmdbProvider {
         let id = template(result.common().tmdb_id.as_deref());
         let lookup = if result.is_show() {
             self.http
-                .get_json(
+                .get_json::<TvDetails>(
                     &format!("tv/{id}"),
                     &[("append_to_response", "alternative_titles,external_ids")],
                     true,
                     &action,
-                    dto::tv_details,
                 )
                 .map(|details| details.to_alias_lookup())
         } else {
             self.http
-                .get_json(
+                .get_json::<MovieDetails>(
                     &format!("movie/{id}"),
                     &[("append_to_response", "alternative_titles")],
                     true,
                     &action,
-                    dto::movie_details,
                 )
                 .map(|details| details.to_alias_lookup())
         };
@@ -160,15 +161,14 @@ impl TmdbProvider {
             &[("external_source", "imdb_id")],
             false,
             &|| format!("looking up {id}"),
-            dto::find_response,
         )
     }
 
     fn movie_by_id(&self, id: &MediaId) -> MetadataResult<MediaSearchResult> {
         let tmdb_id = match id.database {
             Database::Tmdb => id.id.clone(),
-            Database::Imdb => match self.find(id)?.movies.into_iter().next() {
-                Some(movie) => movie.id,
+            Database::Imdb => match self.find(id)?.movie_results.into_iter().next() {
+                Some(movie) => movie.id.to_string(),
                 None => {
                     return Err(MetadataError::new(
                         ErrorKind::NotFound,
@@ -178,12 +178,11 @@ impl TmdbProvider {
             },
         };
         self.http
-            .get_json(
+            .get_json::<MovieDetails>(
                 &format!("movie/{tmdb_id}"),
                 &[("append_to_response", "alternative_titles")],
                 false,
                 &|| format!("looking up movie {id}"),
-                dto::movie_details,
             )
             .map(|details| details.to_domain_model())
     }
@@ -191,8 +190,8 @@ impl TmdbProvider {
     fn show_by_id(&self, id: &MediaId) -> MetadataResult<MediaSearchResult> {
         let tmdb_id = match id.database {
             Database::Tmdb => id.id.clone(),
-            Database::Imdb => match self.find(id)?.shows.into_iter().next() {
-                Some(show) => show.id,
+            Database::Imdb => match self.find(id)?.tv_results.into_iter().next() {
+                Some(show) => show.id.to_string(),
                 None => {
                     return Err(MetadataError::new(
                         ErrorKind::NotFound,
@@ -202,12 +201,11 @@ impl TmdbProvider {
             },
         };
         self.http
-            .get_json(
+            .get_json::<TvDetails>(
                 &format!("tv/{tmdb_id}"),
                 &[("append_to_response", "alternative_titles,external_ids")],
                 false,
                 &|| format!("looking up show {id}"),
-                dto::tv_details,
             )
             .map(|details| details.to_domain_model())
     }
@@ -216,17 +214,16 @@ impl TmdbProvider {
         let Some(tmdb_id) = &show.tmdb_id else {
             return Err(required("TMDb ID is required to fetch episode groups."));
         };
-        let summaries = self.http.get_json(
-            &format!("tv/{tmdb_id}/episode_groups"),
-            &[],
-            false,
-            &|| format!("fetching episode groups of '{}'", show.title),
-            dto::episode_groups,
-        )?;
+        let summaries: Results<EpisodeGroupSummary> =
+            self.http
+                .get_json(&format!("tv/{tmdb_id}/episode_groups"), &[], false, &|| {
+                    format!("fetching episode groups of '{}'", show.title)
+                })?;
         // Each group's episodes take one more call, so fetch only orderings that can stand in for seasons, most
         // trusted first, plus a couple of absolute orderings for absolute-numbered releases ("One Piece - 1071").
         // Story-arc orderings are skipped.
-        let typed: Vec<(&dto::EpisodeGroupSummary, EpisodeGroupType)> = summaries
+        let typed: Vec<(&EpisodeGroupSummary, EpisodeGroupType)> = summaries
+            .results
             .iter()
             .filter_map(|summary| dto::episode_group_type(summary.kind).map(|kind| (summary, kind)))
             .collect();
@@ -248,7 +245,7 @@ impl TmdbProvider {
             .chain(absolute)
             .map(|(summary, kind)| {
                 self.http
-                    .get_json(
+                    .get_json::<EpisodeGroupDto>(
                         &format!("tv/episode_group/{}", summary.id),
                         &[],
                         false,
@@ -258,7 +255,6 @@ impl TmdbProvider {
                                 summary.name, show.title
                             )
                         },
-                        dto::episode_group,
                     )
                     .map(|group| group.to_domain_model(show, kind))
             })
@@ -319,16 +315,16 @@ impl MetadataProvider for TmdbProvider {
     }
 
     fn search(&self, title: &str, _year: Option<&str>) -> MetadataResult<Vec<MediaSearchResult>> {
-        let items = self.http.get_json(
+        let found = self.http.get_json::<Results<MediaItem>>(
             "search/multi",
             // Every movie and show, adult-rated ones included.
             &[("query", title), ("include_adult", "true"), ("page", "1")],
             false,
             &|| format!("searching for '{title}'"),
-            dto::search_response,
         );
-        self.http.catching(items.map(|items| {
-            items
+        self.http.catching(found.map(|found| {
+            found
+                .results
                 .iter()
                 .filter_map(|item| item.to_domain_model(title))
                 .collect()
@@ -338,7 +334,7 @@ impl MetadataProvider for TmdbProvider {
     fn search_movies(&self, title: &str, year: &str) -> MetadataResult<Vec<MediaSearchResult>> {
         // `year` matches a release in any country, not only the primary one, so a film whose TMDB date is its
         // premiere is still found by the year of a later release.
-        let items = self.http.get_json(
+        let found = self.http.get_json::<Results<MovieItem>>(
             "search/movie",
             &[
                 ("query", title),
@@ -348,10 +344,10 @@ impl MetadataProvider for TmdbProvider {
             ],
             false,
             &|| format!("searching for '{title}' ({year})"),
-            dto::movie_search_response,
         );
-        self.http.catching(items.map(|items| {
-            items
+        self.http.catching(found.map(|found| {
+            found
+                .results
                 .iter()
                 .map(|item| item.to_domain_model(title))
                 .collect()
@@ -389,12 +385,11 @@ impl MetadataProvider for TmdbProvider {
             None => Err(required("TMDb ID is required to fetch season details.")),
             Some(tmdb_id) => self
                 .http
-                .get_json(
+                .get_json::<Season>(
                     &format!("tv/{tmdb_id}/season/{season}"),
                     &[],
                     false,
                     &|| format!("fetching season {season} of '{}'", show.title),
-                    dto::season,
                 )
                 .map(|found| found.to_domain_model(show)),
         };
@@ -415,12 +410,11 @@ impl MetadataProvider for TmdbProvider {
             None => Err(required("TMDb ID is required to fetch external IDs.")),
             Some(tmdb_id) => self
                 .http
-                .get_json(
+                .get_json::<ExternalIdsDto>(
                     &format!("{kind}/{tmdb_id}/external_ids"),
                     &[],
                     false,
                     &|| format!("fetching external IDs of '{title}'"),
-                    dto::external_ids,
                 )
                 .map(|ids| ids.to_domain_model()),
         };

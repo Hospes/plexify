@@ -7,8 +7,9 @@ edition = "2024"
 regex = "1"
 # The few patterns that look ahead or behind the match, which `regex` can't.
 fancy-regex = "0.21.0"
-# The order of a body's keys and the text of its numbers, which kotlinx reads (src/data/json.rs).
-serde_json = { version = "1.0.157", features = ["preserve_order", "arbitrary_precision"] }
+# TMDB's responses (src/data/tmdb/dto.rs).
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 # HTTPS as the Kotlin binary does it (rust/MIGRATION.md, Phase 3): libcurl with Schannel on Windows, which checks
 # revocation the same way, and on Linux ureq with rustls and the CA bundle Kotlin picks.

@@ -29,8 +29,8 @@ Why: smaller binaries, Tier 1 build targets on Windows and Linux (Kotlin's `ming
 | Colors | Clikt colors its help and errors, and a line it echoes keeps the styles of the escape sequences in it (a `-t` title, the destination), wherever Mordant decides the output takes colors: on a console that does, and also when the output is redirected if `FORCE_COLOR` asks for colors (`1`, `true`, an empty value, `16color`, `2`, `256color`, `3` or `truecolor`) or `TERM_PROGRAM=vscode` is set (VS Code's terminal sets it), unless `NO_COLOR` is set, `TERM=dumb`, or `FORCE_COLOR` turns them off (`0`, `false` or `none`). Rust never prints colors: it drops escape sequences as Clikt does when it prints none. On a console narrower than 53 columns, Clikt also wraps the `Usage:` line of an error. |
 | The shell-completion script | With `_PLEXIFY_COMPLETE` set, Clikt prints a completion script for bash, zsh or fish and exits. Rust ignores the variable. |
 | The wording of network errors (connection, TLS, DNS) | Kotlin prints curl's reason. Rust's HTTP client has its own messages. The kind of failure and how the file is counted must still match. |
-| The error text for a TMDB body that isn't valid JSON, or has a value of the wrong type | Kotlin prints kotlinx's message, with the offset and the input. The kind of failure must still match, and a missing required field gives kotlinx's exact message. |
-| Non-standard JSON from TMDB (unquoted keys or values, numbers with a leading zero) | Kotlin's lenient parser reads it; Rust's fails, as for a body that isn't JSON. TMDB sends standard JSON. |
+| The error text for a TMDB body that isn't what Plexify asked for (not JSON, a field missing or of the wrong type) | Kotlin prints kotlinx's message; Rust says which lookup failed and which field. The kind of failure must still match. |
+| JSON that TMDB doesn't send | Kotlin also reads unquoted text, a number where a text is due (or the other way round), numbers like `1e2`, and a key given twice; Rust fails, as for a body that isn't JSON. Kotlin also fails when a field is missing or wrong that it never uses, such as the ID of an episode; Rust doesn't look at it. |
 | A number written with an exponent but no sign (`87432e0`) where TMDB sends text, such as an ID | kotlinx keeps the text as written; Rust's parser adds the sign (`87432e+0`). TMDB writes its IDs as plain numbers. |
 | A TMDB body in a charset other than UTF-8 | Kotlin decodes it in the charset of its `Content-Type`; Rust reads it as UTF-8. TMDB sends UTF-8. |
 | On Linux, how the name `api.themoviedb.org` is looked up | The Kotlin binary uses the system's glibc, which follows `/etc/nsswitch.conf` and `/etc/gai.conf`. The static musl binary reads `/etc/hosts` and `/etc/resolv.conf` itself and ignores both files, so a lookup set up only through NSS (LDAP, mDNS, a custom module) doesn't apply. A lookup that fails is a connection error in both. |
@@ -90,7 +90,7 @@ Exported sets:
 | Need | Kotlin today | Rust (proposed) |
 |---|---|---|
 | CLI | Clikt (with Mordant for its output) | a parser of its own that follows Clikt's rules for Plexify's options, and Mordant's rendering of what it prints (`src/cli/`; decision of 2026-12-20) |
-| JSON | kotlinx.serialization | `serde_json`, keeping the keys' order and the numbers' text, read field by field with kotlinx's lenient rules (`src/data/json.rs`) |
+| JSON | kotlinx.serialization | `serde` with `derive`, and `serde_json` |
 | Regex | Kotlin `Regex` | `regex`, plus `fancy-regex` for lookarounds |
 | HTTP | Ktor + curl, coroutines | blocking, no async runtime (files are processed one at a time): libcurl with Schannel on Windows (the `curl` crate, built in statically), `ureq` with `rustls` and `ring` on Linux |
 | HTTPS certificates | Schannel on Windows (the Windows certificate store, with Schannel's default revocation check); on Linux, `SSL_CERT_FILE`, then `CURL_CA_BUNDLE`, then the first CA bundle found in a list of distro paths | the same: Schannel through libcurl on Windows; on Linux, rustls trusting only the bundle Kotlin picks, with no revocation check, as curl with OpenSSL does by default |
@@ -200,7 +200,7 @@ An independent comparison of both versions (2026-12-22) found Rust functionally 
 
 - [x] Fix the three differences: the proxy on Linux (`http_proxy` alone was used, `no_proxy` misread), the console code page on Windows (piped output was garbled), and a symlink to a path that isn't valid Unicode
 - [x] Regex and Unicode: `regex`, `fancy-regex` and std instead of `rust/src/kotlin/pattern.rs`, `text.rs`, `unicode.rs` and the Unicode data. The export tests no longer make the inputs that only pinned Kotlin's engine: 28 parser cases, and titles, years and dates with characters outside the BMP, letters of Unicode 14, control characters or digits of other scripts.
-- [ ] JSON: `serde` with `derive` instead of `data/json.rs` and the readers in `dto.rs`. A search result without a `media_type` is still skipped, not an error.
+- [x] JSON: `serde` with `derive` instead of `data/json.rs` and the readers in `dto.rs`. A search result without a `media_type` is still skipped, not an error. The TMDB export no longer writes numbers in ways only kotlinx reads; its damaged bodies lack a key, or have a null or a list in place of a value.
 - [ ] Command line: `clap` instead of the copies of Clikt and Mordant (`rust/src/cli/`). `-tp`, `-tj` and the error for `-tc` stay (clap alone would read `-tp` as the title "p"), as do exit status 1 for wrong arguments, the last of a repeated option winning, negative offsets, and wildcards on Windows.
 - [ ] Paths and system error texts: `std::path` and the system's own texts instead of `libgen.rs`, `glibc_errors.rs` and most of `path.rs`
 
