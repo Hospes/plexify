@@ -13,7 +13,6 @@ use serde_json::Value;
 use super::credentials::{Source, TmdbCredentials, credentials_rejected};
 use crate::data::json::{self, JsonResult, Path};
 use crate::data::{ErrorKind, MetadataError, MetadataResult};
-use crate::kotlin::text;
 
 /// The base every request path is relative to.
 pub const BASE_URL: &str = "https://api.themoviedb.org/3/";
@@ -338,7 +337,7 @@ pub fn retry_delay_millis(retry: u32, retry_after: Option<&str>, jitter: u64) ->
     let exponential = 2f64.powi(retry as i32 - 1) * 1000.0;
     let delay = (exponential as i64).min(60_000) + jitter as i64;
     let retry_after = retry_after
-        .and_then(text::to_long_or_null)
+        .and_then(|seconds| seconds.parse::<i64>().ok())
         .map_or(0, |seconds| seconds.wrapping_mul(1000));
     delay.max(retry_after).max(0) as u64
 }

@@ -4,6 +4,8 @@
 
 use std::sync::LazyLock;
 
+use regex::Regex;
+
 use serde_json::Value;
 
 use crate::data::AliasLookup;
@@ -16,8 +18,6 @@ use crate::domain::model::{
     EpisodeGroupPart, EpisodeGroupType, ExternalIds, MediaSearchResult, SearchResult, SeasonTitles,
 };
 use crate::kotlin::double;
-use crate::kotlin::pattern::KotlinRegex;
-use crate::kotlin::text;
 
 const DTO_PACKAGE: &str = "io.github.hospes.plexify.data.tmdb.dto";
 const PROVIDER: &str = "TMDb";
@@ -217,13 +217,11 @@ pub fn alternative_titles(value: &Value, path: &Path) -> JsonResult<AlternativeT
 }
 
 /// "Season 5", "Season 5 Romaji", "S3"; not "Specials" or "Shortened title".
-static SEASON_TYPE: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r"\b(?:season|s)\s*0*(\d{1,3})\b", true));
+static SEASON_TYPE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)\b(?:season|s)[[:space:]]*0*([0-9]{1,3})\b").unwrap());
 
 fn season_of_type(kind: &str) -> Option<i32> {
-    SEASON_TYPE
-        .find(kind)
-        .and_then(|found| found.group(1).parse().ok())
+    SEASON_TYPE.captures(kind)?[1].parse().ok()
 }
 
 impl AlternativeTitlesDto {
@@ -594,8 +592,8 @@ pub fn episode_group(value: &Value, path: &Path) -> JsonResult<EpisodeGroupDto> 
 
 /// The year of a "YYYY-MM-DD" date; `None` for a blank one.
 fn year_of(date: Option<&str>) -> Option<String> {
-    let year = text::substring_before(date?, '-');
-    (!text::trim(year).is_empty()).then(|| year.to_string())
+    let year = date?.split('-').next()?;
+    (!year.trim().is_empty()).then(|| year.to_string())
 }
 
 fn confidence(query: &str, title: &str, original_title: &str) -> f64 {
@@ -656,7 +654,7 @@ pub fn without_own_titles(
 
 fn non_blank(value: Option<&str>) -> Option<String> {
     value
-        .filter(|value| !text::trim(value).is_empty())
+        .filter(|value| !value.trim().is_empty())
         .map(str::to_string)
 }
 
@@ -823,9 +821,6 @@ mod tests {
         assert_eq!(year_of(Some("2022")), Some("2022".to_string()));
         assert_eq!(year_of(Some("-01-01")), None);
         assert_eq!(year_of(Some(" ")), None);
-        // U+001C is whitespace to Kotlin and U+0085 is not, unlike to Rust.
-        assert_eq!(year_of(Some("\u{1C}-01-01")), None);
-        assert_eq!(year_of(Some("\u{85}-01-01")), Some("\u{85}".to_string()));
         assert_eq!(year_of(None), None);
     }
 

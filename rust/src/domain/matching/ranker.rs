@@ -7,6 +7,8 @@
 use std::cmp::Ordering;
 use std::sync::LazyLock;
 
+use regex::Regex;
+
 use super::scoring::{
     ADJACENT_YEAR_SCORE, ALT_TITLES_CONFIDENCE_THRESHOLD, EXACT_YEAR_SCORE, MAX_ALT_TITLES_LOOKUPS,
     MIN_TITLE_SIMILARITY, MINIMUM_CONFIDENCE_SCORE, MINIMUM_CONFIDENCE_SCORE_TEXT,
@@ -18,8 +20,6 @@ use crate::domain::model::{
     CanonicalMedia, CanonicalMovie, CanonicalShow, MediaSearchResult, SeasonTitles,
 };
 use crate::kotlin::double;
-use crate::kotlin::pattern::KotlinRegex;
-use crate::kotlin::text;
 
 /// A candidate from [`MatchRanker::rank`]: its record consolidated across providers, and how it matched.
 #[derive(Debug, Clone)]
@@ -114,8 +114,11 @@ impl MatchRanker {
 
         let mut year_rejected: Vec<String> = Vec::new();
         let mut year_mismatched: Vec<String> = Vec::new();
-        let override_year = self.year_override.as_deref().and_then(text::to_int_or_null);
-        let parsed_y = parsed_year.and_then(text::to_int_or_null);
+        let override_year = self
+            .year_override
+            .as_deref()
+            .and_then(|year| year.parse::<i32>().ok());
+        let parsed_y = parsed_year.and_then(|year| year.parse::<i32>().ok());
 
         let mut scored: Vec<ScoredGroup<'_>> = Vec::new();
         for (_, group) in groups {
@@ -124,7 +127,7 @@ impl MatchRanker {
                 .common()
                 .year
                 .as_deref()
-                .and_then(text::to_int_or_null);
+                .and_then(|year| year.parse::<i32>().ok());
             if let (Some(override_year), Some(candidate_year)) = (override_year, candidate_year)
                 && candidate_year != override_year
             {
@@ -314,14 +317,17 @@ impl MatchRanker {
             .common()
             .year
             .as_deref()
-            .and_then(text::to_int_or_null);
-        let override_year = self.year_override.as_deref().and_then(text::to_int_or_null);
+            .and_then(|year| year.parse::<i32>().ok());
+        let override_year = self
+            .year_override
+            .as_deref()
+            .and_then(|year| year.parse::<i32>().ok());
         if let (Some(override_year), Some(candidate_year)) = (override_year, candidate_year)
             && candidate_year != override_year
         {
             return None;
         }
-        let parsed_y = parsed_year.and_then(text::to_int_or_null);
+        let parsed_y = parsed_year.and_then(|year| year.parse::<i32>().ok());
         let year_score = match (parsed_y, candidate_year) {
             (Some(parsed_y), Some(candidate_year)) => Some(year_score(
                 parsed_y,
@@ -489,14 +495,14 @@ fn max_of(values: impl Iterator<Item = f64>) -> Option<f64> {
 
 /// An arc at the end of a release title: romaji "-hen" (separators are spaces by then), English "Arc", Japanese and
 /// Chinese 編/篇.
-static ARC_SUFFIX: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r"(?:\s(?:hen|arc)|[編篇])$", true));
+static ARC_SUFFIX: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?i)(?:[[:space:]](?:hen|arc)|[編篇])$").unwrap());
 const ARC_ENDINGS: [&str; 4] = ["hen", "arc", "編", "篇"];
 
 /// True when the searched title ends in an arc and the candidate has no season title that places it. A show whose own
 /// title ends that way (Noah's Arc) is not an arc.
 fn names_unplaced_arc(parsed_title: &str, group: &[&MediaSearchResult]) -> bool {
-    if !ARC_SUFFIX.contains_match_in(text::trim(parsed_title)) {
+    if !ARC_SUFFIX.is_match(parsed_title.trim()) {
         return false;
     }
     let is_season_title = |title: &str| {
@@ -540,7 +546,10 @@ pub fn consolidate(group: &[&MediaSearchResult], parsed_year: Option<&str>) -> C
         .iter()
         .find_map(|result| result.common().tmdb_id.clone());
     let common = best.common();
-    let year = common.year.as_deref().and_then(text::to_int_or_null);
+    let year = common
+        .year
+        .as_deref()
+        .and_then(|year| year.parse::<i32>().ok());
     if best.is_show() {
         CanonicalMedia::TvShow(CanonicalShow {
             title: common.title.clone(),
@@ -606,10 +615,7 @@ pub fn format(value: f64, digits: u32) -> String {
     let divisor = factor as i32;
     let whole = scaled / divisor;
     let fraction = scaled.rem_euclid(divisor);
-    format!(
-        "{whole}.{}",
-        text::pad_start(&fraction.to_string(), digits as usize, '0')
-    )
+    format!("{whole}.{fraction:0>width$}", width = digits as usize)
 }
 
 /// Kotlin's `Double.roundToInt()`: half up (`floor(x + 0.5)`), clamped to `Int`'s range.

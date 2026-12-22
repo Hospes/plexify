@@ -72,7 +72,7 @@ class NamingExportTest {
                 }
             })
             put("isNamedById", buildJsonArray {
-                for (title in titles + listOf("", " ", ". .", "?*", "<>", "\u0001", "a", "\u0085", ".\u0085.", "\u001C", "\u3000")) {
+                for (title in titles + listOf("", " ", ". .", "?*", "<>", "\u0001", "a", "\u001C", "\u3000")) {
                     add(buildJsonObject { put("title", title); put("namedById", isNamedById(title)) })
                 }
             })

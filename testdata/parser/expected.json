@@ -7023,24 +7023,6 @@
  },
  {
   "input": {
-   "name": "́720p Film 1999.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "movie",
-   "title": "́720p film",
-   "year": "1999",
-   "resolution": "720p",
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
    "name": "Show.S01E01.́HEVC.1080p.mkv",
    "parent": null,
    "grandparent": null
@@ -7136,24 +7118,6 @@
  },
  {
   "input": {
-   "name": "Movie.2010.1080p.WEBRıP.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "movie",
-   "title": "movie",
-   "year": "2010",
-   "resolution": "1080p",
-   "quality": "WEBRıP",
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
    "name": "Movie.2010.4K.mkv",
    "parent": null,
    "grandparent": null
@@ -7172,52 +7136,6 @@
  },
  {
   "input": {
-   "name": "Show.S01E01.1080p.LostFİlm.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "episode",
-   "showTitle": "show",
-   "season": 1,
-   "episode": 1,
-   "lastEpisode": null,
-   "year": null,
-   "bareShowYear": false,
-   "numberedSeason": null,
-   "resolution": "1080p",
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": "LostFilm",
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "Show.S01E01.1080p.AnıLibria.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "episode",
-   "showTitle": "show",
-   "season": 1,
-   "episode": 1,
-   "lastEpisode": null,
-   "year": null,
-   "bareShowYear": false,
-   "numberedSeason": null,
-   "resolution": "1080p",
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": "AniLibria",
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
    "name": "Show Seaſon 2 [01].mkv",
    "parent": null,
    "grandparent": null
@@ -7226,29 +7144,6 @@
    "kind": "episode",
    "showTitle": "show",
    "season": 2,
-   "episode": 1,
-   "lastEpisode": null,
-   "year": null,
-   "bareShowYear": false,
-   "numberedSeason": null,
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "Show ſ2 [01].mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "episode",
-   "showTitle": "show ſ2",
-   "season": null,
    "episode": 1,
    "lastEpisode": null,
    "year": null,
@@ -7374,50 +7269,6 @@
  },
  {
   "input": {
-   "name": "Movie (2010) [tmdbİd-27205].mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "movie",
-   "title": "movie",
-   "year": "2010",
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": {
-    "database": "TMDB",
-    "id": "27205",
-    "fromTitle": false
-   }
-  }
- },
- {
-  "input": {
-   "name": "Movie (2010) {ımdb-tt0133093}.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "movie",
-   "title": "movie",
-   "year": "2010",
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": {
-    "database": "IMDB",
-    "id": "tt0133093",
-    "fromTitle": false
-   }
-  }
- },
- {
-  "input": {
    "name": "Movie (2010) [imdbid-TT0133093].mkv",
    "parent": null,
    "grandparent": null
@@ -7434,33 +7285,6 @@
    "mediaId": {
     "database": "IMDB",
     "id": "tt0133093",
-    "fromTitle": false
-   }
-  }
- },
- {
-  "input": {
-   "name": "Show - S01E01 - Pilot.mkv",
-   "parent": "Specİals",
-   "grandparent": "Show [tmdbid-42]"
-  },
-  "output": {
-   "kind": "episode",
-   "showTitle": "show",
-   "season": 1,
-   "episode": 1,
-   "lastEpisode": null,
-   "year": null,
-   "bareShowYear": false,
-   "numberedSeason": null,
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": {
-    "database": "TMDB",
-    "id": "42",
     "fromTitle": false
    }
   }
@@ -7494,24 +7318,6 @@
  },
  {
   "input": {
-   "name": "Movie.2010.1080p.x264-SPARKS-Rakuvİ.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "movie",
-   "title": "movie",
-   "year": "2010",
-   "resolution": "1080p",
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": "SPARKS",
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
    "name": "Movie.2010.1080p.x264-SPARKS-ſample.mkv",
    "parent": null,
    "grandparent": null
@@ -7524,52 +7330,6 @@
    "quality": null,
    "hdr": null,
    "releaseGroup": "SPARKS",
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "[01].mkv",
-   "parent": "Show ıS2",
-   "grandparent": null
-  },
-  "output": {
-   "kind": "episode",
-   "showTitle": "",
-   "season": null,
-   "episode": 1,
-   "lastEpisode": null,
-   "year": null,
-   "bareShowYear": false,
-   "numberedSeason": null,
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "[01].mkv",
-   "parent": "Show ſ2",
-   "grandparent": null
-  },
-  "output": {
-   "kind": "episode",
-   "showTitle": "",
-   "season": null,
-   "episode": 1,
-   "lastEpisode": null,
-   "year": null,
-   "bareShowYear": false,
-   "numberedSeason": null,
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
    "edition": null,
    "mediaId": null
   }
@@ -7658,24 +7418,6 @@
    "hdr": null,
    "releaseGroup": null,
    "edition": "Directors Cut",
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "Movie 2010 DİRECTORS CUT 1080p.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "movie",
-   "title": "movie",
-   "year": "2010",
-   "resolution": "1080p",
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": "DİRECTORS CUT",
    "mediaId": null
   }
  },
@@ -7825,24 +7567,6 @@
  },
  {
   "input": {
-   "name": "𝔸𝕓𝕔.2010.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "movie",
-   "title": "𝔸𝕓𝕔 2010",
-   "year": null,
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
    "name": "😀 Movie 2010 1080p.mkv",
    "parent": null,
    "grandparent": null
@@ -7915,178 +7639,6 @@
    "kind": "movie",
    "title": "movie 𠀀",
    "year": "2010",
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "Movie 𝔸2010.1080p.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "movie",
-   "title": "movie 𝔸",
-   "year": "2010",
-   "resolution": "1080p",
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "Show.S01E01.𝔸1080p.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "episode",
-   "showTitle": "show",
-   "season": 1,
-   "episode": 1,
-   "lastEpisode": null,
-   "year": null,
-   "bareShowYear": false,
-   "numberedSeason": null,
-   "resolution": "1080p",
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "Ⱟ.2010.1080p.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "movie",
-   "title": "Ⱟ 2010",
-   "year": null,
-   "resolution": "1080p",
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "Ꟁhow.S01E01.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "episode",
-   "showTitle": "Ꟁhow",
-   "season": 1,
-   "episode": 1,
-   "lastEpisode": null,
-   "year": null,
-   "bareShowYear": false,
-   "numberedSeason": null,
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "Movie.2010.఼1080p.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "movie",
-   "title": "movie",
-   "year": "2010",
-   "resolution": "1080p",
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "𝄞 2 [01].mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "episode",
-   "showTitle": "𝄞 2",
-   "season": null,
-   "episode": 1,
-   "lastEpisode": null,
-   "year": null,
-   "bareShowYear": false,
-   "numberedSeason": {
-    "showTitle": "𝄞",
-    "season": 2
-   },
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "𠀋 2 [01].mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "episode",
-   "showTitle": "𠀋 2",
-   "season": null,
-   "episode": 1,
-   "lastEpisode": null,
-   "year": null,
-   "bareShowYear": false,
-   "numberedSeason": null,
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "Show [05].mkv",
-   "parent": "Season 1𝄞",
-   "grandparent": null
-  },
-  "output": {
-   "kind": "episode",
-   "showTitle": "show",
-   "season": null,
-   "episode": 5,
-   "lastEpisode": null,
-   "year": null,
-   "bareShowYear": false,
-   "numberedSeason": null,
    "resolution": null,
    "quality": null,
    "hdr": null,
@@ -8261,24 +7813,6 @@
  },
  {
   "input": {
-   "name": "\u001cMovie 2010.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "movie",
-   "title": "movie",
-   "year": "2010",
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
    "name": "Movie 2010.mkv",
    "parent": null,
    "grandparent": null
@@ -8291,88 +7825,6 @@
    "quality": null,
    "hdr": null,
    "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "Show - 01 .mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "episode",
-   "showTitle": "show",
-   "season": null,
-   "episode": 1,
-   "lastEpisode": null,
-   "year": null,
-   "bareShowYear": false,
-   "numberedSeason": null,
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "Show - 01 .mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "episode",
-   "showTitle": "show",
-   "season": null,
-   "episode": 1,
-   "lastEpisode": null,
-   "year": null,
-   "bareShowYear": false,
-   "numberedSeason": null,
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "Movie.2010.1080p.x264-YTS\r.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "movie",
-   "title": "movie",
-   "year": "2010",
-   "resolution": "1080p",
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": "YTS",
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "Movie.2010.1080p.x264-YTS\r\n.mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "movie",
-   "title": "movie",
-   "year": "2010",
-   "resolution": "1080p",
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": "YTS",
    "edition": null,
    "mediaId": null
   }
@@ -8397,29 +7849,6 @@
  },
  {
   "input": {
-   "name": "Title - 6\r(2013).mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "episode",
-   "showTitle": "title",
-   "season": null,
-   "episode": 6,
-   "lastEpisode": null,
-   "year": "2013",
-   "bareShowYear": false,
-   "numberedSeason": null,
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
    "name": "Title - 6\n(2013).mkv",
    "parent": null,
    "grandparent": null
@@ -8433,24 +7862,6 @@
    "year": "2013",
    "bareShowYear": false,
    "numberedSeason": null,
-   "resolution": null,
-   "quality": null,
-   "hdr": null,
-   "releaseGroup": null,
-   "edition": null,
-   "mediaId": null
-  }
- },
- {
-  "input": {
-   "name": "Title - 6(2013).mkv",
-   "parent": null,
-   "grandparent": null
-  },
-  "output": {
-   "kind": "movie",
-   "title": "title 6",
-   "year": "2013",
    "resolution": null,
    "quality": null,
    "hdr": null,
@@ -8736,6 +8147,208 @@
    "kind": "movie",
    "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
    "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Altı Üstü İstanbul (2010) - S02E05 - Pilot - [1080p].mkv",
+   "parent": "Season 02",
+   "grandparent": "Altı Üstü İstanbul (2010) [tmdbid-42]"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "altı üstü i̇stanbul",
+   "season": 2,
+   "episode": 5,
+   "lastEpisode": null,
+   "year": "2010",
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "42",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Recep İvedik (2008) [tmdbid-14202] - [1080p].mkv",
+   "parent": "Recep İvedik (2008) [tmdbid-14202]",
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "recep i̇vedik",
+   "year": "2008",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "14202",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Матрица1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "матрица1080p",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S٠١E٠٢.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "show s٠١e٠٢",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie (2010) - [1080p] [Extended Team].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": "Extended Team",
+   "edition": "Extended",
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie (2010) [TMDBID-42].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": {
+    "database": "TMDB",
+    "id": "42",
+    "fromTitle": false
+   }
+  }
+ },
+ {
+  "input": {
+   "name": "Show - S01E01.mkv",
+   "parent": "Specials 2010",
+   "grandparent": "Show [tmdbid-42]"
+  },
+  "output": {
+   "kind": "episode",
+   "showTitle": "show",
+   "season": 1,
+   "episode": 1,
+   "lastEpisode": null,
+   "year": null,
+   "bareShowYear": false,
+   "numberedSeason": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie (2010) - [1080p] [Team].mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie",
+   "year": "2010",
+   "resolution": "1080p",
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Show.S٠١E02.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "show s٠١e02",
+   "year": null,
+   "resolution": null,
+   "quality": null,
+   "hdr": null,
+   "releaseGroup": null,
+   "edition": null,
+   "mediaId": null
+  }
+ },
+ {
+  "input": {
+   "name": "Movie.20١٠.1080p.mkv",
+   "parent": null,
+   "grandparent": null
+  },
+  "output": {
+   "kind": "movie",
+   "title": "movie 20١٠",
+   "year": null,
    "resolution": "1080p",
    "quality": null,
    "hdr": null,

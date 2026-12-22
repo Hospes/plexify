@@ -4,6 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+regex = "1"
+# The few patterns that look ahead or behind the match, which `regex` can't.
 fancy-regex = "0.21.0"
 # The order of a body's keys and the text of its numbers, which kotlinx reads (src/data/json.rs).
 serde_json = { version = "1.0.157", features = ["preserve_order", "arbitrary_precision"] }

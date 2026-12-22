@@ -10,7 +10,7 @@ use crate::domain::matching::ranker::{
 use crate::domain::matching::similarity::calculate_title_confidence;
 use crate::domain::model::{CanonicalMedia, MediaId, MediaSearchResult};
 use crate::domain::naming::path_formatter::is_named_by_id;
-use crate::kotlin::{double, text};
+use crate::kotlin::double;
 use crate::logging::Log;
 
 /// The kind of result a matcher takes from a search (Kotlin: the type `searchFor` filters by).
@@ -154,8 +154,11 @@ impl MatchSearch {
             log.debug(&format!("'{id}' is a title: the {kind} {id} is {found}"));
             return None;
         }
-        let parsed_y = parsed_year.and_then(text::to_int_or_null);
-        let record_y = common.year.as_deref().and_then(text::to_int_or_null);
+        let parsed_y = parsed_year.and_then(|year| year.parse::<i32>().ok());
+        let record_y = common
+            .year
+            .as_deref()
+            .and_then(|year| year.parse::<i32>().ok());
         if let (Some(parsed_y), Some(record_y)) = (parsed_y, record_y)
             && year_score(parsed_y, record_y, record.is_show()) < 0.0
         {

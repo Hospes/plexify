@@ -3,30 +3,18 @@
 
 use std::cmp::Ordering;
 
-use crate::kotlin::text;
-
 /// Case aside, with runs of digits compared by value (`E2` before `E10`), the way Windows Explorer and most file
 /// managers sort. Names that differ only in case or in leading zeros (`E02`, `E2`) are put in plain string order, so
-/// no two different names are equal. Compares UTF-16 units, as Kotlin does.
+/// no two different names are equal.
 pub fn compare(a: &str, b: &str) -> Ordering {
-    let a: Vec<u16> = a.encode_utf16().collect();
-    let b: Vec<u16> = b.encode_utf16().collect();
-    natural(&a, &b).then_with(|| a.cmp(&b))
+    let (chars_a, chars_b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
+    natural(&chars_a, &chars_b).then_with(|| a.cmp(b))
 }
 
-fn is_digit(unit: u16) -> bool {
-    (u16::from(b'0')..=u16::from(b'9')).contains(&unit)
-}
-
-/// `Char.lowercaseChar()` of one UTF-16 unit; half of a surrogate pair stays as it is.
-fn lowercase(unit: u16) -> u16 {
-    char::from_u32(u32::from(unit)).map_or(unit, |c| text::lowercase_char(c) as u32 as u16)
-}
-
-fn natural(a: &[u16], b: &[u16]) -> Ordering {
+fn natural(a: &[char], b: &[char]) -> Ordering {
     let (mut i, mut j) = (0, 0);
     while i < a.len() && j < b.len() {
-        if is_digit(a[i]) && is_digit(b[j]) {
+        if a[i].is_ascii_digit() && b[j].is_ascii_digit() {
             let end_a = digit_run_end(a, i);
             let end_b = digit_run_end(b, j);
             let number_a = without_leading_zeros(&a[i..end_a]);
@@ -53,19 +41,21 @@ fn natural(a: &[u16], b: &[u16]) -> Ordering {
     (a.len() - i).cmp(&(b.len() - j))
 }
 
-fn digit_run_end(units: &[u16], start: usize) -> usize {
+/// One letter for one: "İ" sorts as "i", without the dot its lowercase adds.
+fn lowercase(c: char) -> char {
+    c.to_lowercase().next().unwrap_or(c)
+}
+
+fn digit_run_end(chars: &[char], start: usize) -> usize {
     start
-        + units[start..]
+        + chars[start..]
             .iter()
-            .take_while(|&&unit| is_digit(unit))
+            .take_while(|c| c.is_ascii_digit())
             .count()
 }
 
-fn without_leading_zeros(digits: &[u16]) -> &[u16] {
-    let zeros = digits
-        .iter()
-        .take_while(|&&unit| unit == u16::from(b'0'))
-        .count();
+fn without_leading_zeros(digits: &[char]) -> &[char] {
+    let zeros = digits.iter().take_while(|&&digit| digit == '0').count();
     &digits[zeros..]
 }
 
@@ -80,5 +70,7 @@ mod tests {
         assert_eq!(names, ["a", "E1", "E02", "E2", "e2", "E10"]);
         assert_eq!(compare("Show 1.mkv", "Show 1a.mkv"), Ordering::Less);
         assert_eq!(compare("x", "x"), Ordering::Equal);
+        assert_eq!(compare("\u{130}stanbul.mkv", "Matrix.mkv"), Ordering::Less);
+        assert_eq!(compare("\u{130}z", "ia"), Ordering::Greater);
     }
 }

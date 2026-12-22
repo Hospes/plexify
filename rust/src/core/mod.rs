@@ -12,7 +12,6 @@ pub mod show_matcher;
 pub mod state;
 
 use crate::domain::model::{CanonicalEpisode, CanonicalMedia, CanonicalMovie, CanonicalShow};
-use crate::kotlin::text;
 
 /// A short label for a movie in the concise output: "Inception (2010)" (Kotlin: `describe()`).
 pub fn describe_movie(movie: &CanonicalMovie) -> String {
@@ -55,7 +54,7 @@ fn in_parens(year: Option<i32>) -> String {
     year.map_or(String::new(), |year| format!(" ({year})"))
 }
 
-/// The number padded to two digits, as Kotlin's `toString().padStart(2, '0')` pads it ("-1" stays "-1").
+/// The number padded to two digits.
 pub fn pad2(number: i32) -> String {
-    text::pad_start(&number.to_string(), 2, '0')
+    format!("{number:02}")
 }

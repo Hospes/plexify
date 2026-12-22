@@ -6,7 +6,6 @@ mod support;
 use plexify::domain::matching::ranker::{self, MatchRanker, RankedMatch};
 use plexify::domain::matching::similarity;
 use plexify::domain::model::{CanonicalMedia, MediaSearchResult, SearchResult, SeasonTitles};
-use plexify::kotlin::text;
 use serde_json::{Value, json};
 use support::{assert_no_failures, bits, double, export, int, string};
 
@@ -73,14 +72,14 @@ fn score_formatting_matches_kotlin() {
 }
 
 #[test]
-fn to_int_or_null_matches_kotlin() {
+fn years_are_read_as_in_kotlin() {
     let cases = export("matching/expected.json")["toIntOrNull"]
         .as_array()
         .expect("cases")
         .clone();
     let mut failures = Vec::new();
     for case in &cases {
-        let value = text::to_int_or_null(case["text"].as_str().unwrap());
+        let value = case["text"].as_str().unwrap().parse::<i32>().ok();
         if value != int(&case["value"]) {
             failures.push(format!("{case}: {value:?}"));
         }

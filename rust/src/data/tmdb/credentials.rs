@@ -3,16 +3,16 @@
 use std::fmt;
 use std::sync::LazyLock;
 
+use regex::Regex;
+
 use crate::data::{ErrorKind, MetadataError};
-use crate::kotlin::pattern::KotlinRegex;
-use crate::kotlin::text;
 
 const MASK: &str = "***";
 
-static API_KEY_PARAM: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r##"(api_key=)[^&\s'"#]+"##, true));
-static BEARER: LazyLock<KotlinRegex> =
-    LazyLock::new(|| KotlinRegex::new(r#"(Bearer\s+)[^\s'",]+"#, true));
+static API_KEY_PARAM: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r##"(?i)(api_key=)[^&[:space:]'"#]+"##).unwrap());
+static BEARER: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"(?i)(Bearer[[:space:]]+)[^[:space:]'",]+"#).unwrap());
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Source {
@@ -79,9 +79,9 @@ impl TmdbCredentials {
                 redacted = redacted.replace(secret.as_str(), MASK);
             }
         }
-        let redacted =
-            API_KEY_PARAM.replace_with(&redacted, |found| format!("{}{MASK}", found.group(1)));
-        BEARER.replace_with(&redacted, |found| format!("{}{MASK}", found.group(1)))
+        let masked = format!("${{1}}{MASK}");
+        let redacted = API_KEY_PARAM.replace_all(&redacted, &masked);
+        BEARER.replace_all(&redacted, &masked).into_owned()
     }
 
     /// [error] itself when neither its message nor its cause carries a credential, so callers can still tell its
@@ -115,7 +115,7 @@ impl fmt::Debug for TmdbCredentials {
 
 fn non_blank(value: Option<&str>) -> Option<String> {
     value
-        .map(text::trim)
+        .map(str::trim)
         .filter(|value| !value.is_empty())
         .map(str::to_string)
 }
