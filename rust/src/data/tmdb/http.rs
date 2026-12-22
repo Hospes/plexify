@@ -8,10 +8,9 @@ use std::collections::hash_map::RandomState;
 use std::hash::{BuildHasher, Hasher};
 use std::time::Duration;
 
-use serde_json::Value;
+use serde::de::DeserializeOwned;
 
 use super::credentials::{Source, TmdbCredentials, credentials_rejected};
-use crate::data::json::{self, JsonResult, Path};
 use crate::data::{ErrorKind, MetadataError, MetadataResult};
 
 /// The base every request path is relative to.
@@ -214,15 +213,14 @@ impl TmdbHttp {
         Ok((request, response))
     }
 
-    /// GET [path] as [get](TmdbHttp::get) does and read its JSON body with [read]. A body that isn't JSON (no JSON
-    /// content type) fails as the lookup [action] names.
-    pub fn get_json<T>(
+    /// GET [path] as [get](TmdbHttp::get) does and read its JSON body. One that isn't JSON (no JSON content type), or
+    /// not what was asked for, fails as the lookup [action] names.
+    pub fn get_json<T: DeserializeOwned>(
         &self,
         path: &str,
         query: &[(&str, &str)],
         optional: bool,
         action: &dyn Fn() -> String,
-        read: impl FnOnce(&Value, &Path) -> JsonResult<T>,
     ) -> MetadataResult<T> {
         let (request, response) = self.get(path, query, optional, action)?;
         if !response.header("Content-Type").is_some_and(is_json) {
@@ -236,10 +234,13 @@ impl TmdbHttp {
                 request.url()
             )));
         }
-        json::decode(&String::from_utf8_lossy(&response.body), read).map_err(|error| {
+        serde_json::from_str(&String::from_utf8_lossy(&response.body)).map_err(|error| {
             MetadataError::new(
                 ErrorKind::JsonConvert,
-                format!("Illegal input: {}", error.0),
+                format!(
+                    "TMDB sent a response that could not be read {}: {error}",
+                    action()
+                ),
             )
         })
     }

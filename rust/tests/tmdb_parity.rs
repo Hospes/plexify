@@ -265,29 +265,27 @@ fn run_scenario(scenario: &Value) -> Result<(), String> {
                 "call {index} {name}: {answered} requests, Kotlin sent {expected_answers}"
             ));
         }
-        if without_kotlinx_wording(&result) != without_kotlinx_wording(&call["result"]) {
+        if without_json_wording(&result) != without_json_wording(&call["result"]) {
             return Err(format!(
                 "call {index} {name}: result\n  rust:   {result}\n  kotlin: {}",
                 call["result"]
             ));
         }
-        let log_json = json!(
-            lines
-                .borrow()
-                .iter()
-                .map(|line| without_kotlinx_line(line))
-                .collect::<Vec<_>>()
-        );
-        let expected_log: Vec<String> = call["log"]
+        let lines = lines.borrow();
+        let expected_lines: Vec<&str> = call["log"]
             .as_array()
             .expect("a log")
             .iter()
-            .map(|line| without_kotlinx_line(line.as_str().expect("a line")))
+            .map(|line| line.as_str().expect("a line"))
             .collect();
-        if log_json != json!(expected_log) {
+        if lines.len() != expected_lines.len()
+            || !lines
+                .iter()
+                .zip(&expected_lines)
+                .all(|(rust, kotlin)| same_line(rust, kotlin))
+        {
             return Err(format!(
-                "call {index} {name}: log\n  rust:   {log_json}\n  kotlin: {}",
-                call["log"]
+                "call {index} {name}: log\n  rust:   {lines:?}\n  kotlin: {expected_lines:?}"
             ));
         }
         let waited = json!(
@@ -386,42 +384,31 @@ fn with_aliases(
     json!({"outcome": outcome, "fetches": cache.fetches})
 }
 
-/// [result] with the message of a JSON error other than a missing field left out: its wording is kotlinx's own, an
-/// accepted difference (rust/MIGRATION.md). The kind of error must still match.
-fn without_kotlinx_wording(result: &Value) -> Value {
-    match result {
-        Value::Object(fields) => {
-            let mut fields = fields.clone();
-            let error = fields.get("error").cloned();
-            if let Some(error) = error
-                && error["kind"] == "JsonConvertException"
-                && !error["message"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .contains("is required for type with serial name")
-                && !error["message"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .contains("are required for type with serial name")
-            {
-                fields.insert("error".to_string(), json!({"kind": "JsonConvertException"}));
-            }
-            if let Some(outcome) = fields.get("outcome").cloned() {
-                fields.insert("outcome".to_string(), without_kotlinx_wording(&outcome));
-            }
-            Value::Object(fields)
-        }
-        other => other.clone(),
+/// [result] with the message of a JSON error left out: Rust words it its own way, an accepted difference
+/// (rust/MIGRATION.md). The kind of error must still match.
+fn without_json_wording(result: &Value) -> Value {
+    let Value::Object(fields) = result else {
+        return result.clone();
+    };
+    let mut fields = fields.clone();
+    if let Some(error) = fields.get_mut("error")
+        && error["kind"] == "JsonConvertException"
+    {
+        *error = json!({"kind": "JsonConvertException"});
     }
+    if let Some(outcome) = fields.get_mut("outcome") {
+        *outcome = without_json_wording(outcome);
+    }
+    Value::Object(fields)
 }
 
-/// A log line with the wording of a kotlinx JSON error left out, as [without_kotlinx_wording] does for results.
-fn without_kotlinx_line(line: &str) -> String {
-    match line.split_once("Illegal input: ") {
-        Some((start, rest)) if !rest.contains("required for type with serial name") => {
-            format!("{start}Illegal input: (kotlinx wording)")
-        }
-        _ => line.to_string(),
+/// Whether [rust] says what [kotlin] says: the same line, or a JSON error at the same place in each one's own words.
+fn same_line(rust: &str, kotlin: &str) -> bool {
+    match kotlin.split_once("Illegal input: ") {
+        Some((start, _)) => rust
+            .strip_prefix(start)
+            .is_some_and(|rest| rest.starts_with("TMDB sent a response that could not be read ")),
+        None => rust == kotlin,
     }
 }
 

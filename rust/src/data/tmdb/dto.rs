@@ -1,17 +1,13 @@
-//! TMDB's responses (Kotlin: `data/tmdb/dto/`), read by the rules of [`crate::data::json`], and what Plexify makes of
-//! them (Kotlin: `TmdbMappers.kt`). Each reader reads the fields a Kotlin DTO declares, by their serial names, and
-//! fails on a missing required one as kotlinx does, naming the DTO's serial name.
+//! TMDB's responses, with the fields Plexify uses (Kotlin: `data/tmdb/dto/`), and what it makes of them (Kotlin:
+//! `TmdbMappers.kt`). A field that is no `Option` and has no default must be there, or the whole response fails.
 
 use std::sync::LazyLock;
 
 use regex::Regex;
-
+use serde::{Deserialize, Deserializer};
 use serde_json::Value;
 
 use crate::data::AliasLookup;
-use crate::data::json::{
-    JsonResult, Path, int, int_or, list, missing, object, optional_string, require_fields, string,
-};
 use crate::domain::matching::similarity::calculate_title_confidence;
 use crate::domain::model::{
     AlternativeTitles, CanonicalEpisode, CanonicalSeason, CanonicalShow, EpisodeGroup,
@@ -19,201 +15,92 @@ use crate::domain::model::{
 };
 use crate::kotlin::double;
 
-const DTO_PACKAGE: &str = "io.github.hospes.plexify.data.tmdb.dto";
 const PROVIDER: &str = "TMDb";
 
-fn serial_name(class: &str) -> String {
-    format!("{DTO_PACKAGE}.{class}")
+/// Reads `null` as the default, which `#[serde(default)]` alone gives only a missing field.
+fn null_as_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Default + Deserialize<'de>,
+{
+    Ok(Option::deserialize(deserializer)?.unwrap_or_default())
 }
 
 // --- Search results ---
 
-/// A movie of a search or a find (Kotlin: `TmdbMediaItemDto.Movie`, serial name "movie").
-#[derive(Debug, Clone, PartialEq)]
+/// `search/multi`, `search/movie` and `tv/{id}/episode_groups`: a list under "results".
+#[derive(Debug, Deserialize)]
+#[serde(bound(deserialize = "T: Deserialize<'de>"))]
+pub struct Results<T> {
+    #[serde(default, deserialize_with = "null_as_default")]
+    pub results: Vec<T>,
+}
+
+/// A movie of a search or a find.
+#[derive(Debug, PartialEq, Deserialize)]
 pub struct MovieItem {
-    pub id: String,
+    pub id: u64,
     pub title: String,
     pub original_title: String,
     pub release_date: Option<String>,
 }
 
-/// A show of a search or a find (Kotlin: `TmdbMediaItemDto.TvShow`, serial name "tv").
-#[derive(Debug, Clone, PartialEq)]
+/// A show of a search or a find.
+#[derive(Debug, PartialEq, Deserialize)]
 pub struct TvItem {
-    pub id: String,
-    pub title: String,
-    pub original_title: String,
+    pub id: u64,
+    pub name: String,
+    pub original_name: String,
     pub first_air_date: Option<String>,
 }
 
-/// An item of `search/multi`, told apart by its `media_type`; a person, or anything else, is `Unknown`.
-#[derive(Debug, Clone, PartialEq)]
+/// An item of `search/multi`, told apart by its `media_type`. A person, or anything else, is `Other`: also an item
+/// without a `media_type`, which serde's own tagged enums would fail the whole search for.
+#[derive(Debug, PartialEq, Deserialize)]
+#[serde(try_from = "Value")]
 pub enum MediaItem {
     Movie(MovieItem),
     TvShow(TvItem),
-    Unknown,
+    Other,
 }
 
-pub fn movie_item(value: &Value, path: &Path) -> JsonResult<MovieItem> {
-    let (mut id, mut title, mut original_title, mut release_date) = (None, None, None, None);
-    for (key, value) in object(value, path)? {
-        let at = path.key(key);
-        match key.as_str() {
-            "id" => id = Some(string(value, &at)?),
-            "title" => title = Some(string(value, &at)?),
-            "original_title" => original_title = Some(string(value, &at)?),
-            "release_date" => release_date = optional_string(value, &at)?,
-            _ => {}
+impl TryFrom<Value> for MediaItem {
+    type Error = serde_json::Error;
+
+    fn try_from(item: Value) -> Result<MediaItem, serde_json::Error> {
+        match item["media_type"].as_str() {
+            Some("movie") => MovieItem::deserialize(item).map(MediaItem::Movie),
+            Some("tv") => TvItem::deserialize(item).map(MediaItem::TvShow),
+            _ => Ok(MediaItem::Other),
         }
     }
-    let absent = missing(&[
-        ("id", id.is_some()),
-        ("title", title.is_some()),
-        ("original_title", original_title.is_some()),
-    ]);
-    require_fields(&absent, "movie", path)?;
-    Ok(MovieItem {
-        id: id.unwrap_or_default(),
-        title: title.unwrap_or_default(),
-        original_title: original_title.unwrap_or_default(),
-        release_date,
-    })
 }
 
-pub fn tv_item(value: &Value, path: &Path) -> JsonResult<TvItem> {
-    let (mut id, mut title, mut original_title, mut first_air_date) = (None, None, None, None);
-    for (key, value) in object(value, path)? {
-        let at = path.key(key);
-        match key.as_str() {
-            "id" => id = Some(string(value, &at)?),
-            "name" => title = Some(string(value, &at)?),
-            "original_name" => original_title = Some(string(value, &at)?),
-            "first_air_date" => first_air_date = optional_string(value, &at)?,
-            _ => {}
-        }
-    }
-    let absent = missing(&[
-        ("id", id.is_some()),
-        ("name", title.is_some()),
-        ("original_name", original_title.is_some()),
-    ]);
-    require_fields(&absent, "tv", path)?;
-    Ok(TvItem {
-        id: id.unwrap_or_default(),
-        title: title.unwrap_or_default(),
-        original_title: original_title.unwrap_or_default(),
-        first_air_date,
-    })
-}
-
-/// A polymorphic item: its `media_type` picks the type, and one kotlinx has no type for reads as `Unknown`, as the
-/// `nonstrict` configuration's default deserializer does.
-pub fn media_item(value: &Value, path: &Path) -> JsonResult<MediaItem> {
-    let fields = object(value, path)?;
-    let media_type = match fields.get("media_type") {
-        None | Some(Value::Null) => None,
-        Some(kind) => Some(string(kind, &path.key("media_type"))?),
-    };
-    match media_type.as_deref() {
-        Some("movie") => movie_item(value, path).map(MediaItem::Movie),
-        Some("tv") => tv_item(value, path).map(MediaItem::TvShow),
-        _ => Ok(MediaItem::Unknown),
-    }
-}
-
-/// `search/multi` (Kotlin: `TmdbSearchResponseDto`).
-pub fn search_response(value: &Value, path: &Path) -> JsonResult<Vec<MediaItem>> {
-    let mut items = Vec::new();
-    for (key, value) in object(value, path)? {
-        if key == "results" {
-            items = list(value, &path.key(key), media_item)?;
-        }
-    }
-    Ok(items)
-}
-
-/// `search/movie`, whose results carry no `media_type` (Kotlin: `TmdbMovieSearchResponseDto`).
-pub fn movie_search_response(value: &Value, path: &Path) -> JsonResult<Vec<MovieItem>> {
-    let mut items = Vec::new();
-    for (key, value) in object(value, path)? {
-        if key == "results" {
-            items = list(value, &path.key(key), movie_item)?;
-        }
-    }
-    Ok(items)
-}
-
-/// `find/{external_id}`: the movies and shows another database's ID names (Kotlin: `TmdbFindResponseDto`).
-#[derive(Debug, Clone, PartialEq, Default)]
+/// `find/{external_id}`: the movies and shows another database's ID names.
+#[derive(Debug, Deserialize)]
 pub struct FindResponse {
-    pub movies: Vec<MovieItem>,
-    pub shows: Vec<TvItem>,
-}
-
-pub fn find_response(value: &Value, path: &Path) -> JsonResult<FindResponse> {
-    let mut found = FindResponse::default();
-    for (key, value) in object(value, path)? {
-        let at = path.key(key);
-        match key.as_str() {
-            "movie_results" => found.movies = list(value, &at, movie_item)?,
-            "tv_results" => found.shows = list(value, &at, tv_item)?,
-            _ => {}
-        }
-    }
-    Ok(found)
+    #[serde(default, deserialize_with = "null_as_default")]
+    pub movie_results: Vec<MovieItem>,
+    #[serde(default, deserialize_with = "null_as_default")]
+    pub tv_results: Vec<TvItem>,
 }
 
 // --- Alternative titles ---
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Deserialize)]
 pub struct AlternativeTitle {
     pub title: String,
+    #[serde(rename = "type")]
     pub kind: Option<String>,
 }
 
-fn alternative_title(value: &Value, path: &Path) -> JsonResult<AlternativeTitle> {
-    let (mut title, mut kind) = (None, None);
-    for (key, value) in object(value, path)? {
-        let at = path.key(key);
-        match key.as_str() {
-            "iso_3166_1" => {
-                optional_string(value, &at)?;
-            }
-            "title" => title = Some(string(value, &at)?),
-            "type" => kind = optional_string(value, &at)?,
-            _ => {}
-        }
-    }
-    require_fields(
-        &missing(&[("title", title.is_some())]),
-        &serial_name("TmdbAlternativeTitleDto"),
-        path,
-    )?;
-    Ok(AlternativeTitle {
-        title: title.unwrap_or_default(),
-        kind,
-    })
-}
-
-/// `movie/{id}/alternative_titles` lists them under "titles", `tv/{id}/alternative_titles` under "results" (Kotlin:
-/// `TmdbAlternativeTitlesDto`).
-#[derive(Debug, Clone, PartialEq, Default)]
+/// `movie/{id}/alternative_titles` lists them under "titles", `tv/{id}/alternative_titles` under "results".
+#[derive(Debug, Default, Deserialize)]
 pub struct AlternativeTitlesDto {
+    #[serde(default, deserialize_with = "null_as_default")]
     pub titles: Vec<AlternativeTitle>,
+    #[serde(default, deserialize_with = "null_as_default")]
     pub results: Vec<AlternativeTitle>,
-}
-
-pub fn alternative_titles(value: &Value, path: &Path) -> JsonResult<AlternativeTitlesDto> {
-    let mut dto = AlternativeTitlesDto::default();
-    for (key, value) in object(value, path)? {
-        let at = path.key(key);
-        match key.as_str() {
-            "titles" => dto.titles = list(value, &at, alternative_title)?,
-            "results" => dto.results = list(value, &at, alternative_title)?,
-            _ => {}
-        }
-    }
-    Ok(dto)
 }
 
 /// "Season 5", "Season 5 Romaji", "S3"; not "Specials" or "Shortened title".
@@ -263,329 +150,85 @@ impl AlternativeTitlesDto {
 
 // --- Details found by ID ---
 
-/// `movie/{id}` with `append_to_response=alternative_titles` (Kotlin: `TmdbMovieDetailsDto`).
-#[derive(Debug, Clone, PartialEq)]
+/// `movie/{id}` with `append_to_response=alternative_titles`.
+#[derive(Debug, Deserialize)]
 pub struct MovieDetails {
-    pub id: String,
+    pub id: u64,
     pub title: String,
     pub original_title: Option<String>,
     pub release_date: Option<String>,
     pub imdb_id: Option<String>,
+    #[serde(default, deserialize_with = "null_as_default")]
     pub alternative_titles: AlternativeTitlesDto,
-}
-
-pub fn movie_details(value: &Value, path: &Path) -> JsonResult<MovieDetails> {
-    let (mut id, mut title, mut original_title, mut release_date, mut imdb_id) =
-        (None, None, None, None, None);
-    let mut alternatives = AlternativeTitlesDto::default();
-    for (key, value) in object(value, path)? {
-        let at = path.key(key);
-        match key.as_str() {
-            "id" => id = Some(string(value, &at)?),
-            "title" => title = Some(string(value, &at)?),
-            "original_title" => original_title = optional_string(value, &at)?,
-            "release_date" => release_date = optional_string(value, &at)?,
-            "imdb_id" => imdb_id = optional_string(value, &at)?,
-            "alternative_titles" => {
-                alternatives = nullable_or_default(value, &at, alternative_titles)?
-            }
-            _ => {}
-        }
-    }
-    let absent = missing(&[("id", id.is_some()), ("title", title.is_some())]);
-    require_fields(&absent, &serial_name("TmdbMovieDetailsDto"), path)?;
-    Ok(MovieDetails {
-        id: id.unwrap_or_default(),
-        title: title.unwrap_or_default(),
-        original_title,
-        release_date,
-        imdb_id,
-        alternative_titles: alternatives,
-    })
 }
 
 /// `tv/{id}` with `append_to_response=alternative_titles,external_ids`; [external_ids] is `None` when they didn't
-/// come (Kotlin: `TmdbTvDetailsDto`).
-#[derive(Debug, Clone, PartialEq)]
+/// come.
+#[derive(Debug, Deserialize)]
 pub struct TvDetails {
-    pub id: String,
-    pub title: String,
-    pub original_title: Option<String>,
+    pub id: u64,
+    pub name: String,
+    pub original_name: Option<String>,
     pub first_air_date: Option<String>,
     pub external_ids: Option<ExternalIdsDto>,
+    #[serde(default, deserialize_with = "null_as_default")]
     pub alternative_titles: AlternativeTitlesDto,
 }
 
-pub fn tv_details(value: &Value, path: &Path) -> JsonResult<TvDetails> {
-    let (mut id, mut title, mut original_title, mut first_air_date, mut ids) =
-        (None, None, None, None, None);
-    let mut alternatives = AlternativeTitlesDto::default();
-    for (key, value) in object(value, path)? {
-        let at = path.key(key);
-        match key.as_str() {
-            "id" => id = Some(string(value, &at)?),
-            "name" => title = Some(string(value, &at)?),
-            "original_name" => original_title = optional_string(value, &at)?,
-            "first_air_date" => first_air_date = optional_string(value, &at)?,
-            "external_ids" => {
-                ids = match value {
-                    Value::Null => None,
-                    _ => Some(external_ids(value, &at)?),
-                }
-            }
-            "alternative_titles" => {
-                alternatives = nullable_or_default(value, &at, alternative_titles)?
-            }
-            _ => {}
-        }
-    }
-    let absent = missing(&[("id", id.is_some()), ("name", title.is_some())]);
-    require_fields(&absent, &serial_name("TmdbTvDetailsDto"), path)?;
-    Ok(TvDetails {
-        id: id.unwrap_or_default(),
-        title: title.unwrap_or_default(),
-        original_title,
-        first_air_date,
-        external_ids: ids,
-        alternative_titles: alternatives,
-    })
-}
-
-/// A field with a default: `null` gives the default (coerceInputValues).
-fn nullable_or_default<T: Default>(
-    value: &Value,
-    path: &Path,
-    read: impl FnOnce(&Value, &Path) -> JsonResult<T>,
-) -> JsonResult<T> {
-    match value {
-        Value::Null => Ok(T::default()),
-        _ => read(value, path),
-    }
-}
-
-/// `movie/{id}/external_ids` and `tv/{id}/external_ids`; TMDB sends a missing IMDb ID as null or as an empty string
-/// (Kotlin: `TmdbExternalIdsDto`).
-#[derive(Debug, Clone, PartialEq, Default)]
+/// `movie/{id}/external_ids` and `tv/{id}/external_ids`; TMDB sends a missing IMDb ID as null or as an empty string.
+#[derive(Debug, Deserialize)]
 pub struct ExternalIdsDto {
     pub imdb_id: Option<String>,
 }
 
-pub fn external_ids(value: &Value, path: &Path) -> JsonResult<ExternalIdsDto> {
-    let mut dto = ExternalIdsDto::default();
-    for (key, value) in object(value, path)? {
-        if key == "imdb_id" {
-            dto.imdb_id = optional_string(value, &path.key(key))?;
-        }
-    }
-    Ok(dto)
-}
-
 // --- Seasons and episode groups ---
 
-#[derive(Debug, Clone, PartialEq)]
+/// `tv/{id}/season/{n}`.
+#[derive(Debug, Deserialize)]
+pub struct Season {
+    pub season_number: i32,
+    #[serde(default, deserialize_with = "null_as_default")]
+    pub episodes: Vec<SeasonEpisode>,
+}
+
+#[derive(Debug, Deserialize)]
 pub struct SeasonEpisode {
     pub name: String,
     pub episode_number: i32,
     pub season_number: i32,
 }
 
-#[derive(Debug, Clone, PartialEq)]
-pub struct Season {
-    pub season_number: i32,
-    pub episodes: Vec<SeasonEpisode>,
-}
-
-fn season_episode(value: &Value, path: &Path) -> JsonResult<SeasonEpisode> {
-    let (mut id, mut name, mut episode_number, mut season_number) = (None, None, None, None);
-    for (key, value) in object(value, path)? {
-        let at = path.key(key);
-        match key.as_str() {
-            "id" => id = Some(int(value, &at)?),
-            "name" => name = Some(string(value, &at)?),
-            "episode_number" => episode_number = Some(int(value, &at)?),
-            "season_number" => season_number = Some(int(value, &at)?),
-            _ => {}
-        }
-    }
-    let absent = missing(&[
-        ("id", id.is_some()),
-        ("name", name.is_some()),
-        ("episode_number", episode_number.is_some()),
-        ("season_number", season_number.is_some()),
-    ]);
-    require_fields(&absent, &serial_name("TmdbSeasonEpisodeDto"), path)?;
-    Ok(SeasonEpisode {
-        name: name.unwrap_or_default(),
-        episode_number: episode_number.unwrap_or_default(),
-        season_number: season_number.unwrap_or_default(),
-    })
-}
-
-/// `tv/{id}/season/{n}` (Kotlin: `TmdbSeasonDto`).
-pub fn season(value: &Value, path: &Path) -> JsonResult<Season> {
-    let (mut id, mut name, mut season_number) = (None, None, None);
-    let mut episodes = Vec::new();
-    for (key, value) in object(value, path)? {
-        let at = path.key(key);
-        match key.as_str() {
-            "id" => id = Some(int(value, &at)?),
-            "name" => name = Some(string(value, &at)?),
-            "season_number" => season_number = Some(int(value, &at)?),
-            "episodes" => episodes = list(value, &at, season_episode)?,
-            _ => {}
-        }
-    }
-    let absent = missing(&[
-        ("id", id.is_some()),
-        ("name", name.is_some()),
-        ("season_number", season_number.is_some()),
-    ]);
-    require_fields(&absent, &serial_name("TmdbSeasonDto"), path)?;
-    Ok(Season {
-        season_number: season_number.unwrap_or_default(),
-        episodes,
-    })
-}
-
-/// An ordering listed by `tv/{id}/episode_groups` (Kotlin: `TmdbEpisodeGroupSummaryDto`).
-#[derive(Debug, Clone, PartialEq)]
+/// An ordering listed by `tv/{id}/episode_groups`.
+#[derive(Debug, Deserialize)]
 pub struct EpisodeGroupSummary {
     pub id: String,
     pub name: String,
+    #[serde(rename = "type")]
     pub kind: i32,
 }
 
-fn episode_group_summary(value: &Value, path: &Path) -> JsonResult<EpisodeGroupSummary> {
-    let (mut id, mut name, mut kind) = (None, None, None);
-    for (key, value) in object(value, path)? {
-        let at = path.key(key);
-        match key.as_str() {
-            "id" => id = Some(string(value, &at)?),
-            "name" => name = Some(string(value, &at)?),
-            "type" => kind = Some(int(value, &at)?),
-            "group_count" | "episode_count" => {
-                int_or(value, &at, 0)?;
-            }
-            _ => {}
-        }
-    }
-    let absent = missing(&[
-        ("id", id.is_some()),
-        ("name", name.is_some()),
-        ("type", kind.is_some()),
-    ]);
-    require_fields(&absent, &serial_name("TmdbEpisodeGroupSummaryDto"), path)?;
-    Ok(EpisodeGroupSummary {
-        id: id.unwrap_or_default(),
-        name: name.unwrap_or_default(),
-        kind: kind.unwrap_or_default(),
-    })
+/// `tv/episode_group/{id}`: the ordering split into its parts.
+#[derive(Debug, Deserialize)]
+pub struct EpisodeGroupDto {
+    pub name: String,
+    #[serde(default, deserialize_with = "null_as_default")]
+    pub groups: Vec<EpisodeGroupPartDto>,
 }
 
-/// `tv/{id}/episode_groups` (Kotlin: `TmdbEpisodeGroupsDto`).
-pub fn episode_groups(value: &Value, path: &Path) -> JsonResult<Vec<EpisodeGroupSummary>> {
-    let mut results = Vec::new();
-    for (key, value) in object(value, path)? {
-        if key == "results" {
-            results = list(value, &path.key(key), episode_group_summary)?;
-        }
-    }
-    Ok(results)
+#[derive(Debug, Deserialize)]
+pub struct EpisodeGroupPartDto {
+    pub name: String,
+    pub order: i32,
+    #[serde(default, deserialize_with = "null_as_default")]
+    pub episodes: Vec<EpisodeGroupEpisode>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Deserialize)]
 pub struct EpisodeGroupEpisode {
     pub name: String,
     pub order: i32,
     pub season_number: i32,
     pub episode_number: i32,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct EpisodeGroupPartDto {
-    pub name: String,
-    pub order: i32,
-    pub episodes: Vec<EpisodeGroupEpisode>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub struct EpisodeGroupDto {
-    pub name: String,
-    pub parts: Vec<EpisodeGroupPartDto>,
-}
-
-fn episode_group_episode(value: &Value, path: &Path) -> JsonResult<EpisodeGroupEpisode> {
-    let (mut name, mut order, mut season_number, mut episode_number) = (None, None, None, None);
-    for (key, value) in object(value, path)? {
-        let at = path.key(key);
-        match key.as_str() {
-            "name" => name = Some(string(value, &at)?),
-            "order" => order = Some(int(value, &at)?),
-            "season_number" => season_number = Some(int(value, &at)?),
-            "episode_number" => episode_number = Some(int(value, &at)?),
-            _ => {}
-        }
-    }
-    let absent = missing(&[
-        ("name", name.is_some()),
-        ("order", order.is_some()),
-        ("season_number", season_number.is_some()),
-        ("episode_number", episode_number.is_some()),
-    ]);
-    require_fields(&absent, &serial_name("TmdbEpisodeGroupEpisodeDto"), path)?;
-    Ok(EpisodeGroupEpisode {
-        name: name.unwrap_or_default(),
-        order: order.unwrap_or_default(),
-        season_number: season_number.unwrap_or_default(),
-        episode_number: episode_number.unwrap_or_default(),
-    })
-}
-
-fn episode_group_part(value: &Value, path: &Path) -> JsonResult<EpisodeGroupPartDto> {
-    let (mut name, mut order) = (None, None);
-    let mut episodes = Vec::new();
-    for (key, value) in object(value, path)? {
-        let at = path.key(key);
-        match key.as_str() {
-            "name" => name = Some(string(value, &at)?),
-            "order" => order = Some(int(value, &at)?),
-            "episodes" => episodes = list(value, &at, episode_group_episode)?,
-            _ => {}
-        }
-    }
-    let absent = missing(&[("name", name.is_some()), ("order", order.is_some())]);
-    require_fields(&absent, &serial_name("TmdbEpisodeGroupPartDto"), path)?;
-    Ok(EpisodeGroupPartDto {
-        name: name.unwrap_or_default(),
-        order: order.unwrap_or_default(),
-        episodes,
-    })
-}
-
-/// `tv/episode_group/{id}`: the ordering split into its parts (Kotlin: `TmdbEpisodeGroupDto`).
-pub fn episode_group(value: &Value, path: &Path) -> JsonResult<EpisodeGroupDto> {
-    let (mut id, mut name, mut kind) = (None, None, None);
-    let mut parts = Vec::new();
-    for (key, value) in object(value, path)? {
-        let at = path.key(key);
-        match key.as_str() {
-            "id" => id = Some(string(value, &at)?),
-            "name" => name = Some(string(value, &at)?),
-            "type" => kind = Some(int(value, &at)?),
-            "groups" => parts = list(value, &at, episode_group_part)?,
-            _ => {}
-        }
-    }
-    let absent = missing(&[
-        ("id", id.is_some()),
-        ("name", name.is_some()),
-        ("type", kind.is_some()),
-    ]);
-    require_fields(&absent, &serial_name("TmdbEpisodeGroupDto"), path)?;
-    Ok(EpisodeGroupDto {
-        name: name.unwrap_or_default(),
-        parts,
-    })
 }
 
 // --- Mapping to the domain (Kotlin: TmdbMappers.kt) ---
@@ -608,7 +251,7 @@ impl MovieItem {
         MediaSearchResult::Movie(SearchResult {
             title: self.title.clone(),
             year: year_of(self.release_date.as_deref()),
-            tmdb_id: Some(self.id.clone()),
+            tmdb_id: Some(self.id.to_string()),
             provider: PROVIDER.to_string(),
             match_confidence: confidence(query, &self.title, &self.original_title),
             original_title: Some(self.original_title.clone()),
@@ -623,17 +266,17 @@ impl MediaItem {
             MediaItem::Movie(movie) => Some(movie.to_domain_model(query)),
             MediaItem::TvShow(show) => Some(MediaSearchResult::TvShow(
                 SearchResult {
-                    title: show.title.clone(),
+                    title: show.name.clone(),
                     year: year_of(show.first_air_date.as_deref()),
-                    tmdb_id: Some(show.id.clone()),
+                    tmdb_id: Some(show.id.to_string()),
                     provider: PROVIDER.to_string(),
-                    match_confidence: confidence(query, &show.title, &show.original_title),
-                    original_title: Some(show.original_title.clone()),
+                    match_confidence: confidence(query, &show.name, &show.original_name),
+                    original_title: Some(show.original_name.clone()),
                     ..SearchResult::default()
                 },
                 SeasonTitles::default(),
             )),
-            MediaItem::Unknown => None,
+            MediaItem::Other => None,
         }
     }
 }
@@ -664,7 +307,7 @@ impl MovieDetails {
             title: self.title.clone(),
             year: year_of(self.release_date.as_deref()),
             imdb_id: non_blank(self.imdb_id.as_deref()),
-            tmdb_id: Some(self.id.clone()),
+            tmdb_id: Some(self.id.to_string()),
             provider: PROVIDER.to_string(),
             match_confidence: 0.0,
             original_title: self.original_title.clone(),
@@ -691,16 +334,16 @@ impl TvDetails {
     pub fn to_domain_model(&self) -> MediaSearchResult {
         MediaSearchResult::TvShow(
             SearchResult {
-                title: self.title.clone(),
+                title: self.name.clone(),
                 year: year_of(self.first_air_date.as_deref()),
                 imdb_id: self
                     .external_ids
                     .as_ref()
                     .and_then(|ids| non_blank(ids.imdb_id.as_deref())),
-                tmdb_id: Some(self.id.clone()),
+                tmdb_id: Some(self.id.to_string()),
                 provider: PROVIDER.to_string(),
                 match_confidence: 0.0,
-                original_title: self.original_title.clone(),
+                original_title: self.original_name.clone(),
                 alternative_titles: self
                     .alternative_titles
                     .all()
@@ -709,8 +352,8 @@ impl TvDetails {
             },
             without_own_titles(
                 &self.alternative_titles.season_titles(),
-                &self.title,
-                self.original_title.as_deref(),
+                &self.name,
+                self.original_name.as_deref(),
             ),
         )
     }
@@ -767,7 +410,7 @@ impl EpisodeGroupDto {
             name: self.name.clone(),
             kind,
             parts: self
-                .parts
+                .groups
                 .iter()
                 .map(|part| {
                     let mut episodes: Vec<&EpisodeGroupEpisode> = part.episodes.iter().collect();
@@ -794,19 +437,22 @@ impl EpisodeGroupDto {
 
 #[cfg(test)]
 mod tests {
+    use std::fmt::Debug;
+
+    use serde::de::DeserializeOwned;
+    use serde_json::json;
+
     use super::*;
-    use crate::data::json::decode;
 
     #[test]
     fn season_titles_keep_titles_tagged_with_one_season_only() {
-        let dto = decode(
+        let dto: AlternativeTitlesDto = serde_json::from_str(
             r#"{"titles": [
                 {"title": "Arc", "type": "Season 5 Romaji"}, {"title": "Arc", "type": "season 05"},
                 {"title": "Both", "type": "S2"}, {"title": "Both", "type": "S3"},
                 {"title": "Whole", "type": "S4"}, {"title": "Whole", "type": null},
                 {"title": "Untagged", "type": "Specials"}, {"title": "Short", "type": "Seasons 1"}],
               "results": [{"title": "Tv", "type": "S1"}]}"#,
-            alternative_titles,
         )
         .unwrap();
         assert_eq!(
@@ -834,5 +480,155 @@ mod tests {
         assert_eq!(episode_group_type(0), None);
         assert_eq!(episode_group_type(8), None);
         assert_eq!(episode_group_type(i32::MIN), None);
+    }
+
+    #[test]
+    fn a_search_skips_an_item_that_is_no_movie_or_show() {
+        let found: Results<MediaItem> = serde_json::from_str(
+            r#"{"page": 1, "results": [
+                {"id": 1, "name": "Someone", "media_type": "person"},
+                {"id": 2, "title": "No type"}, {"id": 3, "title": "Null type", "media_type": null},
+                {"id": 5, "title": "New type", "original_title": "New type", "media_type": "collection"},
+                {"id": 4, "name": "Show", "original_name": "Original", "media_type": "tv", "first_air_date": ""}]}"#,
+        )
+        .unwrap();
+        let show = MediaItem::TvShow(TvItem {
+            id: 4,
+            name: "Show".to_string(),
+            original_name: "Original".to_string(),
+            first_air_date: Some(String::new()),
+        });
+        assert_eq!(
+            found.results,
+            [
+                MediaItem::Other,
+                MediaItem::Other,
+                MediaItem::Other,
+                MediaItem::Other,
+                show
+            ]
+        );
+    }
+
+    #[test]
+    fn a_search_with_a_movie_that_has_no_title_fails() {
+        let found: Result<Results<MediaItem>, _> = serde_json::from_str(
+            r#"{"results": [{"id": 1, "original_title": "A", "media_type": "movie"}]}"#,
+        );
+        assert!(
+            found
+                .unwrap_err()
+                .to_string()
+                .contains("missing field `title`")
+        );
+    }
+
+    #[test]
+    fn a_missing_or_null_list_is_empty() {
+        for body in ["{}", r#"{"results": null}"#, r#"{"results": []}"#] {
+            let found: Results<MovieItem> = serde_json::from_str(body).unwrap();
+            assert_eq!(found.results, [], "{body}");
+        }
+        for body in [
+            r#"{"id": 1, "title": "A"}"#,
+            r#"{"id": 1, "title": "A", "alternative_titles": null}"#,
+            r#"{"id": 1, "title": "A", "alternative_titles": {"titles": null}}"#,
+        ] {
+            let movie: MovieDetails = serde_json::from_str(body).unwrap();
+            assert_eq!(movie.alternative_titles.all().count(), 0, "{body}");
+        }
+    }
+
+    /// The first text or number in [value].
+    fn first_text(value: &Value) -> String {
+        match value {
+            Value::Object(fields) => first_text(fields.values().next().expect("a field")),
+            Value::Array(items) => first_text(&items[0]),
+            Value::String(text) => text.clone(),
+            other => other.to_string(),
+        }
+    }
+
+    /// Reads [body], which has every field of `T`, then without each field and with a null for it: only the
+    /// [required] ones may fail it. Each value must show up in what was read, so no field has a wrong name.
+    fn check_fields<T: DeserializeOwned + Debug>(body: Value, required: &[&str]) {
+        let read = |body: &Value| serde_json::from_value::<T>(body.clone());
+        let whole = format!("{:?}", read(&body).expect("the whole body is read"));
+        let fields = body.as_object().expect("an object");
+        for (name, value) in fields {
+            assert!(
+                whole.contains(&first_text(value)),
+                "{name} isn't read: {whole}"
+            );
+            let mut missing = body.clone();
+            missing.as_object_mut().expect("an object").remove(name);
+            let mut null = body.clone();
+            null[name] = Value::Null;
+            for damaged in [missing, null] {
+                let failed = read(&damaged).is_err();
+                assert_eq!(failed, required.contains(&name.as_str()), "{damaged}");
+            }
+        }
+    }
+
+    #[test]
+    fn only_a_required_field_may_not_be_missing_or_null() {
+        check_fields::<MovieItem>(
+            json!({"id": 11, "title": "A", "original_title": "B", "release_date": "2010"}),
+            &["id", "title", "original_title"],
+        );
+        let show = json!({"id": 11, "name": "A", "original_name": "B", "first_air_date": "2010"});
+        check_fields::<TvItem>(show.clone(), &["id", "name", "original_name"]);
+        check_fields::<Results<TvItem>>(json!({"results": [show]}), &[]);
+        check_fields::<FindResponse>(
+            json!({
+                "movie_results": [{"id": 101, "title": "Movie", "original_title": "B"}],
+                "tv_results": [{"id": 202, "name": "Show", "original_name": "B"}],
+            }),
+            &[],
+        );
+        check_fields::<AlternativeTitle>(json!({"title": "A", "type": "Season 2"}), &["title"]);
+        let alias = |title: &str| json!([{"title": title}]);
+        check_fields::<AlternativeTitlesDto>(
+            json!({"titles": alias("One"), "results": alias("Two")}),
+            &[],
+        );
+        check_fields::<MovieDetails>(
+            json!({
+                "id": 11, "title": "A", "original_title": "B", "release_date": "2010", "imdb_id": "tt1",
+                "alternative_titles": {"titles": alias("One")},
+            }),
+            &["id", "title"],
+        );
+        check_fields::<TvDetails>(
+            json!({
+                "id": 11, "name": "A", "original_name": "B", "first_air_date": "2010",
+                "external_ids": {"imdb_id": "tt1"}, "alternative_titles": {"results": alias("One")},
+            }),
+            &["id", "name"],
+        );
+        check_fields::<ExternalIdsDto>(json!({"imdb_id": "tt1"}), &[]);
+        let episode = json!({"name": "Pilot", "episode_number": 12, "season_number": 34});
+        check_fields::<SeasonEpisode>(
+            episode.clone(),
+            &["name", "episode_number", "season_number"],
+        );
+        check_fields::<Season>(
+            json!({"season_number": 56, "episodes": [episode]}),
+            &["season_number"],
+        );
+        check_fields::<EpisodeGroupSummary>(
+            json!({"id": "5ab", "name": "Order", "type": 6}),
+            &["id", "name", "type"],
+        );
+        let episode =
+            json!({"name": "Pilot", "order": 12, "season_number": 34, "episode_number": 56});
+        check_fields::<EpisodeGroupEpisode>(
+            episode.clone(),
+            &["name", "order", "season_number", "episode_number"],
+        );
+        let part = json!({"name": "Part", "order": 78, "episodes": [episode]});
+        check_fields::<EpisodeGroupPartDto>(part.clone(), &["name", "order"]);
+        check_fields::<EpisodeGroupDto>(json!({"name": "Order", "groups": [part]}), &["name"]);
     }
 }
