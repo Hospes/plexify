@@ -8,6 +8,7 @@ use super::match_search::{Found, Kind, MatchSearch, unless_failed_after};
 use super::repository::MetadataRepository;
 use crate::data::MetadataResult;
 use crate::domain::matching::ranker::RankedMatch;
+use crate::domain::matching::scoring::{EXACT_YEAR_SCORE, MIN_NUMBERED_MOVIE_SIMILARITY};
 use crate::domain::model::{CanonicalMedia, CanonicalMovie, MediaSearchResult, Movie};
 use crate::logging::Log;
 
@@ -17,7 +18,7 @@ pub enum MovieMatch {
     Found(CanonicalMovie),
     /// The searches found no movie at all.
     NoResults,
-    /// No movie found matches confidently.
+    /// No movie found matches confidently, or a name whose number may be an episode's has no sure match.
     NoConfidentMatch,
 }
 
@@ -39,13 +40,47 @@ impl MovieMatcher<'_> {
         if results.is_empty() {
             return Ok(MovieMatch::NoResults);
         }
-        let Some(CanonicalMedia::Movie(best)) = ranking.into_iter().next().map(|best| best.media)
-        else {
+        let Some(best) = ranking.into_iter().next() else {
+            return Ok(MovieMatch::NoConfidentMatch);
+        };
+        if parsed.as_episode.is_some() && !self.is_sure_match(log, parsed, &best)? {
+            return Ok(MovieMatch::NoConfidentMatch);
+        }
+        let CanonicalMedia::Movie(best) = best.media else {
             return Ok(MovieMatch::NoConfidentMatch);
         };
         self.metadata
             .movie_with_imdb_id(log, best)
             .map(MovieMatch::Found)
+    }
+
+    /// Whether [best] is surely the movie of [parsed], whose number may be an episode's: a similar title, a year that
+    /// fits, no ID in the path that names something else, and no show the name may mean ([`may_mean`]). Fails when a
+    /// lookup of the shows' aliases failed and no show resembles the name by a title already known.
+    fn is_sure_match(&self, log: &Log, parsed: &Movie, best: &RankedMatch) -> MetadataResult<bool> {
+        // Its movie would have been the match: the ID may be the show's.
+        if parsed.media_id.is_some() {
+            log.debug("The number may be an episode's, and the ID in the path is no such movie's");
+            return Ok(false);
+        }
+        if best.title_similarity < MIN_NUMBERED_MOVIE_SIMILARITY || best.year_score.is_none() {
+            log.debug("The number may be an episode's, and no movie has this title and year");
+            return Ok(false);
+        }
+        log.debug("The number may be an episode's; looking for a show the name may mean");
+        let (title, year) = (&parsed.title, parsed.year.as_deref());
+        let all = |_: &CanonicalMedia| true;
+        // The shows alone, so the few alias lookups of a search all go to them.
+        let search = || {
+            let mut results = self.metadata.search(log, title, year)?;
+            results.retain(MediaSearchResult::is_show);
+            Ok(results)
+        };
+        let shows =
+            self.search
+                .search_for(log, self.metadata, Kind::Show, title, year, &all, search)?;
+        let ranking = self.search.rank(log, &shows, title, year, false);
+        Ok(!ranking.matches.iter().any(|show| may_mean(show, best)))
     }
 
     /// The movie the ID in the path names, with its external IDs; `None` when the path names none or it isn't this
@@ -146,6 +181,16 @@ impl MovieMatcher<'_> {
         }
         Ok((merged, ranking.matches))
     }
+}
+
+/// Whether a name that [movie] matches may mean [show] instead. The scores alone don't tell: a show that premiered
+/// before the name's year scores low, though the year may be a later season's ("The Boys (2020)"). So a title closer
+/// than the movie's is enough, or one as close when the movie isn't from that very year.
+fn may_mean(show: &RankedMatch, movie: &RankedMatch) -> bool {
+    let is_from_that_year = movie.year_score == Some(EXACT_YEAR_SCORE);
+    show.score >= movie.score
+        || show.title_similarity > movie.title_similarity
+        || (show.title_similarity == movie.title_similarity && !is_from_that_year)
 }
 
 /// These results and [later] ones, each record once, in the order first found (it breaks ties). A record both

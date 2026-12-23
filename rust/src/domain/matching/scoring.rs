@@ -25,6 +25,9 @@ pub const MINIMUM_CONFIDENCE_SCORE: f64 = 5.0;
 pub const MINIMUM_CONFIDENCE_SCORE_TEXT: &str = "5.0";
 /// Runner-up shows tried when the best match lacks the file's season.
 pub const MAX_FALLBACK_SHOWS: usize = 3;
+/// The least title similarity of the movie a name with a leading number matches ("[02] The Bourne Supremacy (2004)"):
+/// the number may be an episode's, and its show's title is often part of some movie's ("Overlord", "Robot Overlords").
+pub const MIN_NUMBERED_MOVIE_SIMILARITY: f64 = 0.7;
 /// A search result whose title or original title already has this provider confidence doesn't get its alternative
 /// titles looked up.
 pub const ALT_TITLES_CONFIDENCE_THRESHOLD: f64 = 60.0;
