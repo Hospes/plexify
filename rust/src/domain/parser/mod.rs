@@ -155,7 +155,15 @@ mod tests {
             ("[02] The Journey [2004].mkv", None, "", None, 2),
             ("[02] The Journey (2093).mkv", None, "", None, 2),
             ("[02] [1080p] (2004).mkv", None, "", None, 2),
+            ("[02] - [1080p] (2004).mkv", None, "", None, 2),
             // A season folder holds episodes
+            (
+                "[02] The Journey (2004).mkv",
+                Some("Overlord S2"),
+                "",
+                Some(2),
+                2,
+            ),
             ("[02] The Journey (2004).mkv", Some("Specials"), "", None, 2),
             (
                 "[02] The Journey (2004).mkv",

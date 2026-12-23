@@ -253,6 +253,13 @@ fn is_place_in_collection(normalized: &str, number: &regex::Captures, latest_yea
         return false;
     }
     let after_tags = &normalized[leading_tags.end()..];
+    // "[02] - [1080p] (2004)": a tag the movie reader wouldn't drop
+    let first = after_tags
+        .chars()
+        .find(|&c| c == '[' || c.is_alphanumeric());
+    if first == Some('[') {
+        return false;
+    }
     YEAR_IN_PARENTHESES
         .captures_iter(after_tags)
         .find(|year| release_tags::is_release_year(&year[1], latest_year))
