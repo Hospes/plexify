@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 use super::fs::{FileIdentity, FileKind, MediaFileSystem};
 use super::name_order;
+use super::path::name;
 
 /// Every regular file under [root] ([root] itself if it is one), recursively.
 ///
@@ -83,6 +84,3 @@ impl Walk<'_> {
         }
     }
 }
-
-/// The last part of a path, as Kotlin's `Path.name` gives it (kept here for the callers that walk folders).
-pub use super::path::name;

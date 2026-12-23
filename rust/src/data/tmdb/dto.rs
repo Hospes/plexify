@@ -13,7 +13,6 @@ use crate::domain::model::{
     AlternativeTitles, CanonicalEpisode, CanonicalSeason, CanonicalShow, EpisodeGroup,
     EpisodeGroupPart, EpisodeGroupType, ExternalIds, MediaSearchResult, SearchResult, SeasonTitles,
 };
-use crate::kotlin::double;
 
 const PROVIDER: &str = "TMDb";
 
@@ -240,7 +239,7 @@ fn year_of(date: Option<&str>) -> Option<String> {
 }
 
 fn confidence(query: &str, title: &str, original_title: &str) -> f64 {
-    double::max(
+    f64::max(
         calculate_title_confidence(query, title),
         calculate_title_confidence(query, original_title),
     )

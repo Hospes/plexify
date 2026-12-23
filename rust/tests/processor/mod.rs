@@ -8,7 +8,6 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::fs;
 use std::io;
-use std::iter::successors;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -25,7 +24,6 @@ use plexify::files::fs::{MediaFileSystem, PlatformFileSystem, random_hex};
 use plexify::files::organizer::{
     DefaultFileOrganizer, FileOrganizer, LibraryMedia, OperationMode, OrganizeOutcome,
 };
-use plexify::files::path::{join, name, parent, path};
 use plexify::logging::Log;
 
 // --- Search results as a provider returns them: a full match unless the confidence says otherwise ---
@@ -419,7 +417,7 @@ impl FileOrganizer for RecordingOrganizer {
         let mut recorded = self.recorded.borrow_mut();
         recorded
             .organized
-            .insert(plexify::files::walk::name(source), media.clone());
+            .insert(plexify::files::path::name(source), media.clone());
         let Some(delegate) = &mut self.delegate else {
             return Ok(OrganizeOutcome::Organized(destination_root.to_path_buf()));
         };
@@ -472,9 +470,7 @@ impl ProcessorRun {
     pub fn outcome_of(&self, file_name: &str) -> Option<Result<OrganizeOutcome, String>> {
         let path = file_name
             .split('/')
-            .fold(self.source.clone(), |parent, segment| {
-                join(&parent, segment)
-            });
+            .fold(self.source.clone(), |parent, segment| parent.join(segment));
         self.recorded
             .borrow()
             .outcomes
@@ -518,10 +514,7 @@ impl ProcessorRun {
 pub fn temporary_root(prefix: &str) -> PathBuf {
     let number =
         u64::from_str_radix(&format!("{}{}", random_hex(), random_hex()), 16).expect("hex digits");
-    join(
-        &path(std::env::temp_dir().into_os_string()),
-        format!("{prefix}-{number}"),
-    )
+    std::env::temp_dir().join(format!("{prefix}-{number}"))
 }
 
 /// A processor over [provider], as the run builds it.
@@ -555,15 +548,20 @@ fn delete_one_by_one(root: &Path, dir: &Path, files: &[PathBuf]) {
     let mut folders: Vec<PathBuf> = files
         .iter()
         .flat_map(|file| {
-            successors(parent(file), |folder| parent(folder)).take_while(longer_than_dir)
+            file.ancestors()
+                .skip(1)
+                .map(Path::to_path_buf)
+                .take_while(longer_than_dir)
         })
         .collect();
     folders.sort_by_key(|folder| std::cmp::Reverse(folder.as_os_str().len()));
     folders.dedup();
-    // The source folder and the folders above it, up to [root]; a folder named "." is the one above it.
-    let source_folders = successors(Some(dir.to_path_buf()), |folder| parent(folder))
-        .take_while(|folder| folder != root)
-        .filter(|folder| name(folder) != ".");
+    // The source folder and the folders above it, up to [root], without its `.` parts: Linux can't delete "a/.".
+    let dir: PathBuf = dir.components().collect();
+    let source_folders = dir
+        .ancestors()
+        .take_while(|folder| *folder != root)
+        .map(Path::to_path_buf);
     for path in files
         .iter()
         .chain(&folders)
@@ -574,6 +572,19 @@ fn delete_one_by_one(root: &Path, dir: &Path, files: &[PathBuf]) {
         PlatformFileSystem
             .delete(&path)
             .unwrap_or_else(|error| panic!("deleting {}: {error}", path.display()));
+    }
+}
+
+/// [line] as the transcripts give it: the run's temporary folders as `<library>` and `<source>`, and `/` between the
+/// parts of a path. Kotlin prints that on Windows too, where Rust prints `\`.
+pub fn printed(line: &str, library: &Path, source: &Path) -> String {
+    let line = line
+        .replace(&*library.to_string_lossy(), "<library>")
+        .replace(&*source.to_string_lossy(), "<source>");
+    if cfg!(windows) {
+        line.replace('\\', "/")
+    } else {
+        line
     }
 }
 
@@ -589,15 +600,15 @@ pub fn run_processor(
     let dir = options
         .dir_name
         .as_ref()
-        .map_or_else(|| root.clone(), |name| join(&root, name));
-    let library = join(&root, "library");
+        .map_or_else(|| root.clone(), |name| root.join(name));
+    let library = root.join("library");
     // Without its `.` parts: on Linux `create_dir_all` can't make "a/b/." when "a/b" doesn't exist yet.
     fs::create_dir_all(dir.components().collect::<PathBuf>()).expect("the source folder");
     let files: Vec<PathBuf> = file_names
         .iter()
         .map(|name| {
             name.split('/')
-                .fold(dir.clone(), |parent, segment| join(&parent, segment))
+                .fold(dir.clone(), |parent, segment| parent.join(segment))
         })
         .collect();
     for file in &files {
@@ -618,15 +629,10 @@ pub fn run_processor(
     delete_one_by_one(&root, &dir, &files);
 
     // The library first: the source folder contains it, or is it (dir_name "library").
-    let library_text = library.to_string_lossy().into_owned();
-    let dir_text = dir.to_string_lossy().into_owned();
     let output = lines
         .borrow()
         .iter()
-        .map(|line| {
-            line.replace(&library_text, "<library>")
-                .replace(&dir_text, "<source>")
-        })
+        .map(|line| printed(line, &library, &dir))
         .collect();
     ProcessorRun {
         stats: processor.stats(),

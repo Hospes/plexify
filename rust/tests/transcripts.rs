@@ -26,7 +26,6 @@ use plexify::files::fs::PlatformFileSystem;
 use plexify::files::organizer::{
     DefaultFileOrganizer, FileOrganizer, LibraryMedia, OperationMode, OrganizeOutcome,
 };
-use plexify::files::path::join;
 use processor::{
     FakeTmdb, Options, ProcessorRun, RecordingOrganizer, SharedTmdb, ShowExtras, captured,
     movie_result, movie_result_with, run_processor, show_result, show_result_with, temporary_root,
@@ -190,7 +189,7 @@ fn process_sources(verbose: bool, sources: &[&str], set_up: impl FnOnce(&Path)) 
         Overrides::default(),
     );
     let root = temporary_root("plexify-sources-test");
-    let library = join(&root, "library");
+    let library = root.join("library");
     fs::create_dir_all(&root).expect("the source folder");
     let lines = {
         let _remove = RemoveOnDrop(root.clone());
@@ -199,7 +198,7 @@ fn process_sources(verbose: bool, sources: &[&str], set_up: impl FnOnce(&Path)) 
         for source in sources {
             processor.process(
                 &log,
-                &join(&root, source),
+                &root.join(source),
                 &library,
                 OperationMode::Hardlink,
                 true,
@@ -207,15 +206,10 @@ fn process_sources(verbose: bool, sources: &[&str], set_up: impl FnOnce(&Path)) 
         }
         lines
     };
-    let library_text = library.to_string_lossy().into_owned();
-    let root_text = root.to_string_lossy().into_owned();
     let output = lines
         .borrow()
         .iter()
-        .map(|line| {
-            line.replace(&library_text, "<library>")
-                .replace(&root_text, "<source>")
-        })
+        .map(|line| processor::printed(line, &library, &root))
         .collect();
     ProcessorRun {
         stats: processor.stats(),
@@ -779,9 +773,9 @@ fn source_paths_that_are_missing_or_hold_no_media() {
                     "Xqzv.1080p.mkv",
                 ],
                 |root| {
-                    touch(&join(root, "notes.txt"));
-                    touch(&join(root, "Xqzv.1080p.mkv"));
-                    fs::create_dir_all(join(root, "empty")).expect("the folder");
+                    touch(&root.join("notes.txt"));
+                    touch(&root.join("Xqzv.1080p.mkv"));
+                    fs::create_dir_all(root.join("empty")).expect("the folder");
                 },
             )
         },
@@ -802,12 +796,12 @@ fn a_broken_symlink_fails_as_a_source_and_in_a_folder() {
         "a broken symlink fails as a source and in a folder",
         |verbose| {
             process_sources(verbose, &["Broken.mkv", "folder", "only-broken"], |root| {
-                link(&join(root, "Broken.mkv"));
-                fs::create_dir_all(join(root, "folder")).expect("the folder");
-                link(&join(&join(root, "folder"), "Gone.mkv"));
-                touch(&join(&join(root, "folder"), "Xqzv.1080p.mkv"));
-                fs::create_dir_all(join(root, "only-broken")).expect("the folder");
-                link(&join(&join(root, "only-broken"), "Gone.mkv"));
+                link(&root.join("Broken.mkv"));
+                fs::create_dir_all(root.join("folder")).expect("the folder");
+                link(&root.join("folder").join("Gone.mkv"));
+                touch(&root.join("folder").join("Xqzv.1080p.mkv"));
+                fs::create_dir_all(root.join("only-broken")).expect("the folder");
+                link(&root.join("only-broken").join("Gone.mkv"));
             })
         },
     );

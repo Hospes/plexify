@@ -16,7 +16,6 @@ use crate::domain::model::{
     AlternativeTitles, CanonicalMedia, CanonicalSeason, CanonicalShow, Database, EpisodeGroup,
     EpisodeGroupType, ExternalIds, MediaId, MediaSearchResult,
 };
-use crate::kotlin::double;
 
 /// Cap on extra API calls per show: popular shows can carry a dozen community-made groups.
 const MAX_EPISODE_GROUP_LOOKUPS: usize = 6;
@@ -295,7 +294,7 @@ fn with_aliases(
         .all_titles()
         .iter()
         .map(|title| calculate_title_confidence(query, title))
-        .reduce(double::max)
+        .reduce(f64::max)
         .expect("a result has its own title");
     match &mut enriched {
         MediaSearchResult::Movie(result) | MediaSearchResult::TvShow(result, _) => {

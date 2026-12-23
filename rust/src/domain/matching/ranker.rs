@@ -19,7 +19,6 @@ use super::similarity::{normalized_title, title_similarity};
 use crate::domain::model::{
     CanonicalMedia, CanonicalMovie, CanonicalShow, MediaSearchResult, SeasonTitles,
 };
-use crate::kotlin::double;
 
 /// A candidate from [`MatchRanker::rank`]: its record consolidated across providers, and how it matched.
 #[derive(Debug, Clone)]
@@ -246,7 +245,7 @@ impl MatchRanker {
             .filter(|group| group.score >= MINIMUM_CONFIDENCE_SCORE)
             .collect();
         // A stable sort, so the best stays the one first_max_by picks on a tie (Kotlin's sortedByDescending).
-        qualified.sort_by(|a, b| double::compare(b.score, a.score));
+        qualified.sort_by(|a, b| b.score.total_cmp(&a.score));
         let matches = qualified
             .into_iter()
             .map(|group| RankedMatch {
@@ -404,7 +403,7 @@ fn scores_of_titles(
 fn first_max(scores: &[(String, f64)]) -> (String, f64) {
     let mut best = &scores[0];
     for candidate in &scores[1..] {
-        if double::compare(best.1, candidate.1) == Ordering::Less {
+        if best.1.total_cmp(&candidate.1) == Ordering::Less {
             best = candidate;
         }
     }
@@ -415,7 +414,7 @@ fn first_max(scores: &[(String, f64)]) -> (String, f64) {
 fn first_max_by<T>(items: &[T], key: impl Fn(&T) -> f64) -> Option<&T> {
     let mut best: Option<&T> = None;
     for item in items {
-        if best.is_none_or(|current| double::compare(key(current), key(item)) == Ordering::Less) {
+        if best.is_none_or(|current| key(current).total_cmp(&key(item)) == Ordering::Less) {
             best = Some(item);
         }
     }
@@ -490,7 +489,7 @@ fn season_named_by(
 
 /// Kotlin's `maxOfOrNull` on doubles.
 fn max_of(values: impl Iterator<Item = f64>) -> Option<f64> {
-    values.reduce(double::max)
+    values.reduce(f64::max)
 }
 
 /// An arc at the end of a release title: romaji "-hen" (separators are spaces by then), English "Arc", Japanese and

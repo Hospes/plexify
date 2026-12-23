@@ -301,14 +301,14 @@ impl EpisodeGroupType {
 }
 
 /// A provider's search result (Kotlin: `MediaSearchResult`).
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum MediaSearchResult {
     Movie(SearchResult),
     TvShow(SearchResult, SeasonTitles),
 }
 
 /// What a movie and a show result share.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct SearchResult {
     pub title: String,
     pub year: Option<String>,
@@ -372,32 +372,6 @@ impl PartialEq for SeasonTitles {
             && self
                 .iter()
                 .all(|(title, season)| other.get(title) == Some(season))
-    }
-}
-
-impl PartialEq for SearchResult {
-    /// As Kotlin's data class compares: every field, the confidence by `Double.equals`.
-    fn eq(&self, other: &SearchResult) -> bool {
-        self.title == other.title
-            && self.year == other.year
-            && self.imdb_id == other.imdb_id
-            && self.tmdb_id == other.tmdb_id
-            && self.provider == other.provider
-            && crate::kotlin::double::equals(self.match_confidence, other.match_confidence)
-            && self.original_title == other.original_title
-            && self.alternative_titles == other.alternative_titles
-    }
-}
-
-impl PartialEq for MediaSearchResult {
-    fn eq(&self, other: &MediaSearchResult) -> bool {
-        match (self, other) {
-            (MediaSearchResult::Movie(a), MediaSearchResult::Movie(b)) => a == b,
-            (MediaSearchResult::TvShow(a, a_seasons), MediaSearchResult::TvShow(b, b_seasons)) => {
-                a == b && a_seasons == b_seasons
-            }
-            _ => false,
-        }
     }
 }
 

@@ -19,7 +19,7 @@ use plexify::files::fs::{
 use plexify::files::organizer::{
     DefaultFileOrganizer, FileOrganizer, LibraryMedia, OperationMode, OrganizeOutcome,
 };
-use plexify::files::walk::name;
+use plexify::files::path::name;
 
 const MODES: [OperationMode; 2] = [OperationMode::Move, OperationMode::Hardlink];
 
@@ -438,31 +438,9 @@ fn hardlink_failure_carries_the_platform_error() {
         format!(
             "Hardlink failed: Can't read '{}': {}",
             missing.display(),
-            plexify::files::fs::os_message(&io::Error::from_raw_os_error(2))
+            io::Error::from_raw_os_error(2)
         )
     );
-}
-
-#[test]
-fn the_library_path_is_joined_with_a_slash_as_kotlin_does() {
-    for mode in MODES {
-        let f = Fixture::new();
-        let source = write(&f.at("Inception.2010.1080p.mkv"), "x");
-        let outcome = organizer(false)
-            .organize(&source, &f.library, &movie(), &parsed(), mode, false)
-            .expect("organized");
-        let OrganizeOutcome::Organized(path) = outcome else {
-            panic!("{outcome:?}")
-        };
-        assert_eq!(
-            path.to_string_lossy(),
-            format!(
-                "{}/Inception (2010) [tmdbid-27205]/Inception (2010) [tmdbid-27205].mkv",
-                f.library.display()
-            )
-        );
-        assert_eq!(read(&path), "x");
-    }
 }
 
 /// A library folder (not created) on another volume than the temporary folder, or `None` where there is none, and the
@@ -544,6 +522,77 @@ impl<F: Fn(&Path, FileIdentity) -> FileIdentity> MediaFileSystem for Disguised<F
     }
     fn delete(&self, path: &Path) -> io::Result<()> {
         PlatformFileSystem.delete(path)
+    }
+}
+
+#[test]
+fn a_hardlink_to_another_volume_fails_with_a_hint() {
+    let f = Fixture::new();
+    let source = write(&f.at("Inception.2010.1080p.mkv"), "movie");
+    let Some(link) = library_on_another_volume(&f) else {
+        return;
+    };
+    let error = create_hard_link(&source, &link).expect_err("linked across volumes");
+    assert!(
+        error
+            .to_string()
+            .ends_with(plexify::files::fs::CROSS_VOLUME_HINT),
+        "{error}"
+    );
+}
+
+#[test]
+fn the_volume_of_a_relative_library_that_isnt_there_yet_is_the_current_folders() {
+    let f = Fixture::new();
+    let source = write(&f.at("Inception.2010.1080p.mkv"), "movie");
+    // The current folder reads as another volume than every other one.
+    let disguised = Disguised {
+        identity: |path: &Path, identity: FileIdentity| FileIdentity {
+            volume: u64::from(path == Path::new(".")),
+            ..identity
+        },
+    };
+    let error = DefaultFileOrganizer::new(NamingStrategy::Jellyfin, false, Box::new(disguised))
+        .organize(
+            &source,
+            Path::new("plexify-no-such-library"),
+            &movie(),
+            &parsed(),
+            OperationMode::Hardlink,
+            true,
+        )
+        .expect_err("organized across volumes");
+    assert!(error.to_string().contains("another volume"), "{error}");
+}
+
+/// A name in the current folder, whose folder is deleted when dropped.
+struct RelativeFolder(PathBuf);
+
+impl RelativeFolder {
+    fn new() -> RelativeFolder {
+        RelativeFolder(PathBuf::from(format!(
+            "plexify-organizer-test-{}",
+            plexify::files::fs::random_hex()
+        )))
+    }
+}
+
+impl Drop for RelativeFolder {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+fn creates_a_library_given_by_a_bare_name_in_the_current_folder() {
+    for mode in MODES {
+        let (downloads, library) = (RelativeFolder::new(), RelativeFolder::new());
+        let source = write(&downloads.0.join("Inception.2010.1080p.mkv"), "movie");
+        let outcome = organizer(false)
+            .organize(&source, &library.0, &movie(), &parsed(), mode, false)
+            .expect("organized");
+        assert!(outcome.path().starts_with(&library.0), "{outcome:?}");
+        assert_eq!(read(outcome.path()), "movie");
     }
 }
 
@@ -921,6 +970,44 @@ fn removes_temporary_files_left_in_a_folder_before_writing_to_it() {
         .collect();
     expected.sort();
     assert_eq!(names(&folder), expected);
+}
+
+#[test]
+fn removes_temporary_files_from_every_folder_a_run_writes_to() {
+    let f = Fixture::new();
+    let LibraryMedia::Movie(first) = movie() else {
+        panic!("a movie")
+    };
+    let second = CanonicalMovie {
+        title: "Tenet".to_string(),
+        tmdb_id: Some("577922".to_string()),
+        ..first.clone()
+    };
+    let mut organizer = organizer(false);
+    for (index, media) in [first, second].into_iter().enumerate() {
+        let media = LibraryMedia::Movie(media);
+        let source = write(&f.at(&format!("{index}.mkv")), "movie");
+        let mut organize = |is_test_mode| {
+            organizer
+                .organize(
+                    &source,
+                    &f.library,
+                    &media,
+                    &parsed(),
+                    OperationMode::Hardlink,
+                    is_test_mode,
+                )
+                .expect("organized")
+        };
+        let target = f.library.join(if index == 0 {
+            "Inception (2010) [tmdbid-27205]"
+        } else {
+            "Tenet (2010) [tmdbid-577922]"
+        });
+        let leftover = write(&target.join(".plexify-0123abcd.tmp"), "movie");
+        assert_eq!(organize(false).path().parent(), Some(&*target));
+        assert_eq!(kind(&leftover), None, "{}", leftover.display());
+    }
 }
 
 #[test]

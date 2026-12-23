@@ -798,13 +798,13 @@
       "stderr": ""
     },
     {
-      "name": "destination with trailing slashes",
+      "name": "destination with a trailing slash",
       "args": [
         "missing-source",
-        "dest//sub//"
+        "dest/"
       ],
       "exit": 1,
-      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: dest//sub\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
+      "stdout": "Plexify 0.6.8 | mode: HARDLINK | template: Jellyfin | destination: dest\n---\nError: Source path does not exist: missing-source\n---\nDone: 0 organized, 0 skipped, 1 failed.\n",
       "stderr": ""
     },
     {

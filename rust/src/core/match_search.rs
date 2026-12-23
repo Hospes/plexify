@@ -10,7 +10,6 @@ use crate::domain::matching::ranker::{
 use crate::domain::matching::similarity::calculate_title_confidence;
 use crate::domain::model::{CanonicalMedia, MediaId, MediaSearchResult};
 use crate::domain::naming::path_formatter::is_named_by_id;
-use crate::kotlin::double;
 use crate::logging::Log;
 
 /// The kind of result a matcher takes from a search (Kotlin: the type `searchFor` filters by).
@@ -128,7 +127,7 @@ impl MatchSearch {
                 .all_titles()
                 .iter()
                 .map(|title| calculate_title_confidence(parsed_title, title))
-                .reduce(double::max)
+                .reduce(f64::max)
                 .expect("a record has its own title");
             let mut ranked = record.clone();
             match &mut ranked {

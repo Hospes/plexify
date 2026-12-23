@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use crate::core::processor::{MediaProcessor, Overrides, Stats, text_of};
+use crate::core::processor::{MediaProcessor, Overrides, Stats};
 use crate::core::repository::MetadataRepository;
 use crate::data::ErrorKind;
 use crate::data::tmdb::{Source, TmdbCredentials, TmdbHttp, TmdbProvider, TmdbTimeouts, Transport};
@@ -113,7 +113,7 @@ pub fn run(options: &Options, environment: Environment) -> Result<i32, Fatal> {
             ""
         },
         template.name(),
-        text_of(&options.destination)
+        options.destination.display()
     ));
     let overrides: Vec<String> = [
         options
