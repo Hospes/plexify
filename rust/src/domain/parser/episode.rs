@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::{release_group, release_tags};
+use super::{movie, release_group, release_tags};
 use crate::domain::model::{Episode, NumberedSeason};
 
 /// Tier 1: S01E01, s01e01, S1E1, S01.E01, S01E100, S2024E01, a revision (S01E05v2), and multi-episode files:
@@ -57,6 +57,9 @@ static SEASON_KEYWORD: LazyLock<Regex> = LazyLock::new(|| {
 /// "[26_END]", "[26 END]" once normalized. Square brackets only: "(500) Days of Summer" is a title.
 static BRACKET_EPISODE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)\[([0-9]{1,3})(?:[[:space:]]+END)?]").unwrap());
+/// A year in round brackets, as it closes a movie's title: "[02] The Bourne Supremacy (2004)".
+static YEAR_IN_PARENTHESES: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\(((?:19|20)[0-9]{2})\)").unwrap());
 /// Tier 3: the season from the folder name ("Season 2", "S02", "Show.S2"). The marker must start a Latin word,
 /// while one glued to a title in another script still counts ("進撃の巨人S2").
 static SEASON_FROM_DIR: LazyLock<fancy_regex::Regex> = LazyLock::new(|| {
@@ -207,13 +210,21 @@ pub fn parse(working_filename: &str, parent: Option<&str>, latest_year: i32) -> 
 
     // --- Tiers 3 & 4: a bracket episode [NN] ---
     if let Some(bracket) = BRACKET_EPISODE.captures(&normalized) {
-        let show_title = clean_show_title(&normalized[..bracket.get(0)?.start()]);
+        let marker = bracket.get(0)?.range();
+        let show_title = clean_show_title(&normalized[..marker.start]);
+        // Tier 3: the season from the folder name; none when there is none (tier 4)
+        let season = season_from_dir(parent);
+        if show_title.is_empty()
+            && season.is_none()
+            && is_titled_with_year(&normalized[marker.end..], latest_year)
+        {
+            return None;
+        }
         let episode = digits(&bracket[1]);
         let numbered_season = numbered_season(&show_title);
         return Some(build_episode(EpisodeBase {
             show_title,
-            // Tier 3: the season from the folder name; none when there is none (tier 4)
-            season: season_from_dir(parent),
+            season,
             episode,
             leading_group: leading_group(),
             scene_group: scene_group(),
@@ -225,6 +236,20 @@ pub fn parse(working_filename: &str, parent: Option<&str>, latest_year: i32) -> 
 
     // No tier matched: a movie's name
     None
+}
+
+/// Whether [text], what follows a number leading the name, is a movie's title and year: the number is then the
+/// movie's place in a collection ("[02] The Bourne Supremacy (2004)"). An episode has its show's title before the
+/// number ("Overlord [02] [1080p]"), or no title at all ("[02]"). Kotlin reads such a movie as an episode.
+fn is_titled_with_year(text: &str, latest_year: i32) -> bool {
+    YEAR_IN_PARENTHESES
+        .captures_iter(text)
+        .find(|year| release_tags::is_release_year(&year[1], latest_year))
+        .and_then(|year| year.get(0))
+        .is_some_and(|year| {
+            let title = &text[..year.start()];
+            !title.contains('[') && movie::has_title(title)
+        })
 }
 
 /// The title before the year that closes [text], and the year: [pattern] holds the year in its group.

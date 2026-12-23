@@ -129,7 +129,7 @@ fn title_and_year(name: &str, latest_year: i32) -> (String, Option<String>) {
 }
 
 /// Whether [text] holds a title: a letter or a digit, not only brackets and delimiters.
-fn has_title(text: &str) -> bool {
+pub(super) fn has_title(text: &str) -> bool {
     !normalized_title(text).is_empty()
 }
 
