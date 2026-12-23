@@ -4,7 +4,7 @@ mod files;
 
 use std::collections::{HashMap, HashSet};
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::{MAIN_SEPARATOR, Path, PathBuf};
 
 use files::{TempRoot, directory_symlink, symlink, write};
 use plexify::files::fs::{
@@ -12,7 +12,8 @@ use plexify::files::fs::{
     resolve_symbolic_link,
 };
 use plexify::files::name_order;
-use plexify::files::walk::{name, walk_files};
+use plexify::files::path::name;
+use plexify::files::walk::walk_files;
 
 /// Every file under [root], failing on anything unreadable, with the revisited directories.
 fn walk(root: &Path, file_system: &dyn MediaFileSystem) -> (Vec<PathBuf>, Vec<(PathBuf, PathBuf)>) {
@@ -447,7 +448,7 @@ fn delete_removes_a_symlink_but_not_its_target() {
 // Beyond the Kotlin scenarios: what Kotlin's file code does on each platform, pinned where std would differ.
 
 #[test]
-fn listing_and_walking_join_paths_with_a_slash_as_kotlin_does() {
+fn listing_and_walking_join_paths_with_the_systems_separator() {
     let root = TempRoot::new("plexify-walk-test");
     write(&root.path().join("Show").join("S01E01.mkv"), "x");
     let base = root.path().to_string_lossy().into_owned();
@@ -458,14 +459,19 @@ fn listing_and_walking_join_paths_with_a_slash_as_kotlin_does() {
         .iter()
         .map(|path| path.to_string_lossy().into_owned())
         .collect();
-    assert_eq!(listed, [format!("{base}/Show")]);
+    assert_eq!(listed, [format!("{base}{MAIN_SEPARATOR}Show")]);
 
     let (found, _) = walk(root.path(), &PlatformFileSystem);
     let found: Vec<String> = found
         .iter()
         .map(|path| path.to_string_lossy().into_owned())
         .collect();
-    assert_eq!(found, [format!("{base}/Show/S01E01.mkv")]);
+    assert_eq!(
+        found,
+        [format!(
+            "{base}{MAIN_SEPARATOR}Show{MAIN_SEPARATOR}S01E01.mkv"
+        )]
+    );
 }
 
 #[test]
@@ -476,7 +482,7 @@ fn a_failed_move_names_both_paths_and_the_platform_error() {
     let error = PlatformFileSystem
         .atomic_move(&missing, &target)
         .expect_err("nothing to move");
-    let cause = plexify::files::fs::os_message(&io::Error::from_raw_os_error(2));
+    let cause = io::Error::from_raw_os_error(2).to_string();
     assert_eq!(
         error.to_string(),
         format!(
@@ -486,7 +492,7 @@ fn a_failed_move_names_both_paths_and_the_platform_error() {
         )
     );
     if cfg!(windows) {
-        assert!(cause.ends_with(" (error 2)"), "{cause}");
+        assert!(cause.ends_with(" (os error 2)"), "{cause}");
     }
 }
 
@@ -511,7 +517,7 @@ fn a_move_doesnt_replace_a_file_another_program_has_open() {
     let error = PlatformFileSystem
         .atomic_move(&source, &target)
         .expect_err("MoveFileExW refuses an open target");
-    assert!(error.to_string().ends_with("(error 5)"), "{error}");
+    assert!(error.to_string().ends_with("(os error 5)"), "{error}");
     drop(open);
     assert_eq!(files::read(&target), "old");
     assert_eq!(files::read(&source), "new");
@@ -534,7 +540,7 @@ fn delete_fails_on_a_read_only_file_as_kotlin_does() {
         format!(
             "Can't delete '{}': {}",
             file.display(),
-            plexify::files::fs::os_message(&io::Error::from_raw_os_error(5))
+            io::Error::from_raw_os_error(5)
         )
     );
     assert!(file.exists());

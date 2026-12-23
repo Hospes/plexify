@@ -9,8 +9,7 @@ use super::fs::{
     CROSS_VOLUME_HINT, FileKind, MediaFileSystem, create_hard_link, is_same_file, random_hex,
     resolve_symbolic_link,
 };
-use super::path::{join, join_all};
-use super::walk::name;
+use super::path::{folder_of, name};
 use crate::domain::model::{CanonicalEpisode, CanonicalMovie, ParsedMediaInfo};
 use crate::domain::naming::path_formatter::{format_episode_path, format_movie_path};
 use crate::domain::naming::strategy::NamingStrategy;
@@ -92,12 +91,7 @@ fn is_temporary_name(name: &str) -> bool {
 /// (Windows MAX_PATH) that the target itself fits in. It has no video extension, so a media server scanning the
 /// library doesn't take it for a video.
 fn temporary_path(target: &Path, prefix: &str) -> PathBuf {
-    join(&parent(target), format!("{prefix}{}.tmp", random_hex()))
-}
-
-/// The folder [path] is in, as Kotlin's `Path.parent` gives it; "." for a bare name.
-fn parent(path: &Path) -> PathBuf {
-    super::path::parent(path).unwrap_or_else(|| PathBuf::from("."))
+    folder_of(target).join(format!("{prefix}{}.tmp", random_hex()))
 }
 
 fn other(message: String) -> io::Error {
@@ -161,7 +155,7 @@ impl DefaultFileOrganizer {
             ),
         }
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error.0))?;
-        Ok(join_all(parts))
+        Ok(parts.iter().collect())
     }
 
     /// Fails when [source] and [target] are on different volumes: neither a hardlink nor a rename can cross them, and
@@ -203,19 +197,17 @@ impl DefaultFileOrganizer {
     /// The volume of the folder holding [path], read from its nearest existing ancestor (a library folder may not
     /// exist yet), or `None` if none can be read. Each folder is read once per run.
     fn folder_volume(&mut self, path: &Path) -> Option<u64> {
-        let folder = parent(path);
-        if let Some(volume) = self.folder_volumes.get(&folder) {
+        let folder = folder_of(path);
+        if let Some(volume) = self.folder_volumes.get(folder) {
             return *volume;
         }
-        let mut ancestors: Vec<PathBuf> = std::iter::successors(Some(folder.clone()), |ancestor| {
-            super::path::parent(ancestor)
-        })
-        .collect();
-        if !folder.is_absolute() {
-            ancestors.push(PathBuf::from("."));
-        }
-        let volume = ancestors
-            .iter()
+        let volume = folder
+            .ancestors()
+            // The last ancestor of a relative path is empty: the current folder.
+            .map(|ancestor| match ancestor.as_os_str().is_empty() {
+                true => Path::new("."),
+                false => ancestor,
+            })
             .find(|ancestor| {
                 matches!(
                     self.file_system.kind(ancestor),
@@ -224,7 +216,7 @@ impl DefaultFileOrganizer {
             })
             .and_then(|ancestor| self.file_system.identity(ancestor))
             .map(|identity| identity.volume);
-        self.folder_volumes.insert(folder, volume);
+        self.folder_volumes.insert(folder.to_path_buf(), volume);
         volume
     }
 
@@ -345,7 +337,7 @@ impl FileOrganizer for DefaultFileOrganizer {
         mode: OperationMode,
         is_test_mode: bool,
     ) -> io::Result<OrganizeOutcome> {
-        let final_path = join(destination_root, self.relative_path(source, media, parsed)?);
+        let final_path = destination_root.join(self.relative_path(source, media, parsed)?);
 
         // A target an earlier file of this run claimed is never replaced: with MOVE that file has no other name. The
         // same file reached again (passed twice, or a hardlink of it) is in place. In test mode the claimant isn't at
@@ -394,10 +386,10 @@ impl FileOrganizer for DefaultFileOrganizer {
             return Ok(outcome);
         }
 
-        let folder = parent(&final_path);
-        self.file_system.create_directories(&folder)?;
-        if self.cleaned_folders.insert(folder.clone()) {
-            self.delete_leftover_temporary_files(&folder);
+        let folder = folder_of(&final_path);
+        self.file_system.create_directories(folder)?;
+        if self.cleaned_folders.insert(folder.to_path_buf()) {
+            self.delete_leftover_temporary_files(folder);
         }
 
         match mode {

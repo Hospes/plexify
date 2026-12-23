@@ -2,8 +2,6 @@
 //! `core/`).
 
 pub mod fs;
-mod glibc_errors;
-mod libgen;
 pub mod name_order;
 pub mod organizer;
 pub mod path;

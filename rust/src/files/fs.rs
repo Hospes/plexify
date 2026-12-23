@@ -8,8 +8,6 @@ use std::hash::{BuildHasher, Hasher};
 use std::io;
 use std::path::{Path, PathBuf};
 
-use super::path::join;
-
 /// Appended to the platform error when a hardlink fails because source and destination are on different volumes.
 pub const CROSS_VOLUME_HINT: &str =
     " (source and destination must be on the same volume/partition)";
@@ -75,11 +73,7 @@ impl MediaFileSystem for PlatformFileSystem {
             |error: io::Error| failure(&format!("Can't list '{}'", directory.display()), &error);
         fs::read_dir(directory)
             .map_err(fail)?
-            .map(|entry| {
-                entry
-                    .map(|entry| join(directory, entry.file_name()))
-                    .map_err(fail)
-            })
+            .map(|entry| entry.map(|entry| entry.path()).map_err(fail))
             .collect()
     }
 
@@ -127,13 +121,12 @@ pub fn resolve_symbolic_link(path: &Path) -> io::Result<Option<PathBuf>> {
 pub fn create_hard_link(source: &Path, destination: &Path) -> io::Result<()> {
     let existing = resolve_symbolic_link(source)?.unwrap_or_else(|| source.to_path_buf());
     fs::hard_link(&existing, destination).map_err(|error| {
-        let message = os_message(&error);
-        let message = if platform::is_cross_volume(&error) {
-            message + CROSS_VOLUME_HINT
+        let hint = if platform::is_cross_volume(&error) {
+            CROSS_VOLUME_HINT
         } else {
-            message
+            ""
         };
-        io::Error::new(error.kind(), message)
+        io::Error::new(error.kind(), format!("{error}{hint}"))
     })
 }
 
@@ -149,27 +142,10 @@ fn move_failure(source: &Path, destination: &Path, error: &io::Error) -> io::Err
     )
 }
 
-/// [error] retold as "[context]: [the platform's message]".
+/// [error] retold as "[context]: [the system's message]", which ends with its code ("(os error 5)"): the text alone
+/// is localized on Windows and hard to look up.
 pub fn failure(context: &str, error: &io::Error) -> io::Error {
-    io::Error::new(error.kind(), format!("{context}: {}", os_message(error)))
-}
-
-/// The platform's description of [error]: glibc's `strerror` text on Linux, whichever C library this build uses, and on
-/// Windows the system message with its code ("Access is denied. (error 5)"), whose text alone is localized and hard to
-/// look up.
-pub fn os_message(error: &io::Error) -> String {
-    let Some(code) = error.raw_os_error() else {
-        return error.to_string();
-    };
-    if cfg!(windows) {
-        let text = error.to_string();
-        let text = text
-            .strip_suffix(&format!(" (os error {code})"))
-            .unwrap_or(&text);
-        format!("{text} (error {code})")
-    } else {
-        super::glibc_errors::message(code)
-    }
+    io::Error::new(error.kind(), format!("{context}: {error}"))
 }
 
 /// Eight hex digits at random, for a temporary name.
@@ -329,7 +305,7 @@ mod platform {
         code(error) == Some(ERROR_NOT_SAME_DEVICE)
     }
 
-    /// The error of the Win32 call just made, as "[context]: [message] (error N)".
+    /// The error of the Win32 call just made, retold with its [context].
     fn last_error(context: &str) -> io::Error {
         failure(context, &io::Error::last_os_error())
     }
@@ -464,8 +440,11 @@ mod platform {
         match kind(path)? {
             Some(FileKind::Directory) => return Ok(()),
             None => {
-                if let Some(parent) = crate::files::path::parent(path) {
-                    create_directories(&parent)?;
+                if let Some(parent) = path
+                    .parent()
+                    .filter(|parent| !parent.as_os_str().is_empty())
+                {
+                    create_directories(parent)?;
                 }
             }
             Some(FileKind::DanglingLink) => {
@@ -585,14 +564,11 @@ mod tests {
     }
 
     #[test]
-    fn a_platform_failure_names_its_message_and_on_windows_its_code() {
+    fn a_platform_failure_names_its_context_message_and_code() {
         let error = io::Error::from_raw_os_error(2);
         let message = failure("Can't read 'x'", &error).to_string();
         assert!(message.starts_with("Can't read 'x': "), "{message}");
-        assert!(!message.contains("os error"), "{message}");
-        if cfg!(windows) {
-            assert!(message.ends_with("(error 2)"), "{message}");
-        }
+        assert!(message.ends_with("(os error 2)"), "{message}");
         assert_eq!(random_hex().len(), 8);
     }
 

@@ -7,7 +7,7 @@
 //! lines in between. What skips the file, it returns ([`Resolution::Skipped`]) for the caller to report and count.
 
 use std::collections::HashSet;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use super::repository::MetadataRepository;
 use super::state::{SeasonKey, ShowIdentity, ShowKey, ShowStates, identity};
@@ -17,7 +17,7 @@ use crate::domain::episode_group::{self, Resolution as GroupResolution};
 use crate::domain::matching::ranker::RankedMatch;
 use crate::domain::matching::scoring::MAX_FALLBACK_SHOWS;
 use crate::domain::model::{CanonicalEpisode, CanonicalShow, Episode};
-use crate::files::path::{name, parent};
+use crate::files::path::{folder_of, name};
 use crate::logging::Log;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,7 +31,7 @@ pub enum Resolution {
 pub struct EpisodeResolver {
     // Directories already warned about missing season numbers, to avoid repeating the warning for every episode file
     // of the same release.
-    season_warned_dirs: HashSet<String>,
+    season_warned_dirs: HashSet<PathBuf>,
     // Provider shows (by identity) and seasons already reported as mapped (or unmappable) through episode groups.
     episode_group_notices: HashSet<(ShowIdentity, i32)>,
 }
@@ -75,11 +75,10 @@ impl EpisodeResolver {
                     describe_show(&candidates[0])
                 )));
             }
-            let folder = parent(source).map_or_else(
-                || name(source),
-                |parent| parent.to_string_lossy().into_owned(),
-            );
-            if self.season_warned_dirs.insert(folder) {
+            if self
+                .season_warned_dirs
+                .insert(folder_of(source).to_path_buf())
+            {
                 log.status(
                     "Warning: No season number found in filenames, defaulting to Season 1 (use -s/--season to set it \
                      explicitly).",

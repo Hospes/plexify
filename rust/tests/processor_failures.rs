@@ -10,7 +10,7 @@ use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use plexify::core::processor::{Overrides, Stats, relative_to, text_of};
+use plexify::core::processor::{Overrides, Stats, relative_to};
 use plexify::data::tmdb::{
     HttpRequest, HttpResponse, Source, TmdbCredentials, TmdbHttp, TmdbProvider, TmdbTimeouts,
     Transport, TransportError,
@@ -22,7 +22,6 @@ use plexify::domain::model::{
 };
 use plexify::domain::naming::strategy::NamingStrategy;
 use plexify::files::organizer::{LibraryMedia, OperationMode};
-use plexify::files::path::{join, join_all, path};
 use processor::{
     FakeTmdb, Options, ProcessorRun, RecordingOrganizer, SharedTmdb, captured, illegal_state,
     movie_result, processor, run_processor, show_result, temporary_root,
@@ -38,7 +37,7 @@ fn process_source(sources: &[PathBuf], is_test_mode: bool) -> Stats {
         Overrides::default(),
     );
     let (log, _) = captured(false);
-    let library = join(&system_temporary_directory(), "plexify-library");
+    let library = std::env::temp_dir().join("plexify-library");
     for source in sources {
         processor.process(
             &log,
@@ -49,11 +48,6 @@ fn process_source(sources: &[PathBuf], is_test_mode: bool) -> Stats {
         );
     }
     processor.stats()
-}
-
-/// Kotlin's `SystemTemporaryDirectory`.
-fn system_temporary_directory() -> PathBuf {
-    path(std::env::temp_dir().into_os_string())
 }
 
 /// A run with the Plex template.
@@ -855,7 +849,7 @@ fn the_first_request_after_the_search_is_the_imdb_lookup_with_the_plex_template(
 #[test]
 fn a_missing_source_counts_as_failed() {
     for is_test_mode in [true, false] {
-        let missing = join(&temporary_root("plexify-missing"), "Movie (2020).mkv");
+        let missing = temporary_root("plexify-missing").join("Movie (2020).mkv");
         let stats = process_source(&[missing], is_test_mode);
         assert_eq!(1, stats.failed(), "test mode: {is_test_mode}");
         assert_eq!(0, stats.skipped(), "test mode: {is_test_mode}");
@@ -865,10 +859,7 @@ fn a_missing_source_counts_as_failed() {
 #[test]
 fn a_source_that_can_t_be_examined_counts_as_failed() {
     // No file system accepts a name this long: Linux fails with ENAMETOOLONG, Windows with an invalid-name error.
-    let stats = process_source(
-        &[join(&system_temporary_directory(), "x".repeat(300))],
-        true,
-    );
+    let stats = process_source(&[std::env::temp_dir().join("x".repeat(300))], true);
     assert_eq!(1, stats.failed());
     assert_eq!(0, stats.skipped());
 }
@@ -876,7 +867,7 @@ fn a_source_that_can_t_be_examined_counts_as_failed() {
 #[test]
 fn each_missing_source_counts_once() {
     let dir = temporary_root("plexify-missing");
-    let stats = process_source(&[join(&dir, "a.mkv"), join(&dir, "b")], true);
+    let stats = process_source(&[dir.join("a.mkv"), dir.join("b")], true);
     assert_eq!(2, stats.failed());
 }
 
@@ -885,8 +876,7 @@ fn each_missing_source_counts_once() {
 #[test]
 fn a_source_that_is_a_broken_symlink_counts_as_failed() {
     let root = files::TempRoot::new("plexify-dangling-source-test");
-    let root_path = path(root.path().as_os_str().to_owned());
-    let source = join(&root_path, "Inception.2010.1080p.mkv");
+    let source = root.path().join("Inception.2010.1080p.mkv");
     if files::symlink(&source, "missing.mkv").is_none() {
         return;
     }
@@ -904,7 +894,7 @@ fn a_source_that_is_a_broken_symlink_counts_as_failed() {
     processor.process(
         &log,
         &source,
-        &join(&root_path, "library"),
+        &root.path().join("library"),
         OperationMode::Hardlink,
         true,
     );
@@ -917,75 +907,47 @@ fn a_source_that_is_a_broken_symlink_counts_as_failed() {
 
 // --- RelativePathTest ---
 
-const EPISODE: [&str; 3] = [
-    "Breaking Bad (2008) [tmdbid-1396]",
-    "Season 01",
-    "Breaking Bad (2008) - S01E01 - Pilot.mkv",
-];
-
-fn expected() -> String {
-    text_of(&join_all(EPISODE))
-}
-
-/// Kotlin's `Path(base, *parts)`.
-fn under(base: &Path, parts: &[&str]) -> PathBuf {
-    parts
-        .iter()
-        .fold(base.to_path_buf(), |parent, part| join(&parent, part))
-}
-
-/// Kotlin's `Path.relativeTo(root)`.
-fn relative(full: &Path, root: &Path) -> String {
-    relative_to(&text_of(full), &text_of(root))
-}
-
 #[test]
-fn strips_a_relative_destination_root() {
-    let library = path("library");
-    assert_eq!(expected(), relative(&under(&library, &EPISODE), &library));
-}
-
-#[test]
-fn strips_an_absolute_destination_root() {
-    let library = path("/mnt/library");
-    assert_eq!(expected(), relative(&under(&library, &EPISODE), &library));
-}
-
-#[test]
-fn strips_a_destination_root_given_with_a_trailing_separator() {
-    let library = path("library");
-    assert_eq!(
-        expected(),
-        relative(&under(&library, &EPISODE), &path("library/"))
+fn a_target_is_shown_without_the_library_it_is_in() {
+    let episode = Path::new(
+        "Breaking Bad (2008) [tmdbid-1396]/Season 01/Breaking Bad (2008) - S01E01 - Pilot.mkv",
     );
+    for library in [
+        "library",
+        "library/",
+        "/mnt/library",
+        "./library",
+        ".",
+        "../library",
+        "",
+    ] {
+        let library = Path::new(library);
+        assert_eq!(
+            relative_to(&library.join(episode), library),
+            episode,
+            "{library:?}"
+        );
+    }
+}
+
+#[cfg(windows)]
+#[test]
+fn a_target_is_shown_without_its_windows_library() {
+    let target = Path::new(r"D:\Movies\Inception (2010)\Inception (2010).mkv");
+    for library in [r"D:\Movies", r"D:\Movies\", "D:/Movies"] {
+        assert_eq!(
+            relative_to(target, Path::new(library)),
+            Path::new(r"Inception (2010)\Inception (2010).mkv")
+        );
+    }
 }
 
 #[test]
-fn strips_a_windows_destination_root_with_backslashes() {
-    let target = path(r"D:\Movies\Inception (2010)\Inception (2010).mkv");
-    assert_eq!(
-        r"Inception (2010)\Inception (2010).mkv",
-        relative(&target, &path(r"D:\Movies"))
-    );
-    assert_eq!(
-        r"Inception (2010)\Inception (2010).mkv",
-        relative(&target, &path(r"D:\Movies\"))
-    );
-}
-
-#[test]
-fn keeps_the_full_path_when_it_is_not_under_the_root() {
-    let library = path("library");
-    let sibling = join_all(["library-old", "Movie.mkv"]);
-    assert_eq!(text_of(&sibling), relative(&sibling, &library));
-    let elsewhere = join_all(["other", "Movie.mkv"]);
-    assert_eq!(text_of(&elsewhere), relative(&elsewhere, &library));
-}
-
-#[test]
-fn keeps_the_full_path_when_it_is_the_root_itself() {
-    let library = path("library");
-    assert_eq!(text_of(&library), relative(&library, &library));
+fn a_path_that_is_not_in_the_library_is_shown_in_full() {
+    for path in ["library-old/Movie.mkv", "other/Movie.mkv", "library"] {
+        let path = Path::new(path);
+        assert_eq!(relative_to(path, Path::new("library")), path);
+    }
 }
 
 // --- UnsupportedSourceTest (Linux) ---
@@ -997,7 +959,6 @@ mod unsupported_source {
     use std::path::{Path, PathBuf};
 
     use plexify::files::fs::{MediaFileSystem, PlatformFileSystem};
-    use plexify::files::path::join;
 
     use super::{process_source, temporary_root};
 
@@ -1011,7 +972,7 @@ mod unsupported_source {
     #[test]
     fn a_source_that_can_t_be_examined_counts_as_failed() {
         with_locked_directory(|dir| {
-            let source = join(dir, "Movie (2020).mkv");
+            let source = dir.join("Movie (2020).mkv");
             // Not "doesn't exist".
             assert!(PlatformFileSystem.kind(&source).is_err());
             let stats = process_source(&[source], true);
@@ -1042,8 +1003,8 @@ mod unsupported_source {
     /// its own. Does nothing as root, who can read anything.
     fn with_locked_directory(block: impl FnOnce(&Path)) {
         let parent = temporary_root("plexify-locked");
-        let dir = join(&parent, "Movie (2020)");
-        let movie = join(&dir, "Movie (2020).mkv");
+        let dir = parent.join("Movie (2020)");
+        let movie = dir.join("Movie (2020).mkv");
         fs::create_dir_all(&dir).expect("the folder");
         // A new folder belongs to the user the test runs as: uid 0 is root (Kotlin asks geteuid()).
         if fs::metadata(&parent).expect("the folder").uid() == 0 {

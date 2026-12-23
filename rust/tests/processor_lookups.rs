@@ -235,10 +235,8 @@ fn a_show_found_by_id_has_no_runner_up_for_a_season_it_lacks() {
 }
 
 #[test]
-fn a_dot_closing_the_source_folder_is_the_folder_name_the_file_is_read_with() {
-    // Kotlin cuts a path's text for its parent, so the file's folder is `Season 01/.`, named ".", and the folder above
-    // it is `Season 01`: neither gives the season or the show's ID, so the title is searched (found in the review of
-    // PR #172; Rust's own `Path::parent` would drop the dot and read both).
+fn a_dot_closing_the_source_folder_doesn_t_hide_the_folder_names() {
+    // Kotlin takes "." for the folder's name, so it reads neither the season nor the show's ID.
     let (run, fake) = run(
         hack_tmdb(),
         &["hack (2002) - 01.mkv"],
@@ -249,17 +247,13 @@ fn a_dot_closing_the_source_folder_is_the_folder_name_the_file_is_read_with() {
     );
 
     let calls = fake.calls();
+    assert_eq!(calls.id_lookups, strings(&["tmdb-8864"]));
+    assert!(calls.searched_titles.is_empty());
+    assert_eq!(calls.season_fetches, strings(&["8864:1"]));
     assert!(
-        calls.id_lookups.is_empty(),
-        "{:?}\n{}",
-        calls.id_lookups,
-        run.output.join("\n")
-    );
-    assert_eq!(calls.searched_titles, strings(&["hack"]));
-    assert!(
-        run.output
+        !run.output
             .iter()
-            .any(|line| line.contains("No season number found in filenames")),
+            .any(|line| line.contains("No season number")),
         "{}",
         run.output.join("\n")
     );

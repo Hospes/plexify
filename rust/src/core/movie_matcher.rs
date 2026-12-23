@@ -9,7 +9,6 @@ use super::repository::MetadataRepository;
 use crate::data::MetadataResult;
 use crate::domain::matching::ranker::RankedMatch;
 use crate::domain::model::{CanonicalMedia, CanonicalMovie, MediaSearchResult, Movie};
-use crate::kotlin::double;
 use crate::logging::Log;
 
 /// The movie a file is, or why it has none.
@@ -195,12 +194,42 @@ fn compare_copies(a: &MediaSearchResult, b: &MediaSearchResult) -> Ordering {
     a.alternative_titles
         .len()
         .cmp(&b.alternative_titles.len())
-        .then_with(|| double::compare(a.match_confidence, b.match_confidence))
+        .then_with(|| a.match_confidence.total_cmp(&b.match_confidence))
 }
 
 fn best_year(ranking: &[RankedMatch]) -> Option<String> {
     match ranking.first().map(|best| &best.media) {
         Some(CanonicalMedia::Movie(movie)) => movie.year.map(|year| year.to_string()),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::model::SearchResult;
+
+    #[test]
+    fn a_record_both_searches_found_keeps_the_copy_with_more_aliases_then_the_higher_confidence() {
+        let copy = |title: &str, aliases: usize, match_confidence: f64| {
+            MediaSearchResult::Movie(SearchResult {
+                title: title.to_string(),
+                tmdb_id: Some("1".to_string()),
+                alternative_titles: vec!["Alias".to_string(); aliases],
+                match_confidence,
+                ..SearchResult::default()
+            })
+        };
+        let kept = |first, later| {
+            merged_with(vec![first], vec![later])[0]
+                .common()
+                .title
+                .clone()
+        };
+        assert_eq!(kept(copy("a", 0, 90.0), copy("b", 1, 10.0)), "b");
+        assert_eq!(kept(copy("a", 1, 10.0), copy("b", 0, 90.0)), "a");
+        assert_eq!(kept(copy("a", 1, 10.0), copy("b", 1, 90.0)), "b");
+        assert_eq!(kept(copy("a", 1, 90.0), copy("b", 1, 10.0)), "a");
+        assert_eq!(kept(copy("a", 1, 50.0), copy("b", 1, 50.0)), "a");
     }
 }

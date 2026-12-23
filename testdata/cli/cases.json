@@ -592,10 +592,10 @@
     ]
   },
   {
-    "name": "destination with trailing slashes",
+    "name": "destination with a trailing slash",
     "args": [
       "missing-source",
-      "dest//sub//"
+      "dest/"
     ]
   },
   {

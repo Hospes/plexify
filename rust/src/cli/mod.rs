@@ -208,7 +208,7 @@ fn parse(args: &[String], env: &Env) -> Result<Request, clap::Error> {
         tmdb_access_token: args
             .tmdb_access_token
             .or_else(|| env("TMDB_API_ACCESS_TOKEN")),
-        sources: sources.iter().map(path).collect(),
+        sources: sources.iter().map(|source| path(source)).collect(),
         // On Windows, `"D:\Library\"` arrives with its closing quote: the backslash escapes it.
         destination: path(destination.strip_suffix('"').unwrap_or(destination)),
         mode: args.mode,

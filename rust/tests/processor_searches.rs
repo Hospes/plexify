@@ -20,7 +20,6 @@ use plexify::domain::model::{
     CanonicalMovie, CanonicalShow, Database, MediaId, MediaSearchResult, SearchResult, SeasonTitles,
 };
 use plexify::domain::naming::strategy::NamingStrategy;
-use plexify::kotlin::double;
 use plexify::logging::Log;
 use processor::{
     FakeTmdb, Options, ProcessorRun, SharedTmdb, ShowExtras, movie_result, movie_result_with,
@@ -1108,7 +1107,7 @@ fn best_confidence(result: &MediaSearchResult, query: &str) -> f64 {
         .all_titles()
         .iter()
         .map(|title| calculate_title_confidence(query, title))
-        .reduce(double::max)
+        .reduce(f64::max)
         .expect("a title")
 }
 
