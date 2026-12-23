@@ -19,7 +19,7 @@ serde_json = "1"
 curl = { version = "0.4.49", default-features = false, features = ["static-curl", "ssl"] }
 # File identities and symlink tags, which std doesn't expose on Windows (src/files/fs.rs), and the command line as
 # msvcrt.dll splits it (src/platform/args.rs).
-windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_LibraryLoader", "Win32_System_SystemServices"] }
+windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_LibraryLoader", "Win32_System_SystemServices"] }
 
 [target.'cfg(not(windows))'.dependencies]
 ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-provider", "gzip", "socks-proxy"] }
@@ -30,7 +30,7 @@ percent-encoding = "2"
 
 [target.'cfg(windows)'.dev-dependencies]
 # The tests also make a WSL symlink, which needs the reparse-point control call.
-windows-sys = { version = "0.61.2", features = ["Win32_System_IO", "Win32_System_Ioctl"] }
+windows-sys = { version = "0.101.0", features = ["Win32_System_IO", "Win32_System_Ioctl"] }
 
 [profile.release]
 opt-level = "z"     # optimize for size
