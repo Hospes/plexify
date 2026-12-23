@@ -56,7 +56,7 @@ impl MovieMatcher<'_> {
 
     /// Whether [best] is surely the movie of [parsed], whose number may be an episode's: a similar title, a year that
     /// fits, no ID in the path that names something else, and no show the name may mean ([`may_mean`]). Fails when a
-    /// lookup of the shows' aliases failed and no show resembles the name by its own title.
+    /// lookup of the shows' aliases failed and no show resembles the name by a title already known.
     fn is_sure_match(&self, log: &Log, parsed: &Movie, best: &RankedMatch) -> MetadataResult<bool> {
         // Its movie would have been the match: the ID may be the show's.
         if parsed.media_id.is_some() {

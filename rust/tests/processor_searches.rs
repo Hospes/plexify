@@ -661,10 +661,10 @@ fn a_numbered_name_that_may_be_a_shows_is_skipped() {
         "[05] Monster (2004).mkv",
         // ... or as well
         "[01] Death Note (2006).mkv",
-        // The year is a later season's: the show's title is closer than the movie's
+        // The year is a later season's: the show's title is closer than the movie's, though another show scores better
         "[05] The Boys (2020).mkv",
         // ... or as close, next to a movie from another year
-        "[05] Vikings (2014).mkv",
+        "[05] Vikings (2016).mkv",
         // Only a show is found
         "[01] Dark (2017).mkv",
         // No show is found, but the movie is only alike, or has no year
@@ -698,7 +698,8 @@ fn a_numbered_name_that_may_be_a_shows_is_skipped() {
                 "the boys",
                 vec![
                     movie_result("For the Boys", Some("2020"), "1"),
-                    show_result("The Boys", Some("2019"), "76479"),
+                    show_result("Four Boys", Some("2020"), "3"),
+                    show_result("The Boys", Some("2010"), "76479"),
                 ],
             ),
             (
