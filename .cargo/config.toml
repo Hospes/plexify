@@ -1,0 +1,5 @@
+# Windows: link the C runtime statically, so plexify.exe runs on a clean Windows without the Visual C++
+# Redistributable (VCRUNTIME140.dll). A RUSTFLAGS variable
+# replaces this setting, so add the flag to it when you set one.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

@@ -1,14 +1,13 @@
-# One grouped pull request per ecosystem per month. CI must pass and the PR needs an
-# approval (main – review ruleset) before it merges.
+# One grouped pull request per ecosystem per month. CI must pass before it merges.
 # Commit messages follow Conventional Commits so the release notes skip them:
-# build(deps): ... for Cargo, ci(deps): ... for GitHub Actions.
+# build(deps): ... for Cargo and the Rust version, ci(deps): ... for GitHub Actions.
 #
 # Not covered, bump by hand: the Gemini CLI version and model pinned as inputs in
 # .github/workflows/release.yml (Dependabot only reads the `uses:` line).
 version: 2
 updates:
   - package-ecosystem: cargo
-    directory: /rust
+    directory: /
     schedule:
       interval: monthly
     commit-message:
@@ -18,8 +17,17 @@ updates:
       cargo:
         patterns: ["*"]
 
+  # The Rust version pinned in rust-toolchain.toml.
+  - package-ecosystem: rust-toolchain
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: build
+      include: scope
+
   - package-ecosystem: github-actions
-    # "/" covers .github/workflows; the composite action pins actions of its own.
+    # "/" covers .github/workflows; the composite actions pin actions of their own.
     directories: ["/", "/.github/actions/*"]
     schedule:
       interval: monthly

@@ -870,27 +870,27 @@
   },
   {
     "name": "wildcard in a value",
-    "raw": "-s ../testdata/cli/files/b*.txt s d",
+    "raw": "-s testdata/cli/files/b*.txt s d",
     "os": "windows"
   },
   {
     "name": "quoted wildcard is expanded too",
-    "raw": "-s \"../testdata/cli/files/goo?.txt\" s d",
+    "raw": "-s \"testdata/cli/files/goo?.txt\" s d",
     "os": "windows"
   },
   {
     "name": "wildcard with several matches",
-    "raw": "-m ../testdata/cli/files/e*.txt",
+    "raw": "-m testdata/cli/files/e*.txt",
     "os": "windows"
   },
   {
     "name": "wildcard with backslashes",
-    "raw": "-s ..\\testdata\\cli\\files\\n*.txt s d",
+    "raw": "-s testdata\\cli\\files\\n*.txt s d",
     "os": "windows"
   },
   {
     "name": "wildcard that matches nothing stays",
-    "raw": "-s ../testdata/cli/files/zz*.txt s d",
+    "raw": "-s testdata/cli/files/zz*.txt s d",
     "os": "windows"
   },
   {
@@ -920,7 +920,7 @@
   },
   {
     "name": "arguments after a wildcard",
-    "raw": "../testdata/cli/files/*.txt -s x",
+    "raw": "testdata/cli/files/*.txt -s x",
     "os": "windows"
   }
 ]

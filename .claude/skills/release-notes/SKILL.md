@@ -5,7 +5,7 @@ description: Generate release notes for a Plexify release in two formats — Git
 
 # Release notes
 
-Generate clear, accurate release notes for **Plexify** (Kotlin/Native CLI, Windows + Linux) in two formats: **GitHub Release** (technical) and **plain-text announcement** (for forums, Reddit, chats). **Output only — never publish or create tags.**
+Generate clear, accurate release notes for **Plexify** (a command-line tool written in Rust, for Windows and Linux) in two formats: **GitHub Release** (technical) and **plain-text announcement** (for forums, Reddit, chats). **Output only — never publish or create tags.**
 
 How releases work: the user pushes a semver tag (e.g. `0.2.1`), and `.github/workflows/release.yml` builds the binaries, has Gemini CLI follow this skill in **CI mode** to write the GitHub notes, checks them with `scripts/validate-release-notes.sh`, and creates the GitHub Release with both. Interactively, use the skill to preview notes and pick the version *before* tagging, to write the plain-text announcement, or to rewrite the notes of a release that fell back to GitHub's generated ones.
 
@@ -49,7 +49,7 @@ Commits follow **Conventional Commits** (`<type>(<scope>)?: <summary>`, scopes: 
 | `refactor` | Excluded — unless the diff shows a user-visible change, then reclassify it as a bug fix or new feature |
 | `docs`, `test`, `build`, `ci`, `chore` (incl. `build(deps)` / `ci(deps)` dependency bumps) | Excluded from release notes |
 
-Platform notes: the code is cross-platform from a single codebase, so changes are **not** tagged per platform. Only if a change touches solely `windowsMain`/`mingwX64` or `linuxMain`/`linuxX64` source sets (or one platform's packaging), prefix that bullet with `[Windows]` or `[Linux]`.
+Platform notes: the code is cross-platform from a single codebase, so changes are **not** tagged per platform. Only if a change touches solely code under `cfg(windows)` or `cfg(not(windows))` (or one platform's packaging), prefix that bullet with `[Windows]` or `[Linux]`.
 
 ## STEP 3 — Accuracy guardrails (both formats)
 

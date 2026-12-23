@@ -9,62 +9,66 @@ permissions:
   contents: read
 
 # A new push to a pull request makes its previous run pointless. Runs on main always
-# finish, so every merged commit gets a result and seeds the caches.
+# finish, so every merged commit gets a result, which the release gate needs.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  GRADLE_OPTS: -Dorg.gradle.jvmargs="-XX:MaxMetaspaceSize=2g -Xmx6g"
+  CARGO_TERM_COLOR: always
+  # Lint warnings fail clippy and every build, Clippy's included (Cargo's build.warnings
+  # setting, which the Clippy book recommends since Cargo 1.97).
+  CARGO_BUILD_WARNINGS: deny
 
 jobs:
-  # Job names are required status checks in the "main – safety" ruleset:
-  # renaming one means updating the ruleset too.
-  linux:
-    name: Build & test (Linux)
-    runs-on: ubuntu-latest
+  # Job names are required status checks in the "main – safety" ruleset, and the release
+  # gate looks for them (scripts/check-ci-passed.sh): renaming one means updating both.
+  build:
+    name: Build & test (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      # The same runners as in release.yml: they decide what is built (setup-build).
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-latest
+          - name: Linux arm64
+            os: ubuntu-24.04-arm
+          - name: Windows
+            os: windows-latest
     steps:
+      # The build runs third-party build scripts (ring, curl-sys): keep the token out
+      # of the checkout.
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up build
         id: setup
         uses: ./.github/actions/setup-build
 
-      # Tests are native binaries; linuxX64Test covers all commonMain logic. arm64
-      # cannot run on this runner, but linking its test binary catches link-time
-      # failures (like the Clikt duplicate symbol) before a release does.
-      - name: Run tests
-        run: ./gradlew linuxX64Test linkDebugTestLinuxArm64 --no-daemon --stacktrace
+      - name: Check formatting
+        run: cargo fmt --check
 
-      - name: Save Kotlin/Native toolchain
-        if: github.ref == 'refs/heads/main' && steps.setup.outputs.konan-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: ~/.konan
-          key: ${{ steps.setup.outputs.konan-key }}
-
-  # Windows has its own platform code (hardlinks via Win32) and its own linker,
-  # so a Windows-only break must surface here, not after a release tag.
-  windows:
-    name: Build & test (Windows)
-    runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up build
-        id: setup
-        uses: ./.github/actions/setup-build
+      - name: Lint
+        run: cargo clippy --all-targets --locked
 
       - name: Run tests
-        run: ./gradlew.bat windowsTest --no-daemon --stacktrace
+        run: cargo test --locked
 
-      - name: Save Kotlin/Native toolchain
-        if: github.ref == 'refs/heads/main' && steps.setup.outputs.konan-hit != 'true'
-        uses: actions/cache/save@v6
+      # Released Linux binaries are static (musl), which the tests above don't build.
+      - name: Run tests (static Linux target)
+        if: runner.os == 'Linux'
+        run: cargo test --locked --target ${{ steps.setup.outputs.target }}
+
+      # The release build itself, without a TMDB key: a problem shows here, not after a
+      # tag. The archive can be downloaded from the run to try a pull request.
+      - name: Build and pack the release file
+        uses: ./.github/actions/build-release
         with:
-          path: ~/.konan
-          key: ${{ steps.setup.outputs.konan-key }}
+          target: ${{ steps.setup.outputs.target }}
+          asset: ${{ steps.setup.outputs.asset }}
+          retention-days: 7
