@@ -178,10 +178,10 @@ impl MatchSearch {
 
     /// The year closing a name read as part of its title: "[title] [year]" searched as the whole title, after the
     /// search for [title] found [found], ranked as [ranking] with no match from [year] ([no_match] says so in verbose
-    /// mode). Only a result whose title has the year counts: this search has no year to rule out the
-    /// namesakes the first one rejected ("Dracula" for "Dracula 1974"). Its match wins if it scores higher; else [ranking]
-    /// stands, and its miss, if any, is reported. Gives every result found, with the ranked candidates. Fails when the
-    /// search failed and [ranking] has no candidate.
+    /// mode). Only a result whose title has the year counts: this search has no year to rule out the namesakes the
+    /// first one rejected ("Dracula" for "Dracula 1974"). Its match wins if it scores higher; else [ranking] stands,
+    /// and its miss, if any, is reported. Gives every result found, with the ranked candidates. Fails when the search
+    /// failed and [ranking] has no candidate.
     #[allow(clippy::too_many_arguments)]
     pub fn with_year_in_title(
         &self,

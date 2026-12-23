@@ -298,10 +298,10 @@ impl DefaultFileOrganizer {
     /// Deletes temporary files left in [folder] by a run that was killed between creating one and renaming it into
     /// place: a hardlink to a source file, so only that name is removed. Files are organized one at a time and each
     /// operation removes its own temporary file, so any found here are leftovers. (A second Plexify writing to the same
-    /// folder at that moment would lose its temporary file; its replacement would fail and keep the old file.) A symlink
-    /// being moved has a name of its own ([`MOVED_LINK_PREFIX`]) and is never deleted: it is the user's only link to its file. Versions before
-    /// 0.6.1 moved it under this name, so a symlink here is never deleted either. Failures are ignored: the file is
-    /// tried again on the next run.
+    /// folder at that moment would lose its temporary file; its replacement would fail and keep the old file.) A
+    /// symlink being moved has a name of its own ([`MOVED_LINK_PREFIX`]) and is never deleted: it is the user's only
+    /// link to its file. Versions before 0.6.1 moved it under this name, so a symlink here is never deleted either.
+    /// Failures are ignored: the file is tried again on the next run.
     fn delete_leftover_temporary_files(&self, folder: &Path) {
         let Ok(entries) = self.file_system.list(folder) else {
             return;
