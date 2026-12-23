@@ -31,6 +31,11 @@ static ID_TITLE: LazyLock<fancy_regex::Regex> = LazyLock::new(|| {
 static SEASON_FOLDER: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)^(?:Season[[:space:]]*[0-9]{1,4}|Specials)$").unwrap());
 
+/// Whether [folder_name] is a library's season folder.
+pub fn is_season_folder(folder_name: &str) -> bool {
+    SEASON_FOLDER.is_match(folder_name)
+}
+
 /// [name] without its provider-ID tags, which are never part of the title.
 pub fn without_id_tags(name: &str) -> String {
     PROVIDER_ID_TAG.replace_all(name, " ").into_owned()
@@ -44,7 +49,7 @@ pub fn media_id_of(
     parent: Option<&str>,
     grandparent: Option<&str>,
 ) -> Option<MediaId> {
-    let in_season_folder = parent.is_some_and(|parent| SEASON_FOLDER.is_match(parent));
+    let in_season_folder = parent.is_some_and(is_season_folder);
     let show_dir =
         grandparent.filter(|_| matches!(parsed, ParsedMediaInfo::Episode(_)) && in_season_folder);
     let title = parsed.title();

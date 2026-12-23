@@ -83,6 +83,108 @@ mod tests {
         );
     }
 
+    #[test]
+    fn a_bracketed_number_before_a_title_and_a_year_is_a_movies_place_in_a_collection() {
+        let supremacy = movie("[02] The Bourne Supremacy (2004) BDRip 1080p.mkv");
+        assert_eq!(
+            (supremacy.title.as_str(), supremacy.year.as_deref()),
+            ("the bourne supremacy", Some("2004"))
+        );
+        assert_eq!(supremacy.quality.as_deref(), Some("BDRip"));
+        assert_eq!(supremacy.release_group, None, "the number is no group");
+        for (name, title, year) in [
+            ("[02]_300_(2006).mkv", "300", "2006"),
+            (
+                "[02] The Bourne Supremacy [Extended] (2004).mkv",
+                "the bourne supremacy",
+                "2004",
+            ),
+            ("[02] [Group] Your Name (2016).mkv", "your name", "2016"),
+            ("[03] Борн (Ultimatum) (2007).mkv", "борн ultimatum", "2007"),
+            (
+                "[Group] [04] Jason Bourne (2016).mkv",
+                "jason bourne",
+                "2016",
+            ),
+        ] {
+            let parsed = movie(name);
+            assert_eq!(
+                (parsed.title.as_str(), parsed.year.as_deref()),
+                (title, Some(year)),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn any_other_bracketed_number_is_an_episode() {
+        for (name, parent, show_title, season, number) in [
+            // The show's title before the number
+            ("Overlord [02] [1080p].mkv", None, "overlord", None, 2),
+            (
+                "[AniLibria] Overlord [03] (2015).mkv",
+                None,
+                "overlord",
+                None,
+                3,
+            ),
+            (
+                "Fruits Basket (2019) [05] [1080p].mkv",
+                None,
+                "fruits basket 2019",
+                None,
+                5,
+            ),
+            (
+                "Overlord [02] The Journey (2004).mkv",
+                None,
+                "overlord",
+                None,
+                2,
+            ),
+            // A season's last episode, or a second number
+            ("[26_END] Overlord (2015).mkv", None, "", None, 26),
+            ("[01] Overlord (2015) [05] [1080p].mkv", None, "", None, 1),
+            // Not a tag before the number: the movie reader would keep it in the title
+            ("- [02] Your Name (2016).mkv", None, "", None, 2),
+            // No title, or no year in round brackets, after it
+            ("[02].mkv", None, "", None, 2),
+            ("[02] (2004).mkv", None, "", None, 2),
+            ("[02] The Journey.mkv", None, "", None, 2),
+            ("[02] The Journey 2004.mkv", None, "", None, 2),
+            ("[02] The Journey [2004].mkv", None, "", None, 2),
+            ("[02] The Journey (2093).mkv", None, "", None, 2),
+            ("[02] [1080p] (2004).mkv", None, "", None, 2),
+            ("[02] - [1080p] (2004).mkv", None, "", None, 2),
+            // A season folder holds episodes
+            (
+                "[02] The Journey (2004).mkv",
+                Some("Overlord S2"),
+                "",
+                Some(2),
+                2,
+            ),
+            ("[02] The Journey (2004).mkv", Some("Specials"), "", None, 2),
+            (
+                "[02] The Journey (2004).mkv",
+                Some("Season 1"),
+                "",
+                Some(1),
+                2,
+            ),
+        ] {
+            let ParsedMediaInfo::Episode(parsed) = parse_with_latest_year(name, parent, None, 2027)
+            else {
+                panic!("{name} is an episode")
+            };
+            assert_eq!(
+                (parsed.show_title.as_str(), parsed.season, parsed.episode),
+                (show_title, season, number),
+                "{name}"
+            );
+        }
+    }
+
     /// The group goes into the library's file name, so it must stay as the release writes it.
     #[test]
     fn a_full_width_underscore_stays_in_a_release_group() {
