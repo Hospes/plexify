@@ -8,7 +8,7 @@ pub mod path_id;
 pub mod release_group;
 pub mod release_tags;
 
-use crate::domain::model::ParsedMediaInfo;
+use crate::domain::model::{Movie, ParsedMediaInfo};
 
 /// Reads a media file's name. [parent] is the name of its folder, and [grandparent] of the folder above, where a
 /// library keeps the show's ID tag when the file is in a season folder.
@@ -34,10 +34,32 @@ pub fn parse_with_latest_year(
     latest_year: i32,
 ) -> ParsedMediaInfo {
     let working_filename = path_id::without_id_tags(without_extension(filename));
-    let parsed = match episode::parse(&working_filename, parent, latest_year) {
-        Some(episode) => ParsedMediaInfo::Episode(episode),
-        None => ParsedMediaInfo::Movie(movie::parse(&working_filename, latest_year)),
+    let with_folders = |parsed| with_folder_names(parsed, filename, parent, grandparent);
+    let Some(episode) = episode::parse(&working_filename, parent, latest_year) else {
+        let movie = movie::parse(&working_filename, latest_year);
+        return with_folders(ParsedMediaInfo::Movie(movie));
     };
+    let numbers_a_movie =
+        episode::may_number_a_movie(&episode, &working_filename, parent, latest_year);
+    let as_episode = with_folders(ParsedMediaInfo::Episode(episode));
+    match as_episode {
+        ParsedMediaInfo::Episode(episode) if numbers_a_movie => {
+            with_folders(ParsedMediaInfo::Movie(Movie {
+                as_episode: Some(Box::new(episode)),
+                ..movie::parse(&working_filename, latest_year)
+            }))
+        }
+        _ => as_episode,
+    }
+}
+
+/// [parsed], the name of [filename], with the release group and the ID its folders name.
+fn with_folder_names(
+    parsed: ParsedMediaInfo,
+    filename: &str,
+    parent: Option<&str>,
+    grandparent: Option<&str>,
+) -> ParsedMediaInfo {
     // Some groups sign only the release folder ("Shuumatsu no Walkure III - AniLiberty [WEB-DL 1080p HEVC]/
     // Shuumatsu_no_Walkure_III_[01]_[HEVC].mkv"). Only a known group counts there: a folder is free text.
     let folder_group = parent
@@ -62,7 +84,7 @@ pub fn parse_with_latest_year(
 mod tests {
     use super::*;
 
-    fn movie(name: &str) -> crate::domain::model::Movie {
+    fn movie(name: &str) -> Movie {
         match parse_with_latest_year(name, None, None, 2027) {
             ParsedMediaInfo::Movie(movie) => movie,
             ParsedMediaInfo::Episode(_) => panic!("{name} is a movie"),
@@ -92,6 +114,12 @@ mod tests {
         );
         assert_eq!(supremacy.quality.as_deref(), Some("BDRip"));
         assert_eq!(supremacy.release_group, None, "the number is no group");
+        let as_episode = supremacy.as_episode.expect("it may be an episode");
+        assert_eq!(
+            (as_episode.show_title.as_str(), as_episode.episode),
+            ("", 2)
+        );
+        assert_eq!(movie("The Bourne Supremacy (2004).mkv").as_episode, None);
         for (name, title, year) in [
             ("[02]_300_(2006).mkv", "300", "2006"),
             (

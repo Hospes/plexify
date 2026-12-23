@@ -288,7 +288,16 @@ impl MediaProcessor {
                 return FileOutcome::Skipped(format!("no metadata found for '{}'", parsed.title));
             }
             Ok(MovieMatch::NoConfidentMatch) => {
-                return FileOutcome::Skipped(format!("no confident match for '{}'", parsed.title));
+                let hint = match parsed.as_episode {
+                    Some(_) => {
+                        "; its number may be an episode's (use -t for a show, or remove the number for a movie)"
+                    }
+                    None => "",
+                };
+                return FileOutcome::Skipped(format!(
+                    "no confident match for '{}'{hint}",
+                    parsed.title
+                ));
             }
         };
 

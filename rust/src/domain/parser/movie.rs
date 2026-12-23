@@ -47,6 +47,7 @@ pub fn parse(filename: &str, latest_year: i32) -> Movie {
         release_group,
         edition: release_tags::edition_in(&normalized),
         media_id: None,
+        as_episode: None,
     }
 }
 

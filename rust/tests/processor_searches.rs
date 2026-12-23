@@ -614,6 +614,127 @@ fn the_film_from_the_filename_year_beats_one_a_year_off() {
     );
 }
 
+// --- A number leading a name: a movie's place in a collection, or an episode ---
+
+#[test]
+fn a_numbered_movie_is_filed_when_no_show_fits_its_name_as_well() {
+    let supremacy = "[02] The Bourne Supremacy (2004).mkv";
+    let sorcerers_stone = "[01] Harry Potter and the Sorcerer's Stone (2001).mkv";
+    let fake = Rc::new(FakeTmdb {
+        results_by_title: by_title(vec![
+            (
+                "the bourne supremacy",
+                vec![
+                    movie_result("The Bourne Supremacy", Some("2004"), "2502"),
+                    show_result("The Bourne Supremacy", Some("1988"), "1"),
+                ],
+            ),
+            (
+                "harry potter and the sorcerer's stone",
+                vec![movie_result(
+                    "Harry Potter and the Philosopher's Stone",
+                    Some("2001"),
+                    "671",
+                )],
+            ),
+        ]),
+        ..FakeTmdb::default()
+    });
+
+    let run = run(&fake, &[supremacy, sorcerers_stone], Options::default());
+
+    assert_eq!(run.movie_of(supremacy).as_deref(), Some("2502"));
+    assert_eq!(run.movie_of(sorcerers_stone).as_deref(), Some("671"));
+    assert_eq!(
+        fake.calls().searched_titles.len(),
+        2,
+        "the shows come from the search already made"
+    );
+}
+
+#[test]
+fn a_numbered_name_that_may_be_a_shows_is_skipped() {
+    let names = [
+        // The show fits better
+        "[12] Overlord (2015).mkv",
+        // ... as does one from that year, next to a movie from the year before
+        "[05] Monster (2004).mkv",
+        // ... or as well
+        "[01] Death Note (2006).mkv",
+        // No show is found, but the movie is only alike, or has no year
+        "[07] Chernobyl (2019).mkv",
+        "[08] Westworld (2016).mkv",
+    ];
+    let fake = Rc::new(FakeTmdb {
+        results_by_title: by_title(vec![
+            (
+                "overlord",
+                vec![
+                    movie_result("Overlords", Some("2015"), "240483"),
+                    show_result("Overlord", Some("2015"), "64196"),
+                ],
+            ),
+            (
+                "monster",
+                vec![
+                    movie_result("Monster", Some("2003"), "504"),
+                    show_result("Monster", Some("2004"), "30981"),
+                ],
+            ),
+            (
+                "death note",
+                vec![
+                    movie_result("Death Note", Some("2006"), "16007"),
+                    show_result("Death Note", Some("2006"), "13916"),
+                ],
+            ),
+            (
+                "chernobyl",
+                vec![movie_result("Ice of Chernobyl", Some("2019"), "1540193")],
+            ),
+            (
+                "westworld",
+                vec![movie_result("Westworld", None, "1692744")],
+            ),
+        ]),
+        ..FakeTmdb::default()
+    });
+
+    let run = run(&fake, &names, Options::default());
+
+    for name in names {
+        assert_eq!(run.movie_of(name), None, "{name}");
+    }
+    assert_eq!(run.stats.skipped(), 5);
+    let line = "  ✗ [12] Overlord (2015).mkv — no confident match for 'overlord'; its number may be an episode's \
+                (use -t for a show, or remove the number for a movie)";
+    assert!(run.output.iter().any(|l| l == line), "{:?}", run.output);
+}
+
+#[test]
+fn a_numbered_name_is_an_episodes_when_the_title_of_the_show_is_given() {
+    let fake = Rc::new(
+        FakeTmdb::new(vec![
+            movie_result("Overlord", Some("2015"), "240483"),
+            show_result("Overlord", Some("2015"), "64196"),
+        ])
+        .with_seasons("64196", vec![(1, 1..=13)]),
+    );
+    let name = "[12] Overlord (2015).mkv";
+    let options = Options {
+        overrides: Overrides {
+            title: Some("Overlord".to_string()),
+            ..Overrides::default()
+        },
+        ..Options::default()
+    };
+
+    assert_eq!(
+        place_of(&run(&fake, &[name], options), name),
+        Some((Some("64196".to_string()), 1, 12))
+    );
+}
+
 #[test]
 fn no_second_search_when_the_first_results_have_the_film_from_that_year() {
     let fake = Rc::new(FakeTmdb::new(vec![

@@ -20,6 +20,9 @@ pub struct Movie {
     pub edition: Option<String>,
     /// The movie ID the path names, which picks the match instead of a title search when it holds.
     pub media_id: Option<MediaId>,
+    /// The episode the name would be if the number leading it ("[02] The Bourne Supremacy (2004)") were an episode's,
+    /// not the movie's place in a collection. Such a name needs a surer match.
+    pub as_episode: Option<Box<Episode>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -138,6 +141,9 @@ impl ParsedMediaInfo {
 
     /// Applies the user's CLI overrides on top of what was parsed. Season and episode offset only apply to
     /// episodes. A title or year override drops the ID the path names: the search runs as the user set it.
+    ///
+    /// A name that may be a numbered movie's is read as the episode's once the user gives a season or an episode
+    /// offset, which only a show has, or a title: such a movie's name has its own, a numbered episode's may not.
     pub fn with_overrides(
         self,
         title: Option<&str>,
@@ -146,7 +152,17 @@ impl ParsedMediaInfo {
         episode_offset: Option<i32>,
     ) -> ParsedMediaInfo {
         let keep_id = title.is_none() && year.is_none();
+        let names_show = title.is_some() || season.is_some() || episode_offset.is_some();
         match self {
+            ParsedMediaInfo::Movie(Movie {
+                as_episode: Some(episode),
+                ..
+            }) if names_show => ParsedMediaInfo::Episode(*episode).with_overrides(
+                title,
+                season,
+                year,
+                episode_offset,
+            ),
             ParsedMediaInfo::Movie(movie) => ParsedMediaInfo::Movie(Movie {
                 title: title.map_or(movie.title, str::to_string),
                 year: year.map(str::to_string).or(movie.year),
@@ -489,5 +505,49 @@ mod tests {
             Some("2011"),
             "season and offset don't apply to a movie"
         );
+    }
+
+    #[test]
+    fn a_name_that_may_be_a_numbered_movies_is_an_episodes_once_the_options_are_for_a_show() {
+        let id = MediaId {
+            database: Database::Tmdb,
+            id: "64196".to_string(),
+            from_title: false,
+        };
+        let numbered = ParsedMediaInfo::Movie(Movie {
+            title: "overlord".to_string(),
+            as_episode: Some(Box::new(Episode {
+                episode: 12,
+                media_id: Some(id.clone()),
+                ..Episode::default()
+            })),
+            ..Movie::default()
+        });
+        let read = |title, season, year, offset| {
+            let parsed = numbered.clone().with_overrides(title, season, year, offset);
+            match parsed {
+                ParsedMediaInfo::Episode(episode) => Some((
+                    episode.show_title,
+                    episode.season,
+                    episode.episode,
+                    episode.media_id,
+                )),
+                ParsedMediaInfo::Movie(_) => None,
+            }
+        };
+        assert_eq!(
+            read(Some("Overlord"), None, None, None),
+            Some(("Overlord".to_string(), None, 12, None))
+        );
+        assert_eq!(
+            read(None, Some(1), None, None),
+            Some((String::new(), Some(1), 12, Some(id.clone())))
+        );
+        assert_eq!(
+            read(None, None, None, Some(-10)),
+            Some((String::new(), None, 2, Some(id)))
+        );
+        assert_eq!(read(None, None, Some("2015"), None), None);
+        assert_eq!(read(None, None, None, None), None);
     }
 }

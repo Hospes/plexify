@@ -8,6 +8,7 @@ use super::match_search::{Found, Kind, MatchSearch, unless_failed_after};
 use super::repository::MetadataRepository;
 use crate::data::MetadataResult;
 use crate::domain::matching::ranker::RankedMatch;
+use crate::domain::matching::scoring::MIN_NUMBERED_MOVIE_SIMILARITY;
 use crate::domain::model::{CanonicalMedia, CanonicalMovie, MediaSearchResult, Movie};
 use crate::logging::Log;
 
@@ -17,7 +18,7 @@ pub enum MovieMatch {
     Found(CanonicalMovie),
     /// The searches found no movie at all.
     NoResults,
-    /// No movie found matches confidently.
+    /// No movie found matches confidently, or a name whose number may be an episode's has no sure match.
     NoConfidentMatch,
 }
 
@@ -39,13 +40,38 @@ impl MovieMatcher<'_> {
         if results.is_empty() {
             return Ok(MovieMatch::NoResults);
         }
-        let Some(CanonicalMedia::Movie(best)) = ranking.into_iter().next().map(|best| best.media)
-        else {
+        let Some(best) = ranking.into_iter().next() else {
+            return Ok(MovieMatch::NoConfidentMatch);
+        };
+        if parsed.as_episode.is_some() && !self.is_sure_match(log, parsed, &best)? {
+            return Ok(MovieMatch::NoConfidentMatch);
+        }
+        let CanonicalMedia::Movie(best) = best.media else {
             return Ok(MovieMatch::NoConfidentMatch);
         };
         self.metadata
             .movie_with_imdb_id(log, best)
             .map(MovieMatch::Found)
+    }
+
+    /// Whether [best] is surely the movie of [parsed], whose number may be an episode's: a similar title, a year that
+    /// fits, and no show that fits the name as well ("Death Note (2006)" is both). Fails when a lookup failed.
+    fn is_sure_match(&self, log: &Log, parsed: &Movie, best: &RankedMatch) -> MetadataResult<bool> {
+        if best.title_similarity < MIN_NUMBERED_MOVIE_SIMILARITY || best.year_score.is_none() {
+            log.debug("The number may be an episode's, and no movie has this title and year");
+            return Ok(false);
+        }
+        log.debug("The number may be an episode's; looking for a show that fits as well");
+        let (title, year) = (&parsed.title, parsed.year.as_deref());
+        let all = |_: &CanonicalMedia| true;
+        let shows =
+            self.search
+                .search_for(log, self.metadata, Kind::Show, title, year, &all, || {
+                    self.metadata.search(log, title, year)
+                })?;
+        let ranking = self.search.rank(log, &shows, title, year, false);
+        let fits_as_well = |show: &RankedMatch| show.score >= best.score;
+        Ok(!ranking.matches.first().is_some_and(fits_as_well))
     }
 
     /// The movie the ID in the path names, with its external IDs; `None` when the path names none or it isn't this
