@@ -1,3 +1,2 @@
-# Shared parity test data is compared byte for byte by the Kotlin export tests:
-# keep it LF on every platform.
+# Recorded test data: keep it LF on every platform, so a changed case is the whole diff.
 /testdata/** text eol=lf

@@ -6760,6 +6760,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "\\b between a Cyrillic letter and a year: no boundary",
   "output": {
    "kind": "movie",
    "title": "матрица1999",
@@ -6778,6 +6779,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "Cyrillic title with a year",
   "output": {
    "kind": "movie",
    "title": "матрица",
@@ -6796,6 +6798,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "Cyrillic show with SxxExx",
   "output": {
    "kind": "episode",
    "showTitle": "сериал",
@@ -6819,6 +6822,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "Cyrillic title glued to tags by underscores",
   "output": {
    "kind": "movie",
    "title": "сериал",
@@ -6837,6 +6841,7 @@
    "parent": "進撃の巨人S2",
    "grandparent": null
   },
+  "why": "Japanese title glued to S2 in the folder",
   "output": {
    "kind": "episode",
    "showTitle": "",
@@ -6860,6 +6865,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "Japanese fansub dash episode",
   "output": {
    "kind": "episode",
    "showTitle": "進撃の巨人",
@@ -6883,6 +6889,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "ideographic space (U+3000) is not \\s",
   "output": {
    "kind": "movie",
    "title": "show　 　01",
@@ -6901,6 +6908,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "no-break space (U+00A0) is not \\s",
   "output": {
    "kind": "movie",
    "title": "show   01",
@@ -6919,6 +6927,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "ideographic spaces around a year and a tag",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -6937,6 +6946,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "em space (U+2003) before a tag",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -6955,6 +6965,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "Arabic-Indic digits are not \\d but are digits for \\b",
   "output": {
    "kind": "movie",
    "title": "movie ٢٠١٠",
@@ -6973,6 +6984,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "Arabic-Indic episode number",
   "output": {
    "kind": "movie",
    "title": "show ٠١",
@@ -6991,6 +7003,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "Arabic-Indic digit glued to a year",
   "output": {
    "kind": "movie",
    "title": "movie٢010",
@@ -7009,6 +7022,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "combining mark after a non-letter that follows a letter: a word character for \\b",
   "output": {
    "kind": "movie",
    "title": "film",
@@ -7027,6 +7041,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "combining mark before a stop word",
   "output": {
    "kind": "episode",
    "showTitle": "show",
@@ -7050,6 +7065,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "combining mark inside a title",
   "output": {
    "kind": "movie",
    "title": "café",
@@ -7068,6 +7084,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "underscore is a word character for \\b",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -7086,6 +7103,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "long s in an HDR tag (a sequence: matches, but the lookup misses)",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -7104,6 +7122,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "dotted capital I in DoVi",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -7122,6 +7141,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "Kelvin sign in 4K",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -7140,6 +7160,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "long s inside the Season keyword (a sequence)",
   "output": {
    "kind": "episode",
    "showTitle": "show",
@@ -7163,6 +7184,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "dotted capital I in a Roman numeral season",
   "output": {
    "kind": "episode",
    "showTitle": "show i̇i̇",
@@ -7186,6 +7208,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "dotless i in a Roman numeral season",
   "output": {
    "kind": "episode",
    "showTitle": "show ııı",
@@ -7209,6 +7232,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "small capital N in END (no case relation)",
   "output": {
    "kind": "movie",
    "title": "show",
@@ -7227,6 +7251,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "lowercase end marker",
   "output": {
    "kind": "episode",
    "showTitle": "show",
@@ -7250,6 +7275,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "dotted capital I in a stop word",
   "output": {
    "kind": "episode",
    "showTitle": "show",
@@ -7273,6 +7299,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "uppercase IMDb ID",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -7295,6 +7322,7 @@
    "parent": "ſeason 01",
    "grandparent": "Show [tmdbid-42]"
   },
+  "why": "long s in a season folder",
   "output": {
    "kind": "episode",
    "showTitle": "show",
@@ -7322,6 +7350,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "long s in a repost suffix",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -7340,6 +7369,7 @@
    "parent": "Show ſeason 2",
    "grandparent": null
   },
+  "why": "long s in the folder's Season keyword",
   "output": {
    "kind": "episode",
    "showTitle": "",
@@ -7363,6 +7393,7 @@
    "parent": "Show S2ͅ",
    "grandparent": null
   },
+  "why": "U+0345 after the season: a letter when case is ignored",
   "output": {
    "kind": "episode",
    "showTitle": "",
@@ -7386,6 +7417,7 @@
    "parent": "Show KS2",
    "grandparent": null
   },
+  "why": "Kelvin sign before the season marker",
   "output": {
    "kind": "episode",
    "showTitle": "",
@@ -7409,6 +7441,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "typographic apostrophe in an edition",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -7427,6 +7460,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "long s at the start of an edition word",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -7445,6 +7479,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "plain scene release for comparison",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -7463,6 +7498,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "long s in a scene group",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -7481,6 +7517,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "dotless i in a website tag",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -7499,6 +7536,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "Greek final sigma when lowercased",
   "output": {
    "kind": "movie",
    "title": "οδυσσεας",
@@ -7517,6 +7555,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "dotted capital I lowercases to two chars",
   "output": {
    "kind": "movie",
    "title": "i̇stanbul",
@@ -7535,6 +7574,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "sharp s",
   "output": {
    "kind": "movie",
    "title": "straße",
@@ -7553,6 +7593,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "titlecase letter",
   "output": {
    "kind": "movie",
    "title": "ǆungla",
@@ -7571,6 +7612,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "emoji before a title",
   "output": {
    "kind": "movie",
    "title": "😀 movie",
@@ -7589,6 +7631,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "emoji after a dash episode",
   "output": {
    "kind": "episode",
    "showTitle": "show",
@@ -7612,6 +7655,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "CJK Extension B show title",
   "output": {
    "kind": "episode",
    "showTitle": "𠀀",
@@ -7635,6 +7679,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "CJK Extension B word in a title",
   "output": {
    "kind": "movie",
    "title": "movie 𠀀",
@@ -7653,6 +7698,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "a sigma before a case-ignorable mark and a letter is no final sigma",
   "output": {
    "kind": "movie",
    "title": "ασ́β",
@@ -7671,6 +7717,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "a sigma before a case-ignorable mark at the end of a word is final",
   "output": {
    "kind": "movie",
    "title": "ας́",
@@ -7689,6 +7736,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "a sigma alone is no final sigma",
   "output": {
    "kind": "movie",
    "title": "σ",
@@ -7707,6 +7755,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "superscript two before a year (No, not a digit)",
   "output": {
    "kind": "movie",
    "title": "² 2010",
@@ -7725,6 +7774,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "Roman numeral character before a year (Nl, not a digit)",
   "output": {
    "kind": "movie",
    "title": "ⅳ 1999",
@@ -7743,6 +7793,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "a fraction before a closing number",
   "output": {
    "kind": "episode",
    "showTitle": "show ½ 2",
@@ -7769,6 +7820,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "a superscript in the word before a closing number",
   "output": {
    "kind": "episode",
    "showTitle": "show 1² 2",
@@ -7795,6 +7847,7 @@
    "parent": "Movie ² (2010) [tmdbid-1]",
    "grandparent": null
   },
+  "why": "superscript two in a folder-matched title",
   "output": {
    "kind": "movie",
    "title": "movie ²",
@@ -7817,6 +7870,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "U+0085: a line terminator for `$` and `.`, not whitespace for a trim",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -7835,6 +7889,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "two line feeds: `$` doesn't match before both",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -7853,6 +7908,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "`.` doesn't cross a line feed",
   "output": {
    "kind": "episode",
    "showTitle": "title",
@@ -7876,6 +7932,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "line separator after a closing number",
   "output": {
    "kind": "episode",
    "showTitle": "show 2",
@@ -7902,6 +7959,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "tabs around a dash",
   "output": {
    "kind": "episode",
    "showTitle": "show",
@@ -7925,6 +7983,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "vertical tab is \\s",
   "output": {
    "kind": "episode",
    "showTitle": "show",
@@ -7948,6 +8007,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "next year's release",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -7966,6 +8026,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "a year no release can have yet",
   "output": {
    "kind": "movie",
    "title": "movie 2032",
@@ -7984,6 +8045,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "a far-future bracketed year",
   "output": {
    "kind": "movie",
    "title": "movie 2099",
@@ -8002,6 +8064,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "no extension",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -8020,6 +8083,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "nothing but an extension",
   "output": {
    "kind": "movie",
    "title": "",
@@ -8038,6 +8102,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "empty name",
   "output": {
    "kind": "movie",
    "title": "",
@@ -8056,6 +8121,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "only a year",
   "output": {
    "kind": "movie",
    "title": "2010",
@@ -8074,6 +8140,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "a four-digit season",
   "output": {
    "kind": "episode",
    "showTitle": "show",
@@ -8097,6 +8164,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "three episodes",
   "output": {
    "kind": "episode",
    "showTitle": "show",
@@ -8120,6 +8188,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "cross notation range",
   "output": {
    "kind": "episode",
    "showTitle": "show",
@@ -8143,6 +8212,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "a very long title",
   "output": {
    "kind": "movie",
    "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -8161,6 +8231,7 @@
    "parent": "Season 02",
    "grandparent": "Altı Üstü İstanbul (2010) [tmdbid-42]"
   },
+  "why": "the show folder's title with a dotted capital I is the file's own: its ID counts",
   "output": {
    "kind": "episode",
    "showTitle": "altı üstü i̇stanbul",
@@ -8188,6 +8259,7 @@
    "parent": "Recep İvedik (2008) [tmdbid-14202]",
    "grandparent": null
   },
+  "why": "a movie of a Plexify library with a dotted capital I",
   "output": {
    "kind": "movie",
    "title": "recep i̇vedik",
@@ -8210,6 +8282,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "a tag glued to a Cyrillic title is no tag",
   "output": {
    "kind": "movie",
    "title": "матрица1080p",
@@ -8228,6 +8301,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "Arabic digits in an episode marker: not an episode",
   "output": {
    "kind": "movie",
    "title": "show s٠١e٠٢",
@@ -8246,6 +8320,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "a group whose name starts with an edition is still a group",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -8264,6 +8339,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "an ID tag in capitals",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -8286,6 +8362,7 @@
    "parent": "Specials 2010",
    "grandparent": "Show [tmdbid-42]"
   },
+  "why": "'Specials 2010' is no season folder: the folder above isn't the show's",
   "output": {
    "kind": "episode",
    "showTitle": "show",
@@ -8309,6 +8386,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "no-break spaces around the hyphen: not Plexify's own version suffix",
   "output": {
    "kind": "movie",
    "title": "movie",
@@ -8327,6 +8405,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "Arabic digits in the season only: not an episode",
   "output": {
    "kind": "movie",
    "title": "show s٠١e02",
@@ -8345,6 +8424,7 @@
    "parent": null,
    "grandparent": null
   },
+  "why": "a year half in Arabic digits is not read",
   "output": {
    "kind": "movie",
    "title": "movie 20١٠",
