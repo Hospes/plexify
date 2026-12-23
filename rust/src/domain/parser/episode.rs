@@ -210,18 +210,13 @@ pub fn parse(working_filename: &str, parent: Option<&str>, latest_year: i32) -> 
 
     // --- Tiers 3 & 4: a bracket episode [NN] ---
     if let Some(bracket) = BRACKET_EPISODE.captures(&normalized) {
-        // Tier 3: the season from the folder name; none when there is none (tier 4)
-        let season = season_from_dir(parent);
-        let in_season_folder = season.is_some() || parent.is_some_and(path_id::is_season_folder);
-        if !in_season_folder && is_place_in_collection(&normalized, &bracket, latest_year) {
-            return None;
-        }
         let show_title = clean_show_title(&normalized[..bracket.get(0)?.start()]);
         let episode = digits(&bracket[1]);
         let numbered_season = numbered_season(&show_title);
         return Some(build_episode(EpisodeBase {
             show_title,
-            season,
+            // Tier 3: the season from the folder name; none when there is none (tier 4)
+            season: season_from_dir(parent),
             episode,
             leading_group: leading_group(),
             scene_group: scene_group(),
@@ -235,14 +230,27 @@ pub fn parse(working_filename: &str, parent: Option<&str>, latest_year: i32) -> 
     None
 }
 
-/// Whether [number], the first bracketed one in [normalized], is a movie's place in a collection: only bracket tags
-/// before it, and a title and a year after it ("[02] The Bourne Supremacy (2004)"). An episode has its show's title
-/// before the number ("Overlord [02] [1080p]"), or no title at all ("[02]"). Kotlin reads such a movie as an episode.
-fn is_place_in_collection(normalized: &str, number: &regex::Captures, latest_year: i32) -> bool {
+/// Whether the number [episode] was read from in [working_filename] may be a movie's place in a collection: only
+/// bracket tags before it, and a title and a year after it ("[02] The Bourne Supremacy (2004)"). Most episodes have
+/// their show's title before the number ("Overlord [02] [1080p]"), or no title at all ("[02]"), or are in a season
+/// folder. Kotlin reads every such name as an episode's.
+pub fn may_number_a_movie(
+    episode: &Episode,
+    working_filename: &str,
+    parent: Option<&str>,
+    latest_year: i32,
+) -> bool {
+    if episode.season.is_some() || parent.is_some_and(path_id::is_season_folder) {
+        return false;
+    }
+    let normalized = release_tags::with_spaces(working_filename);
+    let Some(number) = BRACKET_EPISODE.captures(&normalized) else {
+        return false;
+    };
     // The movie reader drops the same leading tags, and the number with them.
     let (Some(marker), Some(leading_tags)) = (
         number.get(0),
-        release_group::LEADING_GROUPS.find(normalized),
+        release_group::LEADING_GROUPS.find(&normalized),
     ) else {
         return false;
     };
