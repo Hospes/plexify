@@ -15,7 +15,7 @@ use crate::data::{ErrorKind, MetadataError, MetadataResult};
 /// The base every request path is relative to.
 pub const BASE_URL: &str = "https://api.themoviedb.org/3/";
 
-/// Retries a request gets after HTTP 429 ; retries after a timeout share the count.
+/// Retries a request gets after HTTP 429; retries after a timeout share the count.
 const MAX_RETRIES: u32 = 3;
 
 /// One GET request, as the transport sends it.

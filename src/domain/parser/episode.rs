@@ -53,7 +53,8 @@ static SEASON_KEYWORD: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap()
 });
 /// Tiers 2-4: a [NN] bracket episode, 1-3 digits ("[1080p]" has letters). AniLibria marks a season's last episode
-/// "[26_END]", "[26 END]" once normalized. Square brackets only: "(500) Days of Summer" is a title.
+/// "[26_END]", "[26 END]" once normalized. Square brackets only: "(500) Days of Summer" is a title,
+/// and a browser adds " (1)" to a second download.
 static BRACKET_EPISODE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)\[([0-9]{1,3})([[:space:]]+END)?]").unwrap());
 /// A year in round brackets, as it closes a movie's title: "[02] The Bourne Supremacy (2004)".

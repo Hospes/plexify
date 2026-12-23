@@ -45,9 +45,8 @@ impl MatchSearch {
     }
 
     /// The [kind] results of [search] for [title] and [year], with their aliases looked up only when they could change
-    /// the best match the caller takes among those [accepts] keeps. The lookups are those the provider always made,
-    /// for the same results with every kind counted, with the same failure rule. Fails when the search or the lookups
-    /// failed.
+    /// the best match the caller takes among those [accepts] keeps. Results of every
+    /// kind count toward the few lookups a search gets. Fails when the search or the lookups failed.
     #[allow(clippy::too_many_arguments)]
     pub fn search_for(
         &self,
@@ -179,7 +178,8 @@ impl MatchSearch {
 
     /// The year closing a name read as part of its title: "[title] [year]" searched as the whole title, after the
     /// search for [title] found [found], ranked as [ranking] with no match from [year] ([no_match] says so in verbose
-    /// mode). Only a result whose title has the year counts. Its match wins if it scores higher; else [ranking]
+    /// mode). Only a result whose title has the year counts: this search has no year to rule out the
+    /// namesakes the first one rejected ("Dracula" for "Dracula 1974"). Its match wins if it scores higher; else [ranking]
     /// stands, and its miss, if any, is reported. Gives every result found, with the ranked candidates. Fails when the
     /// search failed and [ranking] has no candidate.
     #[allow(clippy::too_many_arguments)]

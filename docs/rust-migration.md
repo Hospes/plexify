@@ -5,7 +5,7 @@ Plexify was written in Kotlin/Native until 0.6.8 and rewritten in Rust in Decemb
 What is still of use:
 
 - [Accepted differences](#accepted-differences): what a user may notice after 0.6.8.
-- [Kotlin bugs found](#kotlin-bugs-found): a "Ported" entry is a bug Plexify still has, to be fixed now that the port is done.
+- [Kotlin bugs found](#kotlin-bugs-found): bugs of 0.6.8 and earlier. None of them is left in the Rust version.
 - [Decisions](#decisions), with their reasons.
 
 The rules, branches and phases describe the time of the port. Paths in them are of that time: the Rust project was in `rust/`, and the Kotlin one in the repository root. How to set up and work on the project today is in [setup.md](setup.md) and [CLAUDE.md](../CLAUDE.md).
@@ -252,7 +252,7 @@ Test data: a case under `testdata/` that only pins a quirk of a Kotlin library g
 
 ## Kotlin bugs found
 
-Bugs found during the port. One that decides a match or a path is ported as it is and fixed after the switch, unless a decision says otherwise.
+Bugs found during the port. The rule was to port one that decides a match or a path as it is and to fix it after the switch. The only one found was fixed before it, and the others weren't ported, so none is left.
 
 | Bug | Status |
 |---|---|

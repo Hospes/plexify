@@ -73,16 +73,7 @@ Cargo builds into `target/`, which git ignores.
 
 ### The pinned Rust version
 
-`rust-toolchain.toml`:
-
-```toml
-[toolchain]
-channel = "1.100.1"
-components = ["rustfmt", "clippy"]
-profile = "minimal"
-```
-
-Every machine and CI job uses the same compiler. When you run `cargo` in the project, this file makes 1.100.1 the active toolchain. If it is not installed yet, rustup installs it (the `RUSTUP_AUTO_INSTALL` setting, on by default). To upgrade Rust, change `channel` in one commit.
+`rust-toolchain.toml` names the Rust version (`channel`) and its components. Every machine and CI job uses the same compiler: when you run `cargo` in the project, this file makes that version the active toolchain. If it is not installed yet, rustup installs it (the `RUSTUP_AUTO_INSTALL` setting, on by default). Dependabot proposes new versions; to upgrade by hand, change `channel` in one commit.
 
 ### Small release binaries
 

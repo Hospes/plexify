@@ -1,7 +1,5 @@
-//! How the processor counts files whose lookups or sources fail (`SearchFailureTest`,
-//! `SeasonFailureTest`, `EpisodeGroupFailureTest`, `ExternalIdsFailureTest`, `AliasLookupFailureTest`, `TmdbOutageTest`,
-//! `LookupCancellationTest`, `SourceFailureTest`, `DanglingSourceTest`, `RelativePathTest` and the Linux
-//! `UnsupportedSourceTest`), scenario for scenario.
+//! How the processor counts files whose lookups or sources fail: searches, seasons, episode groups, external IDs, alias
+//! lookups, a TMDB that stops answering, and source paths that are missing, dangling, relative or no file at all.
 
 mod files;
 mod processor;
@@ -114,7 +112,7 @@ fn query(request: &HttpRequest) -> Option<&str> {
         .map(|(_, value)| value.as_str())
 }
 
-// --- SearchFailureTest ---
+// --- Searches that fail ---
 
 /// A provider that only searches, answering every search with [search].
 struct SearchingTmdb {
@@ -228,7 +226,7 @@ fn a_search_with_no_results_is_still_skipped() {
     assert_eq!(1, stats.skipped());
 }
 
-// --- SeasonFailureTest ---
+// --- Seasons that fail to load ---
 
 fn ghosts() -> Vec<MediaSearchResult> {
     vec![show_result("Ghosts", Some("2021"), "1")]
@@ -302,7 +300,7 @@ fn a_missing_season_is_still_skipped() {
     assert_eq!(1, run.stats.skipped());
 }
 
-// --- EpisodeGroupFailureTest ---
+// --- Episode groups that fail to load ---
 
 // TMDB keeps both cours in one 24-episode season; the release numbers the second cour as season 2.
 const GATE_FILES: [&str; 2] = ["Gate.S02E01.1080p.WEB.mkv", "Gate.S02E02.1080p.WEB.mkv"];
@@ -385,7 +383,7 @@ fn a_show_without_episode_groups_is_looked_up_once_and_its_episodes_skipped() {
     assert_eq!(vec!["1"], provider.calls().episode_group_fetches);
 }
 
-// --- ExternalIdsFailureTest ---
+// --- IMDb lookups that fail ---
 // The Plex template tags a folder with the IMDb ID, so a file whose IMDb lookup failed can't be named: filed without
 // the tag, it would start a second folder for the title next to the tagged one a later run files into.
 
@@ -560,7 +558,7 @@ fn a_runner_up_show_whose_imdb_lookup_fails_fails_the_file() {
     assert!(run.recorded.borrow().organized.is_empty());
 }
 
-// --- AliasLookupFailureTest ---
+// --- Alias lookups that fail ---
 // A search whose deciding alias lookup fails with an HTTP error, through the real provider (issue #136): the file
 // fails, as for any failed search, instead of being skipped as "no match" with its show cached as a miss.
 
@@ -662,7 +660,7 @@ fn a_numbered_name_fails_when_the_aliases_of_the_shows_cant_be_looked_up() {
     assert_eq!(1, run.stats.failed(), "{:?}", run.output);
 }
 
-// --- TmdbOutageTest ---
+// --- A TMDB that stops answering ---
 // A TMDB that stops answering mid-run, through the real provider: the run must not wait it out for every file.
 // A request that gets no answer times out at once here, so the request counts alone show that it doesn't.
 
@@ -829,7 +827,7 @@ fn alias_lookups_that_get_no_answer_do_not_stop_the_searches_that_answer() {
     assert_eq!(1, run.stats.organized());
 }
 
-// --- LookupCancellationTest ---
+// --- The first request after the search ---
 // A run can't be cancelled: requests block, and Ctrl+C ends the process. What is checked here is which request comes
 // first after the search.
 
@@ -886,7 +884,7 @@ fn the_first_request_after_the_search_is_the_imdb_lookup_with_the_plex_template(
     );
 }
 
-// --- SourceFailureTest ---
+// --- Sources that fail ---
 
 #[test]
 fn a_missing_source_counts_as_failed() {
@@ -913,7 +911,7 @@ fn each_missing_source_counts_once() {
     assert_eq!(2, stats.failed());
 }
 
-// --- DanglingSourceTest ---
+// --- Broken symlinks ---
 
 #[test]
 fn a_source_that_is_a_broken_symlink_counts_as_failed() {
@@ -947,7 +945,7 @@ fn a_source_that_is_a_broken_symlink_counts_as_failed() {
     assert!(organized.borrow().organized.is_empty());
 }
 
-// --- RelativePathTest ---
+// --- Relative paths ---
 
 #[test]
 fn a_target_is_shown_without_the_library_it_is_in() {
@@ -992,7 +990,7 @@ fn a_path_that_is_not_in_the_library_is_shown_in_full() {
     }
 }
 
-// --- UnsupportedSourceTest (Linux) ---
+// --- Sources that are no files (Linux) ---
 
 #[cfg(unix)]
 mod unsupported_source {
@@ -1048,7 +1046,7 @@ mod unsupported_source {
         let dir = parent.join("Movie (2020)");
         let movie = dir.join("Movie (2020).mkv");
         fs::create_dir_all(&dir).expect("the folder");
-        // A new folder belongs to the user the test runs as: uid 0 is root .
+        // A new folder belongs to the user the test runs as: uid 0 is root.
         if fs::metadata(&parent).expect("the folder").uid() == 0 {
             let _ = fs::remove_dir_all(&parent);
             return;

@@ -147,7 +147,7 @@ fn run(
     (run, responder)
 }
 
-/// Where the file went, relative to the library, as `CorpusTest` describes it.
+/// Where the file went, relative to the library, as the recording describes it.
 fn describe(run: &ProcessorRun, name: &str) -> String {
     match run.outcome_of(name) {
         None => "(not organized)".to_string(),
@@ -165,7 +165,7 @@ fn describe(run: &ProcessorRun, name: &str) -> String {
     }
 }
 
-/// The path without the library it is in: `CorpusTest` strips `^(?:.*/)?plexify-processor-test-\d+/library/`.
+/// The path without the library it is in (`…/plexify-processor-test-<number>/library/`).
 fn relative(path: &str) -> String {
     let path = path.replace('\\', "/");
     const PREFIX: &str = "plexify-processor-test-";

@@ -1,6 +1,5 @@
-//! The processor's lookups, in three groups: `IdLookupTest` (the ID a path names picks the match),
-//! `EpisodeFallbackTest` (runner-up shows, episode groups and multi-episode files) and `AliasLookupTest` (when a
-//! search's alternative titles are looked up, through the real TMDB provider).
+//! The processor's lookups: the ID a path names picks the match; runner-up shows, episode groups and multi-episode
+//! files; and when a search's alternative titles are looked up, through the real TMDB provider.
 
 mod processor;
 mod support;
@@ -98,7 +97,7 @@ fn strings(values: &[&str]) -> Vec<String> {
     values.iter().map(|value| value.to_string()).collect()
 }
 
-// --- IdLookupTest ---
+// --- IDs in the path ---
 
 // Live TMDB (October 2026): searching "hack" ranks CBS's Hack above the anime .hack, both from 2002.
 fn hack_shows() -> Vec<MediaSearchResult> {
@@ -455,7 +454,7 @@ fn an_arc_release_found_by_id_takes_the_season_its_title_names() {
     assert_eq!((matched.season, matched.episode), (3, 1));
 }
 
-// --- EpisodeFallbackTest ---
+// --- Runner-up shows, episode groups and ranges ---
 
 // Two same-titled shows and no year in the filenames: the older one ranks first.
 fn search_results() -> Vec<MediaSearchResult> {
@@ -948,7 +947,7 @@ fn an_episode_group_notice_is_printed_once_per_show_and_season() {
     );
 }
 
-// --- AliasLookupTest ---
+// --- Alias lookups ---
 
 /// TMDB's body for an ID or path it doesn't know, sent with HTTP 404.
 const TMDB_NOT_FOUND: &str = r#"{"success":false,"status_code":34,"status_message":"The resource you requested could not be found."}"#;

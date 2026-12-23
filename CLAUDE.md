@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Plexify is a cross-platform command-line tool written in Rust. It organizes movie and TV show files into a clean library structure for media servers (Plex, Jellyfin). It is released for Linux x64 and arm64 (static musl binaries) and Windows x64. One crate: the program is the library in `src/lib.rs` with a small `src/main.rs`.
 
-Until 0.6.8 Plexify was written in Kotlin/Native. The port promised the same matches and the same library paths, so existing libraries stay whole: the tests in `tests/*_parity.rs` compare with what 0.6.8 did ([testdata/README.md](testdata/README.md)). [docs/rust-migration.md](docs/rust-migration.md) is the record of the port: the differences a user may notice, the decisions, and the **bugs of the Kotlin version that were ported as they are and are still to fix**.
+Until 0.6.8 Plexify was written in Kotlin/Native. The port promised the same matches and the same library paths, so existing libraries stay whole: the tests in `tests/*_parity.rs` compare with what 0.6.8 did ([testdata/README.md](testdata/README.md)). [docs/rust-migration.md](docs/rust-migration.md) is the record of the port: the differences a user may notice, the decisions, and the bugs found in the Kotlin version (none of them is left).
 
 ## Commands
 

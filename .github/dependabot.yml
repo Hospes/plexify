@@ -1,5 +1,4 @@
-# One grouped pull request per ecosystem per month. CI must pass and the PR needs an
-# approval (main – review ruleset) before it merges.
+# One grouped pull request per ecosystem per month. CI must pass before it merges.
 # Commit messages follow Conventional Commits so the release notes skip them:
 # build(deps): ... for Cargo and the Rust version, ci(deps): ... for GitHub Actions.
 #

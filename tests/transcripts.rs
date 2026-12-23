@@ -59,7 +59,7 @@ const NAMES: [&str; 24] = [
     "a broken symlink fails as a source and in a folder",
 ];
 
-fn exported() -> &'static [Value] {
+fn recorded() -> &'static [Value] {
     static EXPORT: OnceLock<Value> = OnceLock::new();
     EXPORT.get_or_init(|| export("transcripts/transcripts.json"))["transcripts"]
         .as_array()
@@ -78,7 +78,7 @@ fn lines(value: &Value) -> Vec<String> {
 /// Runs [scenario] concise and verbose, each with fresh state, and compares each transcript with the recorded one for [name].
 fn transcripts(name: &str, scenario: impl Fn(bool) -> ProcessorRun) {
     assert!(NAMES.contains(&name), "'{name}' is missing from NAMES");
-    let expected = exported()
+    let expected = recorded()
         .iter()
         .find(|transcript| transcript["name"].as_str() == Some(name))
         .unwrap_or_else(|| panic!("no transcript '{name}' in the export"));
@@ -222,18 +222,18 @@ fn touch(file: &Path) {
 }
 
 #[test]
-fn every_exported_transcript_is_ported() {
-    let names: BTreeSet<&str> = exported()
+fn every_recorded_transcript_has_its_test() {
+    let names: BTreeSet<&str> = recorded()
         .iter()
         .map(|transcript| transcript["name"].as_str().expect("a name"))
         .collect();
-    let ported: BTreeSet<&str> = NAMES.into_iter().collect();
-    assert_eq!(ported.len(), NAMES.len(), "a name is listed twice");
-    let unported: Vec<_> = names.difference(&ported).collect();
-    let unknown: Vec<_> = ported.difference(&names).collect();
+    let tested: BTreeSet<&str> = NAMES.into_iter().collect();
+    assert_eq!(tested.len(), NAMES.len(), "a name is listed twice");
+    let untested: Vec<_> = names.difference(&tested).collect();
+    let unknown: Vec<_> = tested.difference(&names).collect();
     assert!(
-        unported.is_empty() && unknown.is_empty(),
-        "not ported: {unported:?}; not in the export: {unknown:?}"
+        untested.is_empty() && unknown.is_empty(),
+        "not tested: {untested:?}; not in the recording: {unknown:?}"
     );
 }
 

@@ -60,7 +60,7 @@ fn strings(values: &[&str]) -> Vec<String> {
     values.iter().map(|value| value.to_string()).collect()
 }
 
-// --- NumberedSeasonTest ---
+// --- A number closing the title ---
 
 fn devil_may_cry() -> MediaSearchResult {
     show_result("Devil May Cry", Some("2025"), "235930")
@@ -214,7 +214,7 @@ fn a_season_set_on_the_command_line_agrees_with_the_number_while_one_that_differ
     assert_eq!(1, differs.stats.skipped());
 }
 
-// --- SeasonFromTitleTest ---
+// --- A season named by its title ---
 
 // Demon Slayer as TMDB has it: one show, each arc its own season, the arcs' romaji titles among the alternative
 // titles tagged with their season.
@@ -411,7 +411,7 @@ fn a_season_from_the_filename_or_the_command_line_wins_over_the_title() {
     );
 }
 
-// --- ShowYearSearchTest ---
+// --- The show's year ---
 
 // A bare year closing a scene show name is the show's year ("Doctor.Who.2005.S01E01"), or part of its title
 // ("Space.1999.S01E01").
@@ -540,7 +540,7 @@ fn a_year_set_by_the_user_is_never_read_as_part_of_the_show_title() {
     assert_eq!(strings(&["space"]), fake.calls().searched_titles);
 }
 
-// --- MovieYearSearchTest ---
+// --- The movie's year ---
 
 // TMDB results as seen live (October 2026): the first page of "dracula" or "pinocchio" lacks the 1974 and 2012
 // films, which only the search with the year returns.
@@ -1050,7 +1050,7 @@ fn a_year_set_by_the_user_is_never_read_as_part_of_the_movie_title() {
     assert_eq!(strings(&["wonder woman"]), fake.calls().searched_titles);
 }
 
-// --- MetadataRepositoryCacheTest ---
+// --- What the repository keeps ---
 
 // What the repository keeps for the run, through the real provider: what TMDB answered is asked once, a failed
 // request is asked again, and a cached answer is the one the request would give.
@@ -1830,7 +1830,7 @@ fn with_plex_a_record_looked_up_by_id_without_an_imdb_id_leaves_it_to_its_own_lo
     );
 }
 
-// --- MetadataRepositoryTest ---
+// --- What the repository asks ---
 
 #[test]
 fn a_movie_and_a_show_with_one_tmdb_number_look_their_imdb_ids_up_apart() {
