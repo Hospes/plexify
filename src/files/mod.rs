@@ -1,0 +1,7 @@
+//! Files: where they are, how a folder is walked, and how a file gets into the library.
+
+pub mod fs;
+pub mod name_order;
+pub mod organizer;
+pub mod path;
+pub mod walk;

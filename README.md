@@ -1,13 +1,13 @@
 # Plexify
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Kotlin Version](https://img.shields.io/badge/Kotlin-2.4.20-blue.svg?logo=kotlin)](https://kotlinlang.org)
+[![Rust](https://img.shields.io/badge/Rust-stable-orange.svg?logo=rust)](https://www.rust-lang.org/)
 [![CI](https://github.com/Hospes/plexify/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Hospes/plexify/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/Hospes/plexify)](https://github.com/Hospes/plexify/releases/latest)
 
 Plexify is a command-line tool that turns a folder of downloaded movies and TV episodes into a clean library for **Plex** or **Jellyfin**. It reads each filename, looks the title up on [TMDB](https://www.themoviedb.org/), and hardlinks or moves the file into a properly named folder.
 
-It is a single native executable for Linux (x64, arm64) and Windows. No Java or other runtime is needed.
+It is a single native executable for Linux (x64, arm64) and Windows. It needs no runtime or other libraries.
 
 ```text
 downloads/                                        library/
@@ -214,6 +214,7 @@ A file is treated as a **TV episode** when its name matches one of these forms (
 | `[NN]` (square brackets only)                            | `Dungeon.Meshi.[13].[1080p].mkv`                                        | the parent folder (`Season 2`, `S02`, `Show.S2`; not the "s" closing `(Episodes 13-24)`) |
 
 -   A name that starts with the episode (`S01E01 - Pilot.mkv`) has no show title; set it with `-t`.
+-   **A movie numbered in its collection**: `[02] The Bourne Supremacy (2004).mkv`, with the number first and then a title and a year in round brackets, is matched as a movie. An episode can be named the same way (`[12] Overlord (2015).mkv`), so the movie must be a sure match: a similar title, a fitting year, and no show that fits the name as well. Otherwise the file is skipped with a hint. Such a name is read as an episode when `-t`, `-s` or `--episode-offset` is set, and in a season folder.
 -   When no season is found, Season 1 is assumed (with a warning); use `-s` to set it. Two exceptions, both looked up on TMDB:
     -   An episode number past the end of that season is placed through the show's TMDB episode groups (split-cour releases) or its absolute order (*One Piece* `1071`).
     -   An anime arc release (`Kimetsu no Yaiba - Hashira Geiko-hen [01]`) takes the season whose TMDB title matches the arc. If TMDB has no such season title, the file is skipped with a hint to use `-s`, instead of overwriting Season 1.
@@ -332,6 +333,7 @@ Run with `--test --verbose` first. The log shows what was parsed from each filen
 | Message                                                                     | What to do                                                                                                                  |
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `no confident match for '…'` / `No match for '…'`                           | Check the parsed title in the verbose log. Set the title with `-t`, and the year with `-y` if the wrong year won.            |
+| `…; its number may be an episode's (use -t for a show, or remove the number for a movie)` | The name starts with a number in square brackets, and Plexify can't tell a movie's place in a collection from an episode. For a show, set its title with `-t`. For a movie, remove the number from the file name. |
 | `No season number found in filenames, defaulting to Season 1`               | Set the season with `-s`.                                                                                                   |
 | `… names an arc that matches no season title of …; set the season with -s/--season` | TMDB doesn't tag this arc with a season. Set the season with `-s`.                                                   |
 | `episode SxEy not found`                                                    | The release is numbered differently from TMDB. Place it with `-s` and `--episode-offset`.                                    |
@@ -370,7 +372,7 @@ Run with `--test --verbose` first. The log shows what was parsed from each filen
 
 ## 🛠️ Building from Source
 
-Requirements: Git and JDK 21. The first build downloads the Kotlin/Native toolchain (several hundred MB). CI builds the Linux binaries on Linux (arm64 is cross-compiled on x64) and the Windows binary on Windows.
+Requirements: Git, [Rust](https://www.rust-lang.org/tools/install) (rustup) and a C compiler: `build-essential` on Ubuntu, Visual Studio or its Build Tools with C++ on Windows. rustup installs the Rust version pinned in `rust-toolchain.toml` on the first build. [docs/setup.md](docs/setup.md) has the details for each system.
 
 ```bash
 git clone https://github.com/Hospes/plexify.git
@@ -385,30 +387,16 @@ TMDB_API_ACCESS_TOKEN=your_read_access_token
 # TMDB_API_KEY=your_api_key
 ```
 
-At build time, keys are read from environment variables first, then `gradle.properties`, then `local.properties`.
+At build time, keys are read from environment variables first, then from `local.properties`.
 
-Build with the Gradle wrapper:
-
-```bash
-./gradlew linkReleaseExecutableLinuxX64       # Linux x64
-./gradlew linkReleaseExecutableLinuxArm64     # Linux arm64
-./gradlew.bat linkReleaseExecutableWindows    # Windows
-```
-
-The executable is written to:
-
--   Linux x64: `build/bin/linuxX64/releaseExecutable/plexify.kexe`
--   Linux arm64: `build/bin/linuxArm64/releaseExecutable/plexify.kexe`
--   Windows: `build/bin/windows/releaseExecutable/plexify.exe`
-
-On Linux, rename `plexify.kexe` to `plexify` and put it on your `PATH`.
-
-Run the tests (they are native binaries, so run the task for your OS):
+Build and test:
 
 ```bash
-./gradlew linuxX64Test       # Linux
-./gradlew.bat windowsTest    # Windows
+cargo build --release
+cargo test
 ```
+
+The executable is `target/release/plexify` (`plexify.exe` on Windows). On Linux it needs the glibc of the system it was built on; the released binaries are static instead and run on any Linux. [docs/setup.md](docs/setup.md) shows how to build one.
 
 ## 🤝 Contributing
 
@@ -422,12 +410,11 @@ Releases are cut by pushing a version tag (e.g. `0.3.1`) on `main`. CI then buil
 
 ## 📦 Built With
 
--   [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html) / Kotlin/Native
--   [Clikt](https://github.com/ajalt/clikt) for the command-line interface
--   [Ktor](https://ktor.io/) (curl engine) for HTTP requests to the TMDB API
--   [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) for parsing API responses
--   [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) for asynchronous requests
--   [kotlinx-io](https://github.com/Kotlin/kotlinx-io) for file system operations
+-   [Rust](https://www.rust-lang.org/)
+-   [clap](https://github.com/clap-rs/clap) for the command-line interface
+-   [curl](https://github.com/alexcrichton/curl-rust) on Windows, and [ureq](https://github.com/algesten/ureq) with [rustls](https://github.com/rustls/rustls) on Linux, for HTTPS requests to the TMDB API
+-   [serde](https://serde.rs/) for parsing API responses
+-   [regex](https://github.com/rust-lang/regex) and [fancy-regex](https://github.com/fancy-regex/fancy-regex) for reading filenames
 
 ## 🎬 Attribution
 

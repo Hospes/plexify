@@ -1,0 +1,41 @@
+[package]
+name = "plexify"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# The command line (src/cli/). No colors, as Plexify never prints them.
+clap = { version = "4.6.10", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions", "wrap_help"] }
+regex = "1"
+# The few patterns that look ahead or behind the match, which `regex` can't.
+fancy-regex = "0.21.0"
+# TMDB's responses (src/data/tmdb/dto.rs).
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# HTTPS (src/data/tmdb/net/): libcurl with Schannel on Windows, so the Windows certificate store and its revocation
+# checks apply, and on Linux ureq with rustls and the distro's CA bundle.
+[target.'cfg(windows)'.dependencies]
+curl = { version = "0.4.49", default-features = false, features = ["static-curl", "ssl"] }
+# File identities and symlink tags, which std doesn't expose on Windows (src/files/fs.rs), and the command line as
+# msvcrt.dll splits it (src/platform/args.rs).
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_LibraryLoader", "Win32_System_SystemServices"] }
+
+[target.'cfg(not(windows))'.dependencies]
+ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-provider", "gzip", "socks-proxy"] }
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rustls-pki-types = { version = "1.16.0", features = ["std"] }
+# The user and password of a proxy address (src/data/tmdb/net/proxy.rs).
+percent-encoding = "2"
+
+[target.'cfg(windows)'.dev-dependencies]
+# The tests also make a WSL symlink, which needs the reparse-point control call.
+windows-sys = { version = "0.61.2", features = ["Win32_System_IO", "Win32_System_Ioctl"] }
+
+[profile.release]
+opt-level = "z"     # optimize for size
+lto = true          # link-time optimization across all crates
+codegen-units = 1   # slower build, smaller and faster binary
+strip = true        # remove symbols
+panic = "abort"     # no unwinding code: a panic ends the program
+

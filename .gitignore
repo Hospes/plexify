@@ -1,10 +1,5 @@
-# Gradle / Kotlin
-.gradle
-build/
-.kotlin/
-
 # Rust
-/rust/target/
+/target/
 
 # API keys for local builds (see CLAUDE.md "API keys")
 /local.properties
@@ -12,13 +7,9 @@ build/
 
 # IDEs
 .idea
-gradle.xml
 *.iml
 .fleet
 .vscode/
-org.eclipse.buildship.core.prefs
-.classpath
-.project
 
 # OS
 .DS_Store

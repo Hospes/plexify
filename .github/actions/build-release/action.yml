@@ -1,0 +1,82 @@
+name: Build and pack a release file
+description: Builds the release binary, checks its version, packs it and uploads the archive.
+
+# CI runs this on every pull request and the release workflow on a tag, so a release is
+# built by steps that already worked on the same commit. Needs setup-build before it.
+inputs:
+  target:
+    description: The Rust target, from setup-build.
+    required: true
+  asset:
+    description: The system's name in the release file, from setup-build.
+    required: true
+  version:
+    description: The version the binary must report. Empty means what `git describe` gives.
+    default: ''
+  retention-days:
+    description: How long the uploaded archive is kept.
+    required: true
+  tmdb-api-key:
+    description: Built-in TMDB key. Empty builds a binary without one.
+    default: ''
+  tmdb-api-access-token:
+    description: Built-in TMDB access token. Empty builds a binary without one.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    # build.rs bakes in the two TMDB values and the version from `git describe`.
+    - name: Build
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        TMDB_API_KEY: ${{ inputs.tmdb-api-key }}
+        TMDB_API_ACCESS_TOKEN: ${{ inputs.tmdb-api-access-token }}
+      run: cargo build --release --locked --target "$TARGET"
+
+    # A binary that does not report exactly this version was built from the wrong commit
+    # or without the tag. Only the first line is compared.
+    - name: Check the binary reports the version
+      id: version
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        expected="${VERSION:-$(git describe --tags --always)}"
+        binary="target/$TARGET/release/plexify"
+        [ "$RUNNER_OS" != Windows ] || binary="$binary.exe"
+        reported="$("$binary" --version | head -n1 | tr -d '\r')"
+        echo "$reported"
+        if [[ "$reported" != *" $expected" ]]; then
+          echo "::error::Binary reports '$reported', expected version $expected"
+          exit 1
+        fi
+        mkdir -p dist
+        cp "$binary" dist/
+        echo "archive=plexify-$expected-${{ inputs.asset }}" >> "$GITHUB_OUTPUT"
+
+    - name: Package (Linux)
+      if: runner.os == 'Linux'
+      shell: bash
+      env:
+        ARCHIVE: ${{ steps.version.outputs.archive }}
+      run: tar -czf "dist/$ARCHIVE.tar.gz" -C dist plexify
+
+    - name: Package (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      env:
+        ARCHIVE: ${{ steps.version.outputs.archive }}
+      run: Compress-Archive -Path dist/plexify.exe -DestinationPath "dist/$env:ARCHIVE.zip"
+
+    - name: Upload the archive
+      uses: actions/upload-artifact@v7
+      with:
+        name: binary-${{ inputs.asset }}
+        path: |
+          dist/*.tar.gz
+          dist/*.zip
+        if-no-files-found: error
+        retention-days: ${{ inputs.retention-days }}
