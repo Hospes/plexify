@@ -94,6 +94,12 @@ mod tests {
         assert_eq!(supremacy.release_group, None, "the number is no group");
         for (name, title, year) in [
             ("[02]_300_(2006).mkv", "300", "2006"),
+            (
+                "[02] The Bourne Supremacy [Extended] (2004).mkv",
+                "the bourne supremacy",
+                "2004",
+            ),
+            ("[02] [Group] Your Name (2016).mkv", "your name", "2016"),
             ("[03] Борн (Ultimatum) (2007).mkv", "борн ultimatum", "2007"),
             (
                 "[Group] [04] Jason Bourne (2016).mkv",
@@ -129,14 +135,28 @@ mod tests {
                 None,
                 5,
             ),
-            // No title, or no year after it
+            (
+                "Overlord [02] The Journey (2004).mkv",
+                None,
+                "overlord",
+                None,
+                2,
+            ),
+            // A season's last episode, or a second number
+            ("[26_END] Overlord (2015).mkv", None, "", None, 26),
+            ("[01] Overlord (2015) [05] [1080p].mkv", None, "", None, 1),
+            // Not a tag before the number: the movie reader would keep it in the title
+            ("- [02] Your Name (2016).mkv", None, "", None, 2),
+            // No title, or no year in round brackets, after it
             ("[02].mkv", None, "", None, 2),
             ("[02] (2004).mkv", None, "", None, 2),
             ("[02] The Journey.mkv", None, "", None, 2),
             ("[02] The Journey 2004.mkv", None, "", None, 2),
+            ("[02] The Journey [2004].mkv", None, "", None, 2),
             ("[02] The Journey (2093).mkv", None, "", None, 2),
             ("[02] [1080p] (2004).mkv", None, "", None, 2),
             // A season folder holds episodes
+            ("[02] The Journey (2004).mkv", Some("Specials"), "", None, 2),
             (
                 "[02] The Journey (2004).mkv",
                 Some("Season 1"),

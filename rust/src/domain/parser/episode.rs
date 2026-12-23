@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 
-use super::{movie, release_group, release_tags};
+use super::{movie, path_id, release_group, release_tags};
 use crate::domain::model::{Episode, NumberedSeason};
 
 /// Tier 1: S01E01, s01e01, S1E1, S01.E01, S01E100, S2024E01, a revision (S01E05v2), and multi-episode files:
@@ -56,7 +56,7 @@ static SEASON_KEYWORD: LazyLock<Regex> = LazyLock::new(|| {
 /// Tiers 2-4: a [NN] bracket episode, 1-3 digits ("[1080p]" has letters). AniLibria marks a season's last episode
 /// "[26_END]", "[26 END]" once normalized. Square brackets only: "(500) Days of Summer" is a title.
 static BRACKET_EPISODE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?i)\[([0-9]{1,3})(?:[[:space:]]+END)?]").unwrap());
+    LazyLock::new(|| Regex::new(r"(?i)\[([0-9]{1,3})([[:space:]]+END)?]").unwrap());
 /// A year in round brackets, as it closes a movie's title: "[02] The Bourne Supremacy (2004)".
 static YEAR_IN_PARENTHESES: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"\(((?:19|20)[0-9]{2})\)").unwrap());
@@ -210,16 +210,13 @@ pub fn parse(working_filename: &str, parent: Option<&str>, latest_year: i32) -> 
 
     // --- Tiers 3 & 4: a bracket episode [NN] ---
     if let Some(bracket) = BRACKET_EPISODE.captures(&normalized) {
-        let marker = bracket.get(0)?.range();
-        let show_title = clean_show_title(&normalized[..marker.start]);
         // Tier 3: the season from the folder name; none when there is none (tier 4)
         let season = season_from_dir(parent);
-        if show_title.is_empty()
-            && season.is_none()
-            && is_titled_with_year(&normalized[marker.end..], latest_year)
-        {
+        let in_season_folder = season.is_some() || parent.is_some_and(path_id::is_season_folder);
+        if !in_season_folder && is_place_in_collection(&normalized, &bracket, latest_year) {
             return None;
         }
+        let show_title = clean_show_title(&normalized[..bracket.get(0)?.start()]);
         let episode = digits(&bracket[1]);
         let numbered_season = numbered_season(&show_title);
         return Some(build_episode(EpisodeBase {
@@ -238,18 +235,29 @@ pub fn parse(working_filename: &str, parent: Option<&str>, latest_year: i32) -> 
     None
 }
 
-/// Whether [text], what follows a number leading the name, is a movie's title and year: the number is then the
-/// movie's place in a collection ("[02] The Bourne Supremacy (2004)"). An episode has its show's title before the
-/// number ("Overlord [02] [1080p]"), or no title at all ("[02]"). Kotlin reads such a movie as an episode.
-fn is_titled_with_year(text: &str, latest_year: i32) -> bool {
+/// Whether [number], the first bracketed one in [normalized], is a movie's place in a collection: only bracket tags
+/// before it, and a title and a year after it ("[02] The Bourne Supremacy (2004)"). An episode has its show's title
+/// before the number ("Overlord [02] [1080p]"), or no title at all ("[02]"). Kotlin reads such a movie as an episode.
+fn is_place_in_collection(normalized: &str, number: &regex::Captures, latest_year: i32) -> bool {
+    // The movie reader drops the same leading tags, and the number with them.
+    let (Some(marker), Some(leading_tags)) = (
+        number.get(0),
+        release_group::LEADING_GROUPS.find(normalized),
+    ) else {
+        return false;
+    };
+    let closes_season = number.get(2).is_some();
+    // "[01] Overlord (2015) [05]": the second number is the episode
+    let has_another = BRACKET_EPISODE.is_match(&normalized[marker.end()..]);
+    if leading_tags.end() < marker.end() || closes_season || has_another {
+        return false;
+    }
+    let after_tags = &normalized[leading_tags.end()..];
     YEAR_IN_PARENTHESES
-        .captures_iter(text)
+        .captures_iter(after_tags)
         .find(|year| release_tags::is_release_year(&year[1], latest_year))
         .and_then(|year| year.get(0))
-        .is_some_and(|year| {
-            let title = &text[..year.start()];
-            !title.contains('[') && movie::has_title(title)
-        })
+        .is_some_and(|year| movie::has_title(&after_tags[..year.start()]))
 }
 
 /// The title before the year that closes [text], and the year: [pattern] holds the year in its group.
