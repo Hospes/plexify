@@ -661,6 +661,12 @@ fn a_numbered_name_that_may_be_a_shows_is_skipped() {
         "[05] Monster (2004).mkv",
         // ... or as well
         "[01] Death Note (2006).mkv",
+        // The year is a later season's: the show's title is closer than the movie's
+        "[05] The Boys (2020).mkv",
+        // ... or as close, next to a movie from another year
+        "[05] Vikings (2014).mkv",
+        // Only a show is found
+        "[01] Dark (2017).mkv",
         // No show is found, but the movie is only alike, or has no year
         "[07] Chernobyl (2019).mkv",
         "[08] Westworld (2016).mkv",
@@ -689,6 +695,21 @@ fn a_numbered_name_that_may_be_a_shows_is_skipped() {
                 ],
             ),
             (
+                "the boys",
+                vec![
+                    movie_result("For the Boys", Some("2020"), "1"),
+                    show_result("The Boys", Some("2019"), "76479"),
+                ],
+            ),
+            (
+                "vikings",
+                vec![
+                    movie_result("Vikings", Some("2015"), "2"),
+                    show_result("Vikings", Some("2013"), "44217"),
+                ],
+            ),
+            ("dark", vec![show_result("Dark", Some("2017"), "70523")]),
+            (
                 "chernobyl",
                 vec![movie_result("Ice of Chernobyl", Some("2019"), "1540193")],
             ),
@@ -705,10 +726,32 @@ fn a_numbered_name_that_may_be_a_shows_is_skipped() {
     for name in names {
         assert_eq!(run.movie_of(name), None, "{name}");
     }
-    assert_eq!(run.stats.skipped(), 5);
-    let line = "  ✗ [12] Overlord (2015).mkv — no confident match for 'overlord'; its number may be an episode's \
-                (use -t for a show, or remove the number for a movie)";
-    assert!(run.output.iter().any(|l| l == line), "{:?}", run.output);
+    assert_eq!(run.stats.skipped(), 8);
+    let hint =
+        "; its number may be an episode's (use -t for a show, or remove the number for a movie)";
+    for reason in [
+        "✗ [12] Overlord (2015).mkv — no confident match for 'overlord'",
+        "✗ [01] Dark (2017).mkv — no metadata found for 'dark'",
+    ] {
+        let line = format!("  {reason}{hint}");
+        assert!(run.output.contains(&line), "{line}\n{:?}", run.output);
+    }
+}
+
+#[test]
+fn a_numbered_name_with_an_id_is_a_movies_only_when_the_id_is() {
+    let movies = "[02] The Bourne Supremacy (2004) [tmdbid-2502].mkv";
+    let shows = "[02] The Bourne Supremacy (2004) [tmdbid-76479].mkv";
+    let fake = Rc::new(FakeTmdb::new(vec![movie_result(
+        "The Bourne Supremacy",
+        Some("2004"),
+        "2502",
+    )]));
+
+    let run = run(&fake, &[movies, shows], Options::default());
+
+    assert_eq!(run.movie_of(movies).as_deref(), Some("2502"));
+    assert_eq!(run.movie_of(shows), None);
 }
 
 #[test]

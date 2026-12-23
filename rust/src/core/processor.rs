@@ -281,19 +281,22 @@ impl MediaProcessor {
             title_override: self.overrides.title.as_deref(),
             year_override: self.overrides.year.as_deref(),
         };
+        let hint = match parsed.as_episode {
+            Some(_) => {
+                "; its number may be an episode's (use -t for a show, or remove the number for a movie)"
+            }
+            None => "",
+        };
         let movie = match matcher.find(log, &parsed) {
             Err(error) => return lookup_failed(error),
             Ok(MovieMatch::Found(movie)) => movie,
             Ok(MovieMatch::NoResults) => {
-                return FileOutcome::Skipped(format!("no metadata found for '{}'", parsed.title));
+                return FileOutcome::Skipped(format!(
+                    "no metadata found for '{}'{hint}",
+                    parsed.title
+                ));
             }
             Ok(MovieMatch::NoConfidentMatch) => {
-                let hint = match parsed.as_episode {
-                    Some(_) => {
-                        "; its number may be an episode's (use -t for a show, or remove the number for a movie)"
-                    }
-                    None => "",
-                };
                 return FileOutcome::Skipped(format!(
                     "no confident match for '{}'{hint}",
                     parsed.title

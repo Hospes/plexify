@@ -617,6 +617,52 @@ fn episodes_whose_show_search_fails_on_an_alias_lookup_count_as_failed_and_look_
     );
 }
 
+/// TMDB for "[05] デスノート (2006)": the film by its original title, two films that don't resemble it, and the show, which
+/// only an alias names; the show's alias lookup answers with [aliases] and [status].
+fn death_note(aliases: &'static str, status: u16) -> Box<dyn MetadataProvider> {
+    mock_provider(outage_timeouts(), move |request| {
+        match encoded_path(request).as_str() {
+            "/3/search/multi" => respond_json(
+                r#"{"results": [
+                    {"media_type": "movie", "id": 16007, "title": "Death Note", "original_title": "デスノート", "release_date": "2006-06-17"},
+                    {"media_type": "movie", "id": 1, "title": "Death Note: L", "original_title": "L", "release_date": "2008-02-09"},
+                    {"media_type": "movie", "id": 2, "title": "Death Note: Light", "original_title": "Light", "release_date": "2016-10-29"},
+                    {"media_type": "movie", "id": 3, "title": "Death Note: Relight", "original_title": "Relight", "release_date": "2007-08-31"},
+                    {"media_type": "tv", "id": 13916, "name": "Death Note", "original_name": "DEATH NOTE", "first_air_date": "2006-10-04"}
+                ]}"#,
+                200,
+            ),
+            "/3/tv/13916/alternative_titles" => respond_json(aliases, status),
+            other => panic!("Unexpected request {other}"),
+        }
+    })
+}
+
+#[test]
+fn a_numbered_name_may_be_a_shows_by_an_alias() {
+    let aliases =
+        r#"{"id": 13916, "results": [{"iso_3166_1": "JP", "title": "デスノート", "type": ""}]}"#;
+
+    let run = run_processor(
+        death_note(aliases, 200),
+        &["[05] デスノート (2006).mkv"],
+        Options::default(),
+    );
+
+    assert_eq!(1, run.stats.skipped(), "{:?}", run.output);
+}
+
+#[test]
+fn a_numbered_name_fails_when_the_aliases_of_the_shows_cant_be_looked_up() {
+    let run = run_processor(
+        death_note(r#"{"success":false,"status_code":11}"#, 500),
+        &["[05] デスノート (2006).mkv"],
+        Options::default(),
+    );
+
+    assert_eq!(1, run.stats.failed(), "{:?}", run.output);
+}
+
 // --- TmdbOutageTest ---
 // A TMDB that stops answering mid-run, through the real provider: the run must not wait it out for every file. Kotlin
 // caps each test at 5 s of real time; here a request that gets no answer times out at once, so the request counts

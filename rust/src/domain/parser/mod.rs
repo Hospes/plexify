@@ -120,6 +120,21 @@ mod tests {
             ("", 2)
         );
         assert_eq!(movie("The Bourne Supremacy (2004).mkv").as_episode, None);
+
+        // What the folder names is the episode's too
+        let in_folder = parse_with_latest_year(
+            "[12] Overlord (2015) [tmdbid-64196].mkv",
+            Some("Overlord [AniLibria]"),
+            None,
+            2027,
+        );
+        let ParsedMediaInfo::Movie(in_folder) = in_folder else {
+            panic!("a movie, or an episode")
+        };
+        let as_episode = in_folder.as_episode.expect("it may be an episode");
+        assert_eq!(as_episode.release_group.as_deref(), Some("AniLibria"));
+        assert_eq!(as_episode.media_id, in_folder.media_id);
+        assert!(as_episode.media_id.is_some());
         for (name, title, year) in [
             ("[02]_300_(2006).mkv", "300", "2006"),
             (
